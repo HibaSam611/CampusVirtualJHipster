@@ -1,0 +1,33 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "Campus-Virtual",
+    "buildTool": "maven",
+    "cacheProvider": "ehcache",
+    "clientFramework": "angular",
+    "clientTestFrameworks": [],
+    "clientTheme": "none",
+    "creationTimestamp": 1773826646490,
+    "databaseType": "sql",
+    "devDatabaseType": "mysql",
+    "enableHibernateCache": true,
+    "enableTranslation": true,
+    "entities": [],
+    "feignClient": null,
+    "jhipsterVersion": "9.0.0",
+    "jwtSecretKey": "MWM5OTI1ZWFmMWMxYjQ1ZWY0MDFjYTk4NDc0MzVlYjRmMTU5OWQwMTkxYmYzMjY1YzU3Mjc2MDEwYjYzODIxNmJjZTQ1MDg4YTMzZjVmZDg3YjBkYmRiNGRkOGYyZDE1ODRhZDdmOTNhZDRlM2VlYzllZTJmODdkNzUyNDRjMzA=",
+    "languages": ["es"],
+    "microfrontend": null,
+    "microfrontends": [],
+    "nativeLanguage": "es",
+    "packageName": "com.app.campusvirtual",
+    "prodDatabaseType": "mysql",
+    "reactive": false,
+    "serverPort": null,
+    "serviceDiscoveryType": null,
+    "syncUserWithIdp": null,
+    "testFrameworks": [],
+    "withAdminUi": true
+  }
+}
