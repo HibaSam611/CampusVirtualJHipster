@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "campus-virtual": {
+    "campus-virtual-melit": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -29,7 +29,7 @@
             },
             "index": "src/main/webapp/index.html",
             "browser": "src/main/webapp/main.ts",
-            "polyfills": ["@angular/localize/init"],
+            "polyfills": ["./src/main/webapp/sockjs-client.polyfill", "@angular/localize/init"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -93,17 +93,17 @@
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server",
           "options": {
-            "buildTarget": "campus-virtual:build:development",
+            "buildTarget": "campus-virtual-melit:build:development",
             "open": true,
             "proxyConfig": "proxy.config.mjs",
             "port": 4200
           },
           "configurations": {
             "production": {
-              "buildTarget": "campus-virtual:build:production"
+              "buildTarget": "campus-virtual-melit:build:production"
             },
             "development": {
-              "buildTarget": "campus-virtual:build:development"
+              "buildTarget": "campus-virtual-melit:build:development"
             }
           },
           "defaultConfiguration": "development"

@@ -4,11 +4,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.app.campusvirtual</groupId>
-    <artifactId>campus-virtual</artifactId>
+    <artifactId>campus-virtual-melit</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
-    <name>Campus Virtual</name>
-    <description>Description for Campus Virtual</description>
+    <name>Campus Virtual Melit</name>
+    <description>Description for Campus Virtual Melit</description>
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -31,7 +31,7 @@
         <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
-        <start-class>com.app.campusvirtual.CampusVirtualApp</start-class>
+        <start-class>com.app.campusvirtual.CampusVirtualMelitApp</start-class>
         <argLine>-Xmx1G</argLine>
         <m2e.apt.activation>jdt_apt</m2e.apt.activation>
         <run.addResources>false</run.addResources>
@@ -164,6 +164,10 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-test</artifactId>
             <scope>test</scope>
         </dependency>
@@ -175,6 +179,10 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-data</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-messaging</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
@@ -636,7 +644,7 @@
                             </platforms>
                         </from>
                         <to>
-                            <image>campus-virtual:latest</image>
+                            <image>campus-virtual-melit:latest</image>
                         </to>
                         <container>
                             <entrypoint>
@@ -846,7 +854,7 @@
             <properties>
                 <!-- default Spring profiles -->
                 <liquibase-plugin.password/>
-                <liquibase-plugin.url>jdbc:mysql://localhost:3306/Campus-Virtual</liquibase-plugin.url>
+                <liquibase-plugin.url>jdbc:mysql://localhost:3306/campus-virtual-melit</liquibase-plugin.url>
                 <liquibase-plugin.username>root</liquibase-plugin.username>
                 <profile.test>test,testdev</profile.test>
                 <spring.profiles.active>dev${profile.tls}${profile.no-liquibase}</spring.profiles.active>
@@ -960,7 +968,7 @@
             <properties>
                 <!-- default Spring profiles -->
                 <liquibase-plugin.password/>
-                <liquibase-plugin.url>jdbc:mysql://localhost:3306/Campus-Virtual</liquibase-plugin.url>
+                <liquibase-plugin.url>jdbc:mysql://localhost:3306/campus-virtual-melit</liquibase-plugin.url>
                 <liquibase-plugin.username>root</liquibase-plugin.username>
                 <profile.test>test,testprod</profile.test>
                 <spring.profiles.active>prod${profile.api-docs}${profile.tls}${profile.e2e}${profile.no-liquibase}</spring.profiles.active>

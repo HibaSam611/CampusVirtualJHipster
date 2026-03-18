@@ -4,6 +4,7 @@ import duration from 'dayjs/esm/plugin/duration';
 import relativeTime from 'dayjs/esm/plugin/relativeTime';
 
 import 'dayjs/esm/locale/es';
+import 'dayjs/esm/locale/en';
 // jhipster-needle-i18n-language-dayjs-imports - JHipster will import languages from dayjs here
 
 dayjs.extend(customParseFormat);

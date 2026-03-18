@@ -27,14 +27,17 @@ export class AlertError implements OnDestroy {
   private readonly translateService = inject(TranslateService);
 
   constructor() {
-    this.errorListener = this.eventManager.subscribe('campusVirtualApp.error', (response: EventWithContent<unknown> | string) => {
+    this.errorListener = this.eventManager.subscribe('campusVirtualMelitApp.error', (response: EventWithContent<unknown> | string) => {
       const errorResponse = (response as EventWithContent<AlertErrorModel>).content;
       this.addErrorAlert(errorResponse.message, errorResponse.key, errorResponse.params);
     });
 
-    this.httpErrorListener = this.eventManager.subscribe('campusVirtualApp.httpError', (response: EventWithContent<unknown> | string) => {
-      this.handleHttpError(response);
-    });
+    this.httpErrorListener = this.eventManager.subscribe(
+      'campusVirtualMelitApp.httpError',
+      (response: EventWithContent<unknown> | string) => {
+        this.handleHttpError(response);
+      },
+    );
   }
 
   setClasses(alert: AlertModel): Record<string, boolean> {
@@ -121,7 +124,7 @@ export class AlertError implements OnDestroy {
       }
       // convert 'something[14].other[4].id' to 'something[].other[].id' so translations can be written to it
       const convertedField: string = fieldError.field.replaceAll(/\[\d*\]/g, '[]');
-      const fieldName: string = this.translateService.instant(`campusVirtualApp.${fieldError.objectName as string}.${convertedField}`);
+      const fieldName: string = this.translateService.instant(`campusVirtualMelitApp.${fieldError.objectName as string}.${convertedField}`);
       this.addErrorAlert(`Error on field "${fieldName}"`, `error.${fieldError.message as string}`, { fieldName });
     }
   }

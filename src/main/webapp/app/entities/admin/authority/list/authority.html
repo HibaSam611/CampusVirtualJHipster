@@ -1,11 +1,11 @@
 <div>
   <h2 id="page-heading" data-cy="AuthorityHeading">
-    <span jhiTranslate="campusVirtualApp.adminAuthority.home.title">Authorities</span>
+    <span jhiTranslate="campusVirtualMelitApp.adminAuthority.home.title">Authorities</span>
 
     <div class="d-flex justify-content-end">
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span jhiTranslate="campusVirtualApp.adminAuthority.home.refreshListLabel">Refrescar lista</span>
+        <span jhiTranslate="campusVirtualMelitApp.adminAuthority.home.refreshListLabel">Refrescar lista</span>
       </button>
 
       <button
@@ -15,7 +15,7 @@
         [routerLink]="['/authority/new']"
       >
         <fa-icon icon="plus" />
-        <span jhiTranslate="campusVirtualApp.adminAuthority.home.createLabel">Crear nuevo Authority</span>
+        <span jhiTranslate="campusVirtualMelitApp.adminAuthority.home.createLabel">Crear nuevo Authority</span>
       </button>
     </div>
   </h2>
@@ -26,7 +26,7 @@
 
   @if (authorities().length === 0) {
     <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="campusVirtualApp.adminAuthority.home.notFound">Ningún Authorities encontrado</span>
+      <span jhiTranslate="campusVirtualMelitApp.adminAuthority.home.notFound">Ningún Authorities encontrado</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
@@ -35,7 +35,7 @@
           <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
             <th scope="col" jhiSortBy="name">
               <div class="d-flex">
-                <span jhiTranslate="campusVirtualApp.adminAuthority.name">Name</span>
+                <span jhiTranslate="campusVirtualMelitApp.adminAuthority.name">Name</span>
 
                 <fa-icon class="p-1" icon="sort" />
               </div>

@@ -15,7 +15,7 @@
 
 spring:
   application:
-    name: Campus-Virtual
+    name: campus-virtual-melit
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: test
@@ -36,13 +36,13 @@ spring:
           authorities-claim-name: auth
   task:
     execution:
-      thread-name-prefix: campus-virtual-task-
+      thread-name-prefix: campus-virtual-melit-task-
       pool:
         core-size: 1
         max-size: 50
         queue-capacity: 10000
     scheduling:
-      thread-name-prefix: campus-virtual-scheduling-
+      thread-name-prefix: campus-virtual-melit-scheduling-
       pool:
         size: 20
   thymeleaf:
@@ -59,9 +59,9 @@ server:
 # ===================================================================
 jhipster:
   clientApp:
-    name: 'campusVirtualApp'
+    name: 'campusVirtualMelitApp'
   mail:
-    from: Campus-Virtual@localhost.com
+    from: campus-virtual-melit@localhost.com
     base-url: http://127.0.0.1:8080
   logging:
     # To test json console appender
@@ -75,7 +75,7 @@ jhipster:
     authentication:
       jwt:
         # This token must be encoded using Base64 (you can type `echo 'secret-key'|base64` on your command line)
-        base64-secret: MWM5OTI1ZWFmMWMxYjQ1ZWY0MDFjYTk4NDc0MzVlYjRmMTU5OWQwMTkxYmYzMjY1YzU3Mjc2MDEwYjYzODIxNmJjZTQ1MDg4YTMzZjVmZDg3YjBkYmRiNGRkOGYyZDE1ODRhZDdmOTNhZDRlM2VlYzllZTJmODdkNzUyNDRjMzA=
+        base64-secret: ZmI3YjFjYmM3MjdmOGQ3N2Y5ZGViZjJjNDEzMGFiOTRkYmE1ZGUxNmVkMjk5MjNlYTYxYWI1OTg5NDgzMWNjMzAxYzQ1NmNmODNmNGJkZTQ3YzM1YjIxMWNmMzUzZGJmMDM4NzQxY2IwNGY5ZmJmYTY5NzZlY2MwOTc5ZGI4MmI=
         # Token is valid 24 hours
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 86400

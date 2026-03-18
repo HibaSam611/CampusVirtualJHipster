@@ -77,7 +77,7 @@ public class UserResource {
 
     private static final Logger LOG = LoggerFactory.getLogger(UserResource.class);
 
-    @Value("${jhipster.clientApp.name:campusVirtual}")
+    @Value("${jhipster.clientApp.name:campusvirtualmelit}")
     private String applicationName;
 
     private final UserService userService;

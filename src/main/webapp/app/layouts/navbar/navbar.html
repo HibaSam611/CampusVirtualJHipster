@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <a class="navbar-brand logo" routerLink="/" (click)="collapseNavbar()">
       <span class="logo-img"></span>
-      <span class="navbar-title" jhiTranslate="global.title">Campus-Virtual</span>
+      <span class="navbar-title" jhiTranslate="global.title">Campus-virtual-melit</span>
       <span class="navbar-version">{{ version }}</span>
     </a>
     <a
@@ -88,6 +88,12 @@
               </a>
             </li>
             <!-- jhipster-needle-add-element-to-admin-menu - JHipster will add entities to the admin menu here -->
+            <li>
+              <a class="dropdown-item" routerLink="/admin/tracker" routerLinkActive="active" (click)="collapseNavbar()">
+                <fa-icon icon="eye" [fixedWidth]="true" />
+                <span jhiTranslate="global.menu.admin.tracker">Registro de usuarios</span>
+              </a>
+            </li>
             <li>
               <a class="dropdown-item" routerLink="/admin/metrics" routerLinkActive="active" (click)="collapseNavbar()">
                 <fa-icon icon="tachometer-alt" [fixedWidth]="true" />

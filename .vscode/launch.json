@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-CampusVirtualApp<campus-virtual>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.app.campusvirtual.CampusVirtualApp",
+            "projectName": "campus-virtual",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

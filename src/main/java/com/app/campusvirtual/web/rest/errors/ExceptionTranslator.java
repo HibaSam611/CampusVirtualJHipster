@@ -53,7 +53,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ExceptionTranslator.class);
 
-    @Value("${jhipster.clientApp.name:campusVirtual}")
+    @Value("${jhipster.clientApp.name:campusvirtualmelit}")
     private String applicationName;
 
     private final Environment env;

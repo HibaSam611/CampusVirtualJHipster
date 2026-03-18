@@ -30,7 +30,7 @@ public class AuthorityResource {
 
     private static final String ENTITY_NAME = "adminAuthority";
 
-    @Value("${jhipster.clientApp.name:campusVirtual}")
+    @Value("${jhipster.clientApp.name:campusvirtualmelit}")
     private String applicationName;
 
     private final AuthorityRepository authorityRepository;

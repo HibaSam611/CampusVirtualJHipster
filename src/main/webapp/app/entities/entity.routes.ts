@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 const routes: Routes = [
   {
     path: 'authority',
-    data: { pageTitle: 'campusVirtualApp.adminAuthority.home.title' },
+    data: { pageTitle: 'campusVirtualMelitApp.adminAuthority.home.title' },
     loadChildren: () => import('./admin/authority/authority.routes'),
   },
   {

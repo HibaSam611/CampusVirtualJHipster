@@ -92,7 +92,7 @@ management:
 
 spring:
   application:
-    name: Campus-Virtual
+    name: campus-virtual-melit
   docker:
     compose:
       enabled: true
@@ -152,13 +152,13 @@ spring:
           authorities-claim-name: auth
   task:
     execution:
-      thread-name-prefix: campus-virtual-task-
+      thread-name-prefix: campus-virtual-melit-task-
       pool:
         core-size: 2
         max-size: 50
         queue-capacity: 10000
     scheduling:
-      thread-name-prefix: campus-virtual-scheduling-
+      thread-name-prefix: campus-virtual-melit-scheduling-
       pool:
         size: 2
   thymeleaf:
@@ -189,7 +189,7 @@ info:
 
 jhipster:
   clientApp:
-    name: 'campusVirtualApp'
+    name: 'campusVirtualMelitApp'
   # By default CORS is disabled. Uncomment to enable.
   # cors:
   #   allowed-origins: "http://localhost:8100,http://localhost:9000"
@@ -199,12 +199,12 @@ jhipster:
   #   allow-credentials: true
   #   max-age: 1800
   mail:
-    from: Campus-Virtual@localhost
+    from: campus-virtual-melit@localhost
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**
-    title: Campus Virtual API
-    description: Campus Virtual API documentation
+    title: Campus Virtual Melit API
+    description: Campus Virtual Melit API documentation
     version: 0.0.1
     terms-of-service-url:
     contact-name:

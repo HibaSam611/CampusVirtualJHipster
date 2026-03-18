@@ -9,6 +9,7 @@ import dayjs from 'dayjs/esm';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 
 import { fontAwesomeIcons } from './config/font-awesome-icons';
+import { TrackerService } from './core/tracker/tracker.service';
 import Main from './layouts/main/main';
 
 @Component({
@@ -19,9 +20,11 @@ import Main from './layouts/main/main';
 export default class App {
   private readonly applicationConfigService = inject(ApplicationConfigService);
   private readonly iconLibrary = inject(FaIconLibrary);
+  private readonly trackerService = inject(TrackerService);
   private readonly dpConfig = inject(NgbDatepickerConfig);
 
   constructor() {
+    this.trackerService.setup();
     this.applicationConfigService.setEndpointPrefix(SERVER_API_URL);
     registerLocaleData(locale);
     this.iconLibrary.addIcons(...fontAwesomeIcons);

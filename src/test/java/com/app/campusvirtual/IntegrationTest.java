@@ -17,7 +17,7 @@ import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(
     classes = {
-        CampusVirtualApp.class,
+        CampusVirtualMelitApp.class,
         JacksonConfiguration.class,
         AsyncSyncConfiguration.class,
         com.app.campusvirtual.config.JacksonHibernateConfiguration.class,

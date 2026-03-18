@@ -2,13 +2,13 @@
   "generator-jhipster": {
     "applicationType": "monolith",
     "authenticationType": "jwt",
-    "baseName": "Campus-Virtual",
+    "baseName": "campus-virtual-melit",
     "buildTool": "maven",
     "cacheProvider": "ehcache",
     "clientFramework": "angular",
     "clientTestFrameworks": [],
     "clientTheme": "none",
-    "creationTimestamp": 1773826646490,
+    "creationTimestamp": 1773836199193,
     "databaseType": "sql",
     "devDatabaseType": "mysql",
     "enableHibernateCache": true,
@@ -16,8 +16,8 @@
     "entities": [],
     "feignClient": null,
     "jhipsterVersion": "9.0.0",
-    "jwtSecretKey": "MWM5OTI1ZWFmMWMxYjQ1ZWY0MDFjYTk4NDc0MzVlYjRmMTU5OWQwMTkxYmYzMjY1YzU3Mjc2MDEwYjYzODIxNmJjZTQ1MDg4YTMzZjVmZDg3YjBkYmRiNGRkOGYyZDE1ODRhZDdmOTNhZDRlM2VlYzllZTJmODdkNzUyNDRjMzA=",
-    "languages": ["es"],
+    "jwtSecretKey": "ZmI3YjFjYmM3MjdmOGQ3N2Y5ZGViZjJjNDEzMGFiOTRkYmE1ZGUxNmVkMjk5MjNlYTYxYWI1OTg5NDgzMWNjMzAxYzQ1NmNmODNmNGJkZTQ3YzM1YjIxMWNmMzUzZGJmMDM4NzQxY2IwNGY5ZmJmYTY5NzZlY2MwOTc5ZGI4MmI=",
+    "languages": ["es", "en"],
     "microfrontend": null,
     "microfrontends": [],
     "nativeLanguage": "es",
@@ -28,6 +28,7 @@
     "serviceDiscoveryType": null,
     "syncUserWithIdp": null,
     "testFrameworks": [],
+    "websocket": "spring-websocket",
     "withAdminUi": true
   }
 }

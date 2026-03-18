@@ -28,7 +28,7 @@
 # - In Consul mode, the ports are in the consul.yml file.
 # - In Eureka mode, the ports are in the jhipster-registry.yml file.
 
-name: campus-virtual
+name: campus-virtual-melit
 services:
   jhipster-control-center:
     image: 'jhipster/jhipster-control-center:v0.5.0'
@@ -42,8 +42,8 @@ services:
       - SPRING_PROFILES_ACTIVE=prod,api-docs,static
       - SPRING_SECURITY_USER_PASSWORD=admin
       # The token should have the same value than the one declared in you Spring configuration under the jhipster.security.authentication.jwt.base64-secret configuration's entry
-      - JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET=MWM5OTI1ZWFmMWMxYjQ1ZWY0MDFjYTk4NDc0MzVlYjRmMTU5OWQwMTkxYmYzMjY1YzU3Mjc2MDEwYjYzODIxNmJjZTQ1MDg4YTMzZjVmZDg3YjBkYmRiNGRkOGYyZDE1ODRhZDdmOTNhZDRlM2VlYzllZTJmODdkNzUyNDRjMzA=
-      - SPRING_CLOUD_DISCOVERY_CLIENT_SIMPLE_INSTANCES_CAMPUS-VIRTUAL_0_URI=http://host.docker.internal:8080
+      - JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET=ZmI3YjFjYmM3MjdmOGQ3N2Y5ZGViZjJjNDEzMGFiOTRkYmE1ZGUxNmVkMjk5MjNlYTYxYWI1OTg5NDgzMWNjMzAxYzQ1NmNmODNmNGJkZTQ3YzM1YjIxMWNmMzUzZGJmMDM4NzQxY2IwNGY5ZmJmYTY5NzZlY2MwOTc5ZGI4MmI=
+      - SPRING_CLOUD_DISCOVERY_CLIENT_SIMPLE_INSTANCES_CAMPUS-VIRTUAL-MELIT_0_URI=http://host.docker.internal:8080
       - LOGGING_FILE_NAME=/tmp/jhipster-control-center.log
     # If you want to expose these ports outside your dev PC,
     # remove the "127.0.0.1:" prefix
