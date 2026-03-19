@@ -1,0 +1,84 @@
+<aside class="sidebar-container bg-white shadow-sm" [class.collapsed]="isCollapsed">
+  <div class="sidebar-header d-flex align-items-center">
+    <a routerLink="/" class="text-decoration-none d-flex align-items-center w-100 logo-link">
+      <div class="logo-icon bg-primary text-white d-flex justify-content-center align-items-center rounded-3 shadow-sm flex-shrink-0">
+        <!-- Logo MELIT -->
+        <fa-icon icon="graduation-cap"></fa-icon>
+      </div>
+      <span class="logo-text ms-3 fw-bold fs-4 text-dark tracking-tight">MELIT</span>
+    </a>
+  </div>
+
+  <button class="toggle-btn shadow-sm" (click)="toggleSidebar()">
+    <!-- Botón de colapsar dinámico -->
+    <fa-icon [icon]="isCollapsed ? 'chevron-right' : 'chevron-left'"></fa-icon>
+  </button>
+
+  <ul class="nav flex-column sidebar-nav mt-4 px-3 flex-grow-1 gap-1">
+    <li class="nav-item" title="Inicio">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link d-flex align-items-center px-3 py-2 rounded-3"
+      >
+        <fa-icon icon="home" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+        <span class="nav-text ms-3 fw-medium">Inicio</span>
+      </a>
+    </li>
+
+    <li class="nav-item" title="Mis Cursos">
+      <a routerLink="/cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+        <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+        <span class="nav-text ms-3 fw-medium">Mis Cursos</span>
+      </a>
+    </li>
+
+    <li class="nav-item" title="Otros Cursos">
+      <a routerLink="/otros-cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+        <fa-icon icon="search" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+        <span class="nav-text ms-3 fw-medium">Otros Cursos</span>
+      </a>
+    </li>
+
+    <li class="nav-item" title="Calendario">
+      <a routerLink="/calendario" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+        <fa-icon icon="calendar-alt" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+        <span class="nav-text ms-3 fw-medium">Calendario</span>
+      </a>
+    </li>
+
+    <li class="nav-item" title="Calificaciones">
+      <a
+        routerLink="/calificaciones"
+        routerLinkActive="active"
+        class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
+      >
+        <fa-icon icon="chart-bar" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+        <span class="nav-text ms-3 fw-medium">Calificaciones</span>
+      </a>
+    </li>
+
+    <li class="nav-item" title="Chats">
+      <a routerLink="/chats" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+        <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+        <span class="nav-text ms-3 fw-medium">Chats</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-footer p-3 border-top mt-auto">
+    <a routerLink="/account/settings" class="user-profile-link d-flex align-items-center text-decoration-none p-2 rounded-3">
+      <div
+        class="profile-img bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
+        style="width: 36px; height: 36px"
+      >
+        P
+      </div>
+      <div class="user-info ms-3 overflow-hidden">
+        <strong class="d-block text-dark lh-1 text-truncate">Paco</strong>
+        <small class="text-muted text-truncate">Profesor</small>
+      </div>
+    </a>
+  </div>
+</aside>

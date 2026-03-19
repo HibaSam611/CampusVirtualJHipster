@@ -1,31 +1,13 @@
-<div class="d-flex vh-100 bg-light">
-  <aside class="bg-white border-end d-flex flex-column" style="width: 260px">
-    <div class="p-4 border-bottom text-center">
-      <h3 class="fw-bold text-primary m-0"><i class="bi bi-mortarboard-fill me-2"></i>MELIT</h3>
-    </div>
-    <nav class="nav flex-column p-3 gap-2">
-      <a routerLink="/" class="nav-link text-dark rounded bg-light fw-semibold">🏠 Inicio</a>
-      <a routerLink="/cursos" class="nav-link text-secondary rounded custom-hover">📚 Mis Cursos</a>
-      <a routerLink="/calendario" class="nav-link text-secondary rounded custom-hover">📅 Calendario</a>
-    </nav>
-  </aside>
+<div class="d-flex vh-100 overflow-hidden bg-light">
+  <jhi-sidebar></jhi-sidebar>
 
-  <main class="flex-grow-1 d-flex flex-column overflow-hidden">
-    <header class="bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
-      <div class="input-group w-50">
-        <input type="text" class="form-control bg-light border-0" placeholder="Buscar cursos, materiales..." />
-      </div>
-      <div class="d-flex align-items-center gap-3">
-        <span class="badge bg-danger rounded-pill">3</span>
-        <div class="text-end">
-          <span class="d-block fw-bold small">Paco (Profesor)</span>
-        </div>
-        <div class="bg-secondary rounded-circle" style="width: 40px; height: 40px"></div>
-      </div>
-    </header>
+  <div class="d-flex flex-column flex-grow-1 overflow-hidden">
+    <jhi-topbar></jhi-topbar>
 
-    <div class="container-fluid p-4 overflow-auto h-100">
-      <router-outlet></router-outlet>
-    </div>
-  </main>
+    <main class="flex-grow-1 overflow-auto p-4 p-md-5">
+      <div class="container-fluid p-0" style="max-width: 1400px; margin: 0 auto">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
 </div>
