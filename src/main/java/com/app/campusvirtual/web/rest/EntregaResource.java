@@ -62,7 +62,7 @@ public class EntregaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<EntregaDTO> createEntrega(@Valid @RequestBody EntregaDTO entregaDTO) throws URISyntaxException {
         LOG.debug("REST request to save Entrega : {}", entregaDTO);
         if (entregaDTO.getId() != null) {
@@ -85,7 +85,7 @@ public class EntregaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<EntregaDTO> updateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody EntregaDTO entregaDTO
@@ -120,7 +120,7 @@ public class EntregaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @PreAuthorize("hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<EntregaDTO> partialUpdateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody EntregaDTO entregaDTO
@@ -194,7 +194,7 @@ public class EntregaResource {
 
     //  ALUMNO ve solo SUS entregas
     @GetMapping("/mis-entregas")
-    @PreAuthorize("hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<List<EntregaDTO>> getMisEntregas(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
             new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound")

@@ -152,7 +152,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Tareas in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<List<TareaDTO>> getAllTareas(
         TareaCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -171,7 +171,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<Long> countTareas(TareaCriteria criteria) {
         LOG.debug("REST request to count Tareas by criteria: {}", criteria);
         return ResponseEntity.ok().body(tareaQueryService.countByCriteria(criteria));
@@ -184,7 +184,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the tareaDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<TareaDTO> getTarea(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Tarea : {}", id);
         Optional<TareaDTO> tareaDTO = tareaService.findOne(id);

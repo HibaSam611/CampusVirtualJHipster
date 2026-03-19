@@ -119,7 +119,7 @@ public class ChatResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<ChatDTO> partialUpdateChat(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody ChatDTO chatDTO
@@ -152,7 +152,7 @@ public class ChatResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Chats in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<ChatDTO>> getAllChats(
         ChatCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -171,7 +171,7 @@ public class ChatResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> countChats(ChatCriteria criteria) {
         LOG.debug("REST request to count Chats by criteria: {}", criteria);
         return ResponseEntity.ok().body(chatQueryService.countByCriteria(criteria));
@@ -184,7 +184,7 @@ public class ChatResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the chatDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<ChatDTO> getChat(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Chat : {}", id);
         Optional<ChatDTO> chatDTO = chatService.findOne(id);
@@ -198,7 +198,7 @@ public class ChatResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<Void> deleteChat(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Chat : {}", id);
         chatService.delete(id);

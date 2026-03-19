@@ -152,7 +152,7 @@ public class CursoResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Cursos in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<CursoDTO>> getAllCursos(
         CursoCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -171,7 +171,7 @@ public class CursoResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> countCursos(CursoCriteria criteria) {
         LOG.debug("REST request to count Cursos by criteria: {}", criteria);
         return ResponseEntity.ok().body(cursoQueryService.countByCriteria(criteria));
@@ -184,7 +184,7 @@ public class CursoResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the cursoDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> getCurso(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Curso : {}", id);
         Optional<CursoDTO> cursoDTO = cursoService.findOne(id);

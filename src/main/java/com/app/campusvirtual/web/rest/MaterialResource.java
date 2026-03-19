@@ -156,7 +156,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Materials in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<List<MaterialDTO>> getAllMaterials(
         MaterialCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -175,7 +175,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<Long> countMaterials(MaterialCriteria criteria) {
         LOG.debug("REST request to count Materials by criteria: {}", criteria);
         return ResponseEntity.ok().body(materialQueryService.countByCriteria(criteria));
@@ -188,7 +188,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the materialDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<MaterialDTO> getMaterial(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Material : {}", id);
         Optional<MaterialDTO> materialDTO = materialService.findOne(id);
