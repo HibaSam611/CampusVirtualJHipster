@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 
@@ -50,6 +51,7 @@ export class CursoFormService {
       ...this.getFormDefaults(),
       ...(curso ?? { id: null }),
     });
+
     return new FormGroup<CursoFormGroupContent>({
       id: new FormControl(
         { value: cursoRawValue.id, disabled: true },
@@ -97,7 +99,7 @@ export class CursoFormService {
 
     return {
       id: null,
-      esPublico: false,
+      esPublico: true,
       fechaCreacion: currentTime,
       alumnoses: [],
     };

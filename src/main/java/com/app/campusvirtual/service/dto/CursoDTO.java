@@ -100,6 +100,14 @@ public class CursoDTO implements Serializable {
         this.alumnoses = alumnoses;
     }
 
+    @AssertTrue(message = "La contraseña es obligatoria cuando el curso es privado")
+    public boolean isContrasenaValidaParaCursoPrivado() {
+        if (Boolean.TRUE.equals(esPublico)) {
+            return true;
+        }
+        return contrasenaAcceso != null && !contrasenaAcceso.isBlank();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
