@@ -7,11 +7,14 @@ import dayjs from 'dayjs/esm';
 import { AppPageTitleStrategy } from 'app/app-page-title-strategy';
 import { AccountService } from 'app/core/auth/account.service';
 
+import SidebarComponent from '../sidebar/sidebar';
+import TopbarComponent from '../topbar/topbar';
+
 @Component({
   selector: 'jhi-main',
   templateUrl: './main.html',
   providers: [AppPageTitleStrategy],
-  imports: [RouterOutlet, RouterModule],
+  imports: [RouterOutlet, RouterModule, SidebarComponent, TopbarComponent],
 })
 export default class Main implements OnInit {
   private readonly renderer: Renderer2;
