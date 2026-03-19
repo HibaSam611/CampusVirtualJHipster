@@ -9,12 +9,17 @@ const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./home/home'),
-    title: 'home.title',
+    title: 'MELIT | Inicio',
   },
   {
-    path: '',
-    loadComponent: () => import('./layouts/navbar/navbar'),
-    outlet: 'navbar',
+    path: 'cursos',
+    loadComponent: () => import('./mis-cursos/mis-cursos'),
+    title: 'MELIT | Mis Cursos',
+  },
+  {
+    path: 'calendario',
+    loadComponent: () => import('./calendario/calendario'),
+    title: 'MELIT | Calendario',
   },
   {
     path: 'admin',
