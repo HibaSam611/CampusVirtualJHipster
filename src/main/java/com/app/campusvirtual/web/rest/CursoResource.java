@@ -67,6 +67,9 @@ public class CursoResource {
         if (cursoDTO.getId() != null) {
             throw new BadRequestAlertException("A new curso cannot already have an ID", ENTITY_NAME, "idexists");
         }
+
+        normalizarCursoPublicoPrivado(cursoDTO);
+
         cursoDTO = cursoService.save(cursoDTO);
         return ResponseEntity.created(new URI("/api/cursos/" + cursoDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
@@ -100,6 +103,8 @@ public class CursoResource {
         if (!cursoRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+
+        normalizarCursoPublicoPrivado(cursoDTO);
 
         cursoDTO = cursoService.update(cursoDTO);
         return ResponseEntity.ok()
@@ -135,6 +140,8 @@ public class CursoResource {
         if (!cursoRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+
+        normalizarCursoPublicoPrivado(cursoDTO);
 
         Optional<CursoDTO> result = cursoService.partialUpdate(cursoDTO);
 
@@ -205,5 +212,11 @@ public class CursoResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private void normalizarCursoPublicoPrivado(CursoDTO cursoDTO) {
+        if (Boolean.TRUE.equals(cursoDTO.getEsPublico())) {
+            cursoDTO.setContrasenaAcceso(null);
+        }
     }
 }

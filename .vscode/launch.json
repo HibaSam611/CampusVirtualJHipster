@@ -9,6 +9,16 @@
             "projectName": "campus-virtual",
             "args": "",
             "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-CampusVirtualMelitApp<campus-virtual>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.app.campusvirtual.CampusVirtualMelitApp",
+            "projectName": "campus-virtual",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
         }
     ]
 }
