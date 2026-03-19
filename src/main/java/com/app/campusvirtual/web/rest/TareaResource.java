@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -60,6 +61,7 @@ public class TareaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<TareaDTO> createTarea(@Valid @RequestBody TareaDTO tareaDTO) throws URISyntaxException {
         LOG.debug("REST request to save Tarea : {}", tareaDTO);
         if (tareaDTO.getId() != null) {
@@ -82,6 +84,7 @@ public class TareaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<TareaDTO> updateTarea(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody TareaDTO tareaDTO
@@ -116,6 +119,7 @@ public class TareaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<TareaDTO> partialUpdateTarea(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody TareaDTO tareaDTO
@@ -148,6 +152,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Tareas in body.
      */
     @GetMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
     public ResponseEntity<List<TareaDTO>> getAllTareas(
         TareaCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -166,6 +171,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
     public ResponseEntity<Long> countTareas(TareaCriteria criteria) {
         LOG.debug("REST request to count Tareas by criteria: {}", criteria);
         return ResponseEntity.ok().body(tareaQueryService.countByCriteria(criteria));
@@ -178,6 +184,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the tareaDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
     public ResponseEntity<TareaDTO> getTarea(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Tarea : {}", id);
         Optional<TareaDTO> tareaDTO = tareaService.findOne(id);
@@ -191,6 +198,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<Void> deleteTarea(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Tarea : {}", id);
         tareaService.delete(id);

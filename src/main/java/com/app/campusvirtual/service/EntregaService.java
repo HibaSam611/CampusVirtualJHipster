@@ -98,6 +98,15 @@ public class EntregaService {
     }
 
     /**
+     * Get all entregas for the current authenticated alumno.
+     */
+    @Transactional(readOnly = true)
+    public Page<EntregaDTO> findByAlumnoLogin(String login, Pageable pageable) {
+        LOG.debug("Request to get Entregas for alumno : {}", login);
+        return entregaRepository.findByAlumnoLogin(login, pageable).map(entregaMapper::toDto);
+    }
+
+    /**
      * Delete the entrega by id.
      *
      * @param id the id of the entity.
