@@ -40,4 +40,7 @@ public interface EntregaRepository extends JpaRepository<Entrega, Long>, JpaSpec
 
     @Query("select entrega from Entrega entrega left join fetch entrega.tarea left join fetch entrega.alumno where entrega.id =:id")
     Optional<Entrega> findOneWithToOneRelationships(@Param("id") Long id);
+
+    @Query("select e from Entrega e where e.alumno.login = :login")
+    Page<Entrega> findByAlumnoLogin(@Param("login") String login, Pageable pageable);
 }

@@ -1,3 +1,5 @@
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
+<!-- eslint-disable prettier/prettier -->
 <div class="d-flex justify-content-center">
   <div class="col-8">
     <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
@@ -41,14 +43,14 @@
         @let descripcionRef = editForm.get('descripcion')!;
         <div class="mb-3">
           <label class="form-label" for="field_descripcion" jhiTranslate="campusVirtualMelitApp.curso.descripcion">Descripcion</label>
-          <input
-            type="text"
+          <textarea
             class="form-control"
             name="descripcion"
             id="field_descripcion"
             data-cy="descripcion"
             formControlName="descripcion"
-          />
+            rows="4"
+          ></textarea>
           @if (descripcionRef.invalid && (descripcionRef.dirty || descripcionRef.touched)) {
             <div>
               @if (editForm.get('descripcion')?.errors?.maxlength) {
@@ -62,8 +64,33 @@
 
         @let esPublicoRef = editForm.get('esPublico')!;
         <div class="mb-3">
-          <label class="form-label" for="field_esPublico" jhiTranslate="campusVirtualMelitApp.curso.esPublico">Es Publico</label>
-          <input type="checkbox" class="form-check" name="esPublico" id="field_esPublico" data-cy="esPublico" formControlName="esPublico" />
+          <label class="form-label d-block" jhiTranslate="campusVirtualMelitApp.curso.esPublico">Es Publico</label>
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="tipoCurso"
+              id="field_esPublico_true"
+              data-cy="esPublicoTrue"
+              [value]="true"
+              formControlName="esPublico"
+            />
+            <label class="form-check-label" for="field_esPublico_true">Público</label>
+          </div>
+
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="tipoCurso"
+              id="field_esPublico_false"
+              data-cy="esPublicoFalse"
+              [value]="false"
+              formControlName="esPublico"
+            />
+            <label class="form-check-label" for="field_esPublico_false">Privado</label>
+          </div>
+
           @if (esPublicoRef.invalid && (esPublicoRef.dirty || esPublicoRef.touched)) {
             <div>
               @if (editForm.get('esPublico')?.errors?.required) {
@@ -73,35 +100,40 @@
           }
         </div>
 
-        @let contrasenaAccesoRef = editForm.get('contrasenaAcceso')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_contrasenaAcceso" jhiTranslate="campusVirtualMelitApp.curso.contrasenaAcceso"
-            >Contrasena Acceso</label
-          >
-          <input
-            type="text"
-            class="form-control"
-            name="contrasenaAcceso"
-            id="field_contrasenaAcceso"
-            data-cy="contrasenaAcceso"
-            formControlName="contrasenaAcceso"
-          />
-          @if (contrasenaAccesoRef.invalid && (contrasenaAccesoRef.dirty || contrasenaAccesoRef.touched)) {
-            <div>
-              @if (editForm.get('contrasenaAcceso')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '255' }"
-                  >Este campo no puede superar más de 255 caracteres.</small
-                >
-              }
-            </div>
-          }
-        </div>
+        @if (editForm.get('esPublico')?.value === false) {
+          @let contrasenaAccesoRef = editForm.get('contrasenaAcceso')!;
+          <div class="mb-3">
+            <label class="form-label" for="field_contrasenaAcceso" jhiTranslate="campusVirtualMelitApp.curso.contrasenaAcceso">
+              Contrasena Acceso
+            </label>
+            <input
+              type="password"
+              class="form-control"
+              name="contrasenaAcceso"
+              id="field_contrasenaAcceso"
+              data-cy="contrasenaAcceso"
+              formControlName="contrasenaAcceso"
+            />
+            @if (contrasenaAccesoRef.invalid && (contrasenaAccesoRef.dirty || contrasenaAccesoRef.touched)) {
+              <div>
+                @if (editForm.get('contrasenaAcceso')?.errors?.required) {
+                  <small class="form-text text-danger">La contraseña es obligatoria para cursos privados.</small>
+                }
+                @if (editForm.get('contrasenaAcceso')?.errors?.maxlength) {
+                  <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '255' }"
+                    >Este campo no puede superar más de 255 caracteres.</small
+                  >
+                }
+              </div>
+            }
+          </div>
+        }
 
         @let fechaCreacionRef = editForm.get('fechaCreacion')!;
         <div class="mb-3">
-          <label class="form-label" for="field_fechaCreacion" jhiTranslate="campusVirtualMelitApp.curso.fechaCreacion"
-            >Fecha Creacion</label
-          >
+          <label class="form-label" for="field_fechaCreacion" jhiTranslate="campusVirtualMelitApp.curso.fechaCreacion">
+            Fecha Creacion
+          </label>
           <div class="d-flex">
             <input
               id="field_fechaCreacion"
@@ -122,8 +154,9 @@
                 class="form-text text-danger"
                 [hidden]="!editForm.get('fechaCreacion')?.errors?.datetimelocal"
                 jhiTranslate="entity.validation.datetimelocal"
-                >Este campo debe ser una fecha y hora.</small
               >
+                Este campo debe ser una fecha y hora.
+              </small>
             </div>
           }
         </div>

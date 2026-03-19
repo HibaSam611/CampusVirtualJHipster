@@ -1,6 +1,7 @@
+/* eslint-disable prettier/prettier */
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -45,6 +46,7 @@ export class CursoUpdate implements OnInit {
         this.updateForm(curso);
       }
 
+      this.configurePublicoPrivadoBehavior();
       this.loadRelationshipsOptions();
     });
   }
@@ -55,6 +57,17 @@ export class CursoUpdate implements OnInit {
 
   save(): void {
     this.isSaving.set(true);
+
+    if (this.editForm.get('esPublico')?.value === true) {
+      this.editForm.get('contrasenaAcceso')?.setValue(null);
+    }
+
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      this.isSaving.set(false);
+      return;
+    }
+
     const curso = this.cursoFormService.getCurso(this.editForm);
     if (curso.id === null) {
       this.subscribeToSaveResponse(this.cursoService.create(curso));
@@ -101,5 +114,36 @@ export class CursoUpdate implements OnInit {
         ),
       )
       .subscribe((users: IUser[]) => this.usersSharedCollection.set(users));
+  }
+
+  private configurePublicoPrivadoBehavior(): void {
+    const esPublicoControl = this.editForm.get('esPublico');
+    const contrasenaControl = this.editForm.get('contrasenaAcceso');
+
+    this.updateContrasenaValidators(esPublicoControl?.value);
+
+    esPublicoControl?.valueChanges.subscribe(esPublico => {
+      this.updateContrasenaValidators(esPublico);
+
+      if (esPublico === true) {
+        contrasenaControl?.setValue(null);
+      }
+    });
+  }
+
+  private updateContrasenaValidators(esPublico: boolean | null | undefined): void {
+    const contrasenaControl = this.editForm.get('contrasenaAcceso');
+
+    if (!contrasenaControl) {
+      return;
+    }
+
+    if (esPublico === false) {
+      contrasenaControl.setValidators([Validators.required]);
+    } else {
+      contrasenaControl.clearValidators();
+    }
+
+    contrasenaControl.updateValueAndValidity({ emitEvent: false });
   }
 }
