@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -60,6 +61,7 @@ public class CursoResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> createCurso(@Valid @RequestBody CursoDTO cursoDTO) throws URISyntaxException {
         LOG.debug("REST request to save Curso : {}", cursoDTO);
         if (cursoDTO.getId() != null) {
@@ -82,6 +84,7 @@ public class CursoResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> updateCurso(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody CursoDTO cursoDTO
@@ -116,6 +119,7 @@ public class CursoResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> partialUpdateCurso(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody CursoDTO cursoDTO
@@ -148,6 +152,7 @@ public class CursoResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Cursos in body.
      */
     @GetMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<CursoDTO>> getAllCursos(
         CursoCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -166,6 +171,7 @@ public class CursoResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> countCursos(CursoCriteria criteria) {
         LOG.debug("REST request to count Cursos by criteria: {}", criteria);
         return ResponseEntity.ok().body(cursoQueryService.countByCriteria(criteria));
@@ -178,6 +184,7 @@ public class CursoResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the cursoDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> getCurso(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Curso : {}", id);
         Optional<CursoDTO> cursoDTO = cursoService.findOne(id);
@@ -191,6 +198,7 @@ public class CursoResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteCurso(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Curso : {}", id);
         cursoService.delete(id);

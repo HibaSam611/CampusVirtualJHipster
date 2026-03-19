@@ -1,6 +1,7 @@
 package com.app.campusvirtual.web.rest;
 
 import com.app.campusvirtual.repository.EntregaRepository;
+import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.EntregaQueryService;
 import com.app.campusvirtual.service.EntregaService;
 import com.app.campusvirtual.service.criteria.EntregaCriteria;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -60,6 +62,7 @@ public class EntregaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
     public ResponseEntity<EntregaDTO> createEntrega(@Valid @RequestBody EntregaDTO entregaDTO) throws URISyntaxException {
         LOG.debug("REST request to save Entrega : {}", entregaDTO);
         if (entregaDTO.getId() != null) {
@@ -82,6 +85,7 @@ public class EntregaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ALUMNO')")
     public ResponseEntity<EntregaDTO> updateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody EntregaDTO entregaDTO
@@ -116,6 +120,7 @@ public class EntregaResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasRole('ROLE_ALUMNO')")
     public ResponseEntity<EntregaDTO> partialUpdateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody EntregaDTO entregaDTO
@@ -148,6 +153,7 @@ public class EntregaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Entregas in body.
      */
     @GetMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<List<EntregaDTO>> getAllEntregas(
         EntregaCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -166,6 +172,7 @@ public class EntregaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<Long> countEntregas(EntregaCriteria criteria) {
         LOG.debug("REST request to count Entregas by criteria: {}", criteria);
         return ResponseEntity.ok().body(entregaQueryService.countByCriteria(criteria));
@@ -178,10 +185,23 @@ public class EntregaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the entregaDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<EntregaDTO> getEntrega(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Entrega : {}", id);
         Optional<EntregaDTO> entregaDTO = entregaService.findOne(id);
         return ResponseUtil.wrapOrNotFound(entregaDTO);
+    }
+
+    //  ALUMNO ve solo SUS entregas
+    @GetMapping("/mis-entregas")
+    @PreAuthorize("hasRole('ROLE_ALUMNO')")
+    public ResponseEntity<List<EntregaDTO>> getMisEntregas(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+            new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound")
+        );
+        Page<EntregaDTO> page = entregaService.findByAlumnoLogin(login, pageable);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
     /**
@@ -191,6 +211,7 @@ public class EntregaResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<Void> deleteEntrega(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Entrega : {}", id);
         entregaService.delete(id);

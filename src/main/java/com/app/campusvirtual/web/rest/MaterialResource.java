@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -64,6 +65,7 @@ public class MaterialResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<MaterialDTO> createMaterial(@Valid @RequestBody MaterialDTO materialDTO) throws URISyntaxException {
         LOG.debug("REST request to save Material : {}", materialDTO);
         if (materialDTO.getId() != null) {
@@ -86,6 +88,7 @@ public class MaterialResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<MaterialDTO> updateMaterial(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody MaterialDTO materialDTO
@@ -120,6 +123,7 @@ public class MaterialResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<MaterialDTO> partialUpdateMaterial(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody MaterialDTO materialDTO
@@ -152,6 +156,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Materials in body.
      */
     @GetMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
     public ResponseEntity<List<MaterialDTO>> getAllMaterials(
         MaterialCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -170,6 +175,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
     public ResponseEntity<Long> countMaterials(MaterialCriteria criteria) {
         LOG.debug("REST request to count Materials by criteria: {}", criteria);
         return ResponseEntity.ok().body(materialQueryService.countByCriteria(criteria));
@@ -182,6 +188,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the materialDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
     public ResponseEntity<MaterialDTO> getMaterial(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Material : {}", id);
         Optional<MaterialDTO> materialDTO = materialService.findOne(id);
@@ -195,6 +202,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
     public ResponseEntity<Void> deleteMaterial(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Material : {}", id);
         materialService.delete(id);

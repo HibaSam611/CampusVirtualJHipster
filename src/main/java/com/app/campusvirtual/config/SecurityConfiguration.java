@@ -75,6 +75,9 @@ public class SecurityConfiguration {
                     .requestMatchers("/management/info").permitAll()
                     .requestMatchers("/management/prometheus").permitAll()
                     .requestMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers("/api/cursos/**").hasAnyRole("PROFESOR", "ADMIN")
+                    .requestMatchers("/api/tareas/**").hasAnyRole("PROFESOR", "ADMIN")
+                    .requestMatchers("/api/alumnos/**").hasAnyRole("PROFESOR", "ADMIN")
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(exceptions ->
