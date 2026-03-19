@@ -44,6 +44,15 @@ public class CacheConfiguration {
             createCache(cm, com.app.campusvirtual.domain.User.class.getName());
             createCache(cm, com.app.campusvirtual.domain.Authority.class.getName());
             createCache(cm, com.app.campusvirtual.domain.User.class.getName() + ".authorities");
+            createCache(cm, com.app.campusvirtual.domain.Curso.class.getName());
+            createCache(cm, com.app.campusvirtual.domain.Curso.class.getName() + ".alumnoses");
+            createCache(cm, com.app.campusvirtual.domain.Tema.class.getName());
+            createCache(cm, com.app.campusvirtual.domain.Material.class.getName());
+            createCache(cm, com.app.campusvirtual.domain.Tarea.class.getName());
+            createCache(cm, com.app.campusvirtual.domain.Entrega.class.getName());
+            createCache(cm, com.app.campusvirtual.domain.Chat.class.getName());
+            createCache(cm, com.app.campusvirtual.domain.Chat.class.getName() + ".usuarioses");
+            createCache(cm, com.app.campusvirtual.domain.Mensaje.class.getName());
             // jhipster-needle-ehcache-add-entry
         };
     }

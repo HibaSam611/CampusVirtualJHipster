@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    <!--
+        Added the constraints for entity Entrega.
+    -->
+    <changeSet id="20260319090912-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="tarea_id"
+                                 baseTableName="entrega"
+                                 constraintName="fk_entrega__tarea_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="tarea"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="alumno_id"
+                                 baseTableName="entrega"
+                                 constraintName="fk_entrega__alumno_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+    </changeSet>
+</databaseChangeLog>

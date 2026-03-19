@@ -1,0 +1,68 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (entrega(); as entregaRef) {
+      <div>
+        <h2 data-cy="entregaDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.entrega.detail.title">Entrega</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ entregaRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.fechaInicio">Fecha Inicio</span></dt>
+          <dd>
+            <span>{{ entregaRef.fechaInicio | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.fechaEntrega">Fecha Entrega</span></dt>
+          <dd>
+            <span>{{ entregaRef.fechaEntrega | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Ruta Archivo</span></dt>
+          <dd>
+            <span>{{ entregaRef.rutaArchivo }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.nota">Nota</span></dt>
+          <dd>
+            <span>{{ entregaRef.nota }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.feedbackProfesor">Feedback Profesor</span></dt>
+          <dd>
+            <span>{{ entregaRef.feedbackProfesor }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.estado">Estado</span></dt>
+          <dd>
+            <span [jhiTranslate]="'campusVirtualMelitApp.EstadoEntrega.' + (entregaRef.estado ?? 'null')">{{
+              { null: '', PENDIENTE: 'PENDIENTE', ENTREGADO: 'ENTREGADO', CALIFICADO: 'CALIFICADO' }[entregaRef.estado ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.tarea">Tarea</span></dt>
+          <dd>
+            @if (entrega()!.tarea) {
+              <div>
+                <a [routerLink]="['/tarea', entrega()!.tarea?.id, 'view']">{{ entregaRef.tarea?.titulo }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.entrega.alumno">Alumno</span></dt>
+          <dd>
+            <span>{{ entregaRef.alumno?.login }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/entrega', entregaRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

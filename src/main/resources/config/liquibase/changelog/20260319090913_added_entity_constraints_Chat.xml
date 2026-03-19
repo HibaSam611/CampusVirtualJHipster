@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    <!--
+        Added the constraints for entity Chat.
+    -->
+    <changeSet id="20260319090913-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="curso_id"
+                                 baseTableName="chat"
+                                 constraintName="fk_chat__curso_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="curso"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="admin_id"
+                                 baseTableName="chat"
+                                 constraintName="fk_chat__admin_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="chat_id"
+                                 baseTableName="rel_chat__usuarios"
+                                 constraintName="fk_rel_chat__usuarios__chat_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="chat"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="usuarios_id"
+                                 baseTableName="rel_chat__usuarios"
+                                 constraintName="fk_rel_chat__usuarios__usuarios_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+    </changeSet>
+</databaseChangeLog>

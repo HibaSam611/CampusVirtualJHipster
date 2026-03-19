@@ -1,0 +1,169 @@
+<div>
+  <h2 id="page-heading" data-cy="EntregaHeading">
+    <span jhiTranslate="campusVirtualMelitApp.entrega.home.title">Entregas</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="campusVirtualMelitApp.entrega.home.refreshListLabel">Refrescar lista</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-entrega"
+        [routerLink]="['/entrega/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="campusVirtualMelitApp.entrega.home.createLabel">Crear nuevo Entrega</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  <jhi-filter [filters]="filters" />
+
+  @if (entregas().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="campusVirtualMelitApp.entrega.home.notFound">Ningún Entregas encontrado</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaInicio">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.fechaInicio">Fecha Inicio</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaEntrega">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.fechaEntrega">Fecha Entrega</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="rutaArchivo">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Ruta Archivo</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="nota">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.nota">Nota</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="feedbackProfesor">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.feedbackProfesor">Feedback Profesor</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="estado">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.estado">Estado</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="tarea.titulo">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.tarea">Tarea</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="alumno.login">
+              <div class="d-flex">
+                <span jhiTranslate="campusVirtualMelitApp.entrega.alumno">Alumno</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entrega of entregas(); track trackId(entrega)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/entrega', entrega.id, 'view']">{{ entrega.id }}</a>
+              </td>
+              <td>{{ entrega.fechaInicio | formatMediumDatetime }}</td>
+              <td>{{ entrega.fechaEntrega | formatMediumDatetime }}</td>
+              <td>{{ entrega.rutaArchivo }}</td>
+              <td>{{ entrega.nota }}</td>
+              <td>{{ entrega.feedbackProfesor }}</td>
+              <td [jhiTranslate]="'campusVirtualMelitApp.EstadoEntrega.' + (entrega.estado ?? 'null')">
+                {{ { null: '', PENDIENTE: 'PENDIENTE', ENTREGADO: 'ENTREGADO', CALIFICADO: 'CALIFICADO' }[entrega.estado ?? 'null'] }}
+              </td>
+              <td>
+                @if (entrega.tarea) {
+                  <div>
+                    <a [routerLink]="['/tarea', entrega.tarea.id, 'view']">{{ entrega.tarea.titulo }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                {{ entrega.alumno?.login }}
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/entrega', entrega.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
+                  </a>
+
+                  <a [routerLink]="['/entrega', entrega.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(entrega)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (entregas().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

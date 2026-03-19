@@ -1,0 +1,31 @@
+id;fecha_inicio;fecha_entrega;ruta_archivo;nota;feedback_profesor;estado;tarea_id;alumno_id
+1;2026-03-18T13:41:09;2026-03-18T19:37:22;plain dishearten;8.75;../fake-data/blob/hipster.txt;CALIFICADO;1;1
+2;2026-03-19T05:01:03;2026-03-19T08:48:31;gadzooks override afore;8.83;../fake-data/blob/hipster.txt;CALIFICADO;2;2
+3;2026-03-19T00:12:11;2026-03-18T19:59:20;thyme;1.83;../fake-data/blob/hipster.txt;PENDIENTE;3;1
+4;2026-03-18T11:35:05;2026-03-18T12:09:24;brr insidious geez;6.58;../fake-data/blob/hipster.txt;ENTREGADO;4;1
+5;2026-03-18T22:05:58;2026-03-19T06:42:44;besides majestic;0.77;../fake-data/blob/hipster.txt;CALIFICADO;5;2
+6;2026-03-18T10:54:15;2026-03-18T17:09:18;geez;0.19;../fake-data/blob/hipster.txt;PENDIENTE;6;2
+7;2026-03-18T10:51:38;2026-03-19T04:55:57;pfft;0.19;../fake-data/blob/hipster.txt;CALIFICADO;7;2
+8;2026-03-18T15:43:43;2026-03-18T14:05:19;joint misreport;3.3;../fake-data/blob/hipster.txt;CALIFICADO;8;2
+9;2026-03-18T10:21:43;2026-03-19T08:33:07;coolly absent clone;6.81;../fake-data/blob/hipster.txt;PENDIENTE;9;1
+10;2026-03-19T08:00:21;2026-03-19T07:33:03;ack incidentally;3.42;../fake-data/blob/hipster.txt;CALIFICADO;10;2
+11;2026-03-18T09:10:21;2026-03-18T10:25:20;though;0.76;../fake-data/blob/hipster.txt;CALIFICADO;11;1
+12;2026-03-19T01:46:19;2026-03-18T12:44:47;necessary;9.78;../fake-data/blob/hipster.txt;PENDIENTE;12;2
+13;2026-03-18T18:37:18;2026-03-19T01:43:11;zowie burdensome gosh;0.68;../fake-data/blob/hipster.txt;CALIFICADO;13;2
+14;2026-03-18T10:23:43;2026-03-18T23:27:58;if sans save;4.17;../fake-data/blob/hipster.txt;PENDIENTE;14;2
+15;2026-03-18T23:44:32;2026-03-18T15:07:44;how that;9.67;../fake-data/blob/hipster.txt;ENTREGADO;15;1
+16;2026-03-19T03:30:57;2026-03-19T01:28:18;drug;4.25;../fake-data/blob/hipster.txt;PENDIENTE;16;1
+17;2026-03-18T18:45:02;2026-03-19T05:32:10;whoever;8.39;../fake-data/blob/hipster.txt;PENDIENTE;17;1
+18;2026-03-18T11:20:22;2026-03-19T03:30:47;towards;3.18;../fake-data/blob/hipster.txt;PENDIENTE;18;2
+19;2026-03-18T20:47:13;2026-03-19T03:05:42;eek tomatillo scruple;4.97;../fake-data/blob/hipster.txt;PENDIENTE;19;2
+20;2026-03-19T03:58:14;2026-03-18T10:21:41;basic;1.48;../fake-data/blob/hipster.txt;PENDIENTE;20;2
+21;2026-03-18T17:17:35;2026-03-18T14:57:24;overconfidently eek;2.4;../fake-data/blob/hipster.txt;CALIFICADO;21;1
+22;2026-03-18T22:24:54;2026-03-19T07:21:51;ugh;3.89;../fake-data/blob/hipster.txt;CALIFICADO;22;1
+23;2026-03-18T17:01:31;2026-03-19T08:16:26;now converse;9.79;../fake-data/blob/hipster.txt;ENTREGADO;23;1
+24;2026-03-19T08:58:35;2026-03-19T02:49:25;gosh outside;4.72;../fake-data/blob/hipster.txt;ENTREGADO;24;2
+25;2026-03-19T08:29:27;2026-03-18T18:38:09;siege;3.95;../fake-data/blob/hipster.txt;ENTREGADO;25;1
+26;2026-03-19T04:48:06;2026-03-18T18:48:37;determined stark;0.67;../fake-data/blob/hipster.txt;CALIFICADO;26;1
+27;2026-03-18T22:30:40;2026-03-19T00:33:25;duh before minor;2.82;../fake-data/blob/hipster.txt;ENTREGADO;27;1
+28;2026-03-18T19:39:25;2026-03-18T15:32:25;archaeology acidic;0.78;../fake-data/blob/hipster.txt;PENDIENTE;28;2
+29;2026-03-19T00:12:48;2026-03-19T07:02:30;crumble fathom;9.81;../fake-data/blob/hipster.txt;CALIFICADO;29;2
+30;2026-03-18T22:11:27;2026-03-18T21:38:44;sin hoof;4.99;../fake-data/blob/hipster.txt;PENDIENTE;30;1

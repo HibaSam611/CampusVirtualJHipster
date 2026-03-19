@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (mensaje(); as mensajeRef) {
+      <div>
+        <h2 data-cy="mensajeDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.mensaje.detail.title">Mensaje</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ mensajeRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.mensaje.contenido">Contenido</span></dt>
+          <dd>
+            <span>{{ mensajeRef.contenido }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.mensaje.fechaEnvio">Fecha Envio</span></dt>
+          <dd>
+            <span>{{ mensajeRef.fechaEnvio | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.mensaje.leido">Leido</span></dt>
+          <dd>
+            <span>{{ mensajeRef.leido }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.mensaje.chat">Chat</span></dt>
+          <dd>
+            @if (mensaje()!.chat) {
+              <div>
+                <a [routerLink]="['/chat', mensaje()!.chat?.id, 'view']">{{ mensajeRef.chat?.id }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.mensaje.creador">Creador</span></dt>
+          <dd>
+            <span>{{ mensajeRef.creador?.login }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/mensaje', mensajeRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

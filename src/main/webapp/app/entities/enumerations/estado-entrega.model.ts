@@ -1,0 +1,7 @@
+export enum EstadoEntrega {
+  PENDIENTE = 'PENDIENTE',
+
+  ENTREGADO = 'ENTREGADO',
+
+  CALIFICADO = 'CALIFICADO',
+}

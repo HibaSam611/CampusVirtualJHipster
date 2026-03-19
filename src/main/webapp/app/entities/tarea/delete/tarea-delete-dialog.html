@@ -1,0 +1,24 @@
+@if (tarea) {
+  <form name="deleteForm" (ngSubmit)="confirmDelete(tarea.id!)">
+    <div class="modal-header">
+      <h4 class="modal-title" data-cy="tareaDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirmar operación de borrado</h4>
+    </div>
+
+    <div class="modal-body">
+      <jhi-alert-error />
+      <p id="jhi-delete-tarea-heading" jhiTranslate="campusVirtualMelitApp.tarea.delete.question" [translateValues]="{ id: tarea.id }">
+        ¿Seguro que quiere eliminar Tarea {{ tarea.id }}?
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-dismiss="modal" (click)="cancel()">
+        <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+      </button>
+
+      <button id="jhi-confirm-delete-tarea" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
+        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Eliminar</span>
+      </button>
+    </div>
+  </form>
+}

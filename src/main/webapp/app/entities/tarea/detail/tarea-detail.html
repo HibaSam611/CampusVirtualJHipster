@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (tarea(); as tareaRef) {
+      <div>
+        <h2 data-cy="tareaDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.tarea.detail.title">Tarea</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ tareaRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.titulo">Titulo</span></dt>
+          <dd>
+            <span>{{ tareaRef.titulo }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.enunciado">Enunciado</span></dt>
+          <dd>
+            <span>{{ tareaRef.enunciado }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.fechaLimite">Fecha Limite</span></dt>
+          <dd>
+            <span>{{ tareaRef.fechaLimite | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.tema">Tema</span></dt>
+          <dd>
+            @if (tarea()!.tema) {
+              <div>
+                <a [routerLink]="['/tema', tarea()!.tema?.id, 'view']">{{ tareaRef.tema?.titulo }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/tarea', tareaRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

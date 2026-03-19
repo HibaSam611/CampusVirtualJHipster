@@ -1,0 +1,10 @@
+{
+  "campusVirtualMelitApp": {
+    "EstadoEntrega": {
+      "null": "",
+      "PENDIENTE": "PENDIENTE",
+      "ENTREGADO": "ENTREGADO",
+      "CALIFICADO": "CALIFICADO"
+    }
+  }
+}

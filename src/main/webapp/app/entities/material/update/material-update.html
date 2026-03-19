@@ -1,0 +1,123 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-material-heading"
+        data-cy="MaterialCreateUpdateHeading"
+        jhiTranslate="campusVirtualMelitApp.material.home.createOrEditLabel"
+      >
+        Crear o editar Material
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let tituloRef = editForm.get('titulo')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_titulo" jhiTranslate="campusVirtualMelitApp.material.titulo">Titulo</label>
+          <input type="text" class="form-control" name="titulo" id="field_titulo" data-cy="titulo" formControlName="titulo" />
+          @if (tituloRef.invalid && (tituloRef.dirty || tituloRef.touched)) {
+            <div>
+              @if (editForm.get('titulo')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+              @if (editForm.get('titulo')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '200' }"
+                  >Este campo no puede superar más de 200 caracteres.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let rutaArchivoRef = editForm.get('rutaArchivo')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_rutaArchivo" jhiTranslate="campusVirtualMelitApp.material.rutaArchivo">Ruta Archivo</label>
+          <input
+            type="text"
+            class="form-control"
+            name="rutaArchivo"
+            id="field_rutaArchivo"
+            data-cy="rutaArchivo"
+            formControlName="rutaArchivo"
+          />
+          @if (rutaArchivoRef.invalid && (rutaArchivoRef.dirty || rutaArchivoRef.touched)) {
+            <div>
+              @if (editForm.get('rutaArchivo')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '500' }"
+                  >Este campo no puede superar más de 500 caracteres.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let enlaceExternoRef = editForm.get('enlaceExterno')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_enlaceExterno" jhiTranslate="campusVirtualMelitApp.material.enlaceExterno"
+            >Enlace Externo</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="enlaceExterno"
+            id="field_enlaceExterno"
+            data-cy="enlaceExterno"
+            formControlName="enlaceExterno"
+          />
+          @if (enlaceExternoRef.invalid && (enlaceExternoRef.dirty || enlaceExternoRef.touched)) {
+            <div>
+              @if (editForm.get('enlaceExterno')?.errors?.maxlength) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '1000' }"
+                  >Este campo no puede superar más de 1000 caracteres.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_tema" jhiTranslate="campusVirtualMelitApp.material.tema">Tema</label>
+          <select class="form-control" id="field_tema" data-cy="tema" name="tema" formControlName="tema" [compareWith]="compareTema">
+            @if (!editForm.get('tema')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (temaOption of temasSharedCollection(); track $index) {
+              <option [ngValue]="temaOption">{{ temaOption.titulo }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['tema'])!.invalid && (editForm.get(['tema'])!.dirty || editForm.get(['tema'])!.touched)) {
+          <div>
+            @if (editForm.get(['tema'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (material(); as materialRef) {
+      <div>
+        <h2 data-cy="materialDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.material.detail.title">Material</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ materialRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.material.titulo">Titulo</span></dt>
+          <dd>
+            <span>{{ materialRef.titulo }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.material.rutaArchivo">Ruta Archivo</span></dt>
+          <dd>
+            <span>{{ materialRef.rutaArchivo }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.material.enlaceExterno">Enlace Externo</span></dt>
+          <dd>
+            <span>{{ materialRef.enlaceExterno }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.material.tema">Tema</span></dt>
+          <dd>
+            @if (material()!.tema) {
+              <div>
+                <a [routerLink]="['/tema', material()!.tema?.id, 'view']">{{ materialRef.tema?.titulo }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/material', materialRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

@@ -8,7 +8,13 @@
       "entities": {
         "main": "Entidades",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",
-        "adminAuthority": "Authority"
+        "curso": "Curso",
+        "tema": "Tema",
+        "material": "Material",
+        "tarea": "Tarea",
+        "entrega": "Entrega",
+        "chat": "Chat",
+        "mensaje": "Mensaje"
       },
       "account": {
         "main": "Cuenta",

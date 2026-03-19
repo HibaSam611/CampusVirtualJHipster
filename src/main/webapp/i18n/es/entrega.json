@@ -1,0 +1,31 @@
+{
+  "campusVirtualMelitApp": {
+    "entrega": {
+      "home": {
+        "title": "Entregas",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Entrega",
+        "createOrEditLabel": "Crear o editar Entrega",
+        "notFound": "Ningún Entregas encontrado"
+      },
+      "created": "Un nuevo Entrega ha sido creado con el identificador {{ param }}",
+      "updated": "Un Entrega ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Entrega ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Entrega {{ id }}?"
+      },
+      "detail": {
+        "title": "Entrega"
+      },
+      "id": "ID",
+      "fechaInicio": "Fecha Inicio",
+      "fechaEntrega": "Fecha Entrega",
+      "rutaArchivo": "Ruta Archivo",
+      "nota": "Nota",
+      "feedbackProfesor": "Feedback Profesor",
+      "estado": "Estado",
+      "tarea": "Tarea",
+      "alumno": "Alumno"
+    }
+  }
+}

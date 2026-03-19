@@ -1,0 +1,56 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (chat(); as chatRef) {
+      <div>
+        <h2 data-cy="chatDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.chat.detail.title">Chat</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ chatRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.chat.nombre">Nombre</span></dt>
+          <dd>
+            <span>{{ chatRef.nombre }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.chat.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ chatRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.chat.curso">Curso</span></dt>
+          <dd>
+            @if (chat()!.curso) {
+              <div>
+                <a [routerLink]="['/curso', chat()!.curso?.id, 'view']">{{ chatRef.curso?.nombre }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.chat.admin">Admin</span></dt>
+          <dd>
+            <span>{{ chatRef.admin?.login }}</span>
+          </dd>
+          <dt><span jhiTranslate="campusVirtualMelitApp.chat.usuarios">Usuarios</span></dt>
+          <dd>
+            @for (usuarios of chatRef.usuarioses; track $index; let last = $last) {
+              <span> {{ usuarios.login }}{{ last ? '' : ', ' }} </span>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/chat', chatRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

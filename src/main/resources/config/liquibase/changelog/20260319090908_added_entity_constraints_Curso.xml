@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    <!--
+        Added the constraints for entity Curso.
+    -->
+    <changeSet id="20260319090908-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="profesor_id"
+                                 baseTableName="curso"
+                                 constraintName="fk_curso__profesor_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="curso_id"
+                                 baseTableName="rel_curso__alumnos"
+                                 constraintName="fk_rel_curso__alumnos__curso_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="curso"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="alumnos_id"
+                                 baseTableName="rel_curso__alumnos"
+                                 constraintName="fk_rel_curso__alumnos__alumnos_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+    </changeSet>
+</databaseChangeLog>

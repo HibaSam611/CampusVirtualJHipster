@@ -1,0 +1,26 @@
+{
+  "campusVirtualMelitApp": {
+    "tema": {
+      "home": {
+        "title": "Temas",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Tema",
+        "createOrEditLabel": "Create or edit a Tema",
+        "notFound": "No Temas found"
+      },
+      "created": "A new Tema is created with identifier {{ param }}",
+      "updated": "A Tema is updated with identifier {{ param }}",
+      "deleted": "A Tema is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Tema {{ id }}?"
+      },
+      "detail": {
+        "title": "Tema"
+      },
+      "id": "ID",
+      "titulo": "Titulo",
+      "orden": "Orden",
+      "curso": "Curso"
+    }
+  }
+}

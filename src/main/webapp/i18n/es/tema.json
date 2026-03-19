@@ -1,0 +1,26 @@
+{
+  "campusVirtualMelitApp": {
+    "tema": {
+      "home": {
+        "title": "Temas",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Tema",
+        "createOrEditLabel": "Crear o editar Tema",
+        "notFound": "Ningún Temas encontrado"
+      },
+      "created": "Un nuevo Tema ha sido creado con el identificador {{ param }}",
+      "updated": "Un Tema ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Tema ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Tema {{ id }}?"
+      },
+      "detail": {
+        "title": "Tema"
+      },
+      "id": "ID",
+      "titulo": "Titulo",
+      "orden": "Orden",
+      "curso": "Curso"
+    }
+  }
+}

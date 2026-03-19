@@ -1,0 +1,24 @@
+@if (tema) {
+  <form name="deleteForm" (ngSubmit)="confirmDelete(tema.id!)">
+    <div class="modal-header">
+      <h4 class="modal-title" data-cy="temaDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirmar operación de borrado</h4>
+    </div>
+
+    <div class="modal-body">
+      <jhi-alert-error />
+      <p id="jhi-delete-tema-heading" jhiTranslate="campusVirtualMelitApp.tema.delete.question" [translateValues]="{ id: tema.id }">
+        ¿Seguro que quiere eliminar Tema {{ tema.id }}?
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-dismiss="modal" (click)="cancel()">
+        <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+      </button>
+
+      <button id="jhi-confirm-delete-tema" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
+        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Eliminar</span>
+      </button>
+    </div>
+  </form>
+}
