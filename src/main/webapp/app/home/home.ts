@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { TranslateModule } from '@ngx-translate/core';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 
 import { AccountService } from 'app/core/auth/account.service';
 import { TranslateDirective } from 'app/shared/language';
@@ -10,7 +11,7 @@ import { TranslateDirective } from 'app/shared/language';
   selector: 'jhi-home',
   templateUrl: './home.html',
   styleUrl: './home.scss',
-  imports: [TranslateDirective, TranslateModule, RouterLink],
+  imports: [TranslateDirective, TranslateModule, RouterLink, FontAwesomeModule],
 })
 export default class Home implements OnInit {
   public readonly account = inject(AccountService).account;
@@ -18,9 +19,7 @@ export default class Home implements OnInit {
   private readonly accountService = inject(AccountService);
 
   ngOnInit(): void {
-    // Esperamos a que JHipster termine de validar la sesión en el servidor...
     this.accountService.identity().subscribe(() => {
-      // Si el Signal sigue vacío, lo echamos al login
       if (!this.account()) {
         this.router.navigate(['/login']);
       }
@@ -29,5 +28,9 @@ export default class Home implements OnInit {
 
   login(): void {
     this.router.navigate(['/login']);
+  }
+
+  scrollToFeatures(): void {
+    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
   }
 }
