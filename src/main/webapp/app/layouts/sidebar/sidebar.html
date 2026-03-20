@@ -1,16 +1,16 @@
 <aside class="sidebar-container bg-white shadow-sm" [class.collapsed]="isCollapsed">
-  <div class="sidebar-header d-flex align-items-center">
-    <a routerLink="/" class="text-decoration-none d-flex align-items-center w-100 logo-link">
-      <div class="logo-icon bg-primary text-white d-flex justify-content-center align-items-center rounded-3 shadow-sm flex-shrink-0">
-        <!-- Logo MELIT -->
-        <fa-icon icon="graduation-cap"></fa-icon>
-      </div>
-      <span class="logo-text ms-3 fw-bold fs-4 text-dark tracking-tight">MELIT</span>
+  <div class="sidebar-header d-flex align-items-center justify-content-center py-4 px-2">
+    <a routerLink="/" class="text-decoration-none d-flex align-items-center justify-content-center w-100 logo-link">
+      <img
+        src="content/images/melit-logo.png"
+        alt="MELIT Logo"
+        class="logo-img transition-all"
+        [class.logo-expanded]="!isCollapsed"
+        [class.logo-minimized]="isCollapsed"
+      />
     </a>
   </div>
-
   <button class="toggle-btn shadow-sm" (click)="toggleSidebar()">
-    <!-- Botón de colapsar dinámico -->
     <fa-icon [icon]="isCollapsed ? 'chevron-right' : 'chevron-left'"></fa-icon>
   </button>
 
@@ -67,18 +67,40 @@
     </li>
   </ul>
 
-  <div class="sidebar-footer p-3 border-top mt-auto">
-    <a routerLink="/account/settings" class="user-profile-link d-flex align-items-center text-decoration-none p-2 rounded-3">
-      <div
-        class="profile-img bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
-        style="width: 36px; height: 36px"
-      >
-        P
+  <div class="sidebar-footer p-3 border-top mt-auto position-relative">
+    @if (account) {
+      <div class="user-profile-link d-flex align-items-center p-2 rounded-3" (click)="toggleProfileMenu()" style="cursor: pointer">
+        <div
+          class="profile-img bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold text-uppercase"
+          style="width: 36px; height: 36px"
+        >
+          {{ account.login.charAt(0) }}
+        </div>
+        <div class="user-info ms-3 overflow-hidden">
+          <strong class="d-block text-dark lh-1 text-truncate">{{ account.login }}</strong>
+          <small class="text-muted text-truncate">Conectado</small>
+        </div>
       </div>
-      <div class="user-info ms-3 overflow-hidden">
-        <strong class="d-block text-dark lh-1 text-truncate">Paco</strong>
-        <small class="text-muted text-truncate">Profesor</small>
-      </div>
-    </a>
+
+      @if (isProfileMenuOpen) {
+        <div class="profile-dropdown shadow rounded-3 border bg-white overflow-hidden">
+          <a
+            routerLink="/account/settings"
+            class="dropdown-item py-2 px-3 text-dark text-decoration-none d-block fw-medium"
+            (click)="isProfileMenuOpen = false"
+          >
+            <fa-icon icon="user" class="me-2 text-secondary"></fa-icon> Mi Perfil
+          </a>
+          <div class="dropdown-divider my-0 border-light"></div>
+          <button (click)="logout()" class="dropdown-item py-2 px-3 text-danger border-0 bg-transparent w-100 text-start fw-medium">
+            <fa-icon icon="power-off" class="me-2"></fa-icon> Cerrar sesión
+          </button>
+        </div>
+      }
+    } @else {
+      <a routerLink="/login" class="btn btn-primary w-100 fw-bold rounded-3 text-decoration-none py-2 text-center d-block">
+        Iniciar Sesión
+      </a>
+    }
   </div>
 </aside>

@@ -1,0 +1,60 @@
+.auth-card {
+  background: #ffffff;
+  animation: slideFadeIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+
+  .form-control,
+  .input-group-text {
+    border-color: #e0e0e0;
+    transition: all 0.2s ease;
+    box-shadow: none;
+
+    &:focus {
+      border-color: #e0e0e0; /* Evita el borde azul de bootstrap por defecto */
+    }
+  }
+
+  /* Efecto al hacer foco en el input */
+  .input-group:focus-within {
+    .form-control,
+    .input-group-text {
+      border-color: #0d6efd;
+    }
+    .input-group-text {
+      color: #0d6efd !important;
+    }
+  }
+
+  .auth-btn {
+    transition: all 0.2s ease;
+    border: none;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(13, 110, 253, 0.25);
+    }
+  }
+
+  .auth-link {
+    transition: color 0.2s ease;
+    &:hover {
+      color: #0a58ca !important;
+      text-decoration: underline !important;
+    }
+  }
+
+  .custom-checkbox:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+  }
+}
+
+@keyframes slideFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
