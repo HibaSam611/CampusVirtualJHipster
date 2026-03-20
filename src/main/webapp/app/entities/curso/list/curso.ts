@@ -22,6 +22,7 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { ICurso } from '../curso.model';
 import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
+import { AccountService } from 'app/core/auth/account.service';
 
 @Component({
   selector: 'jhi-curso',
@@ -61,6 +62,7 @@ export class Curso implements OnInit {
   protected readonly sortService = inject(SortService);
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
   protected modalService = inject(NgbModal);
+  protected readonly accountService = inject(AccountService);
 
   constructor() {
     effect(() => {
@@ -165,5 +167,9 @@ export class Curso implements OnInit {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
     });
+  }
+
+  hasAnyAuthority(authorities: string[]): boolean {
+    return this.accountService.hasAnyAuthority(authorities);
   }
 }
