@@ -125,7 +125,7 @@ export class Tema implements OnInit {
   }
 
   protected fillComponentAttributesFromResponseBody(data: ITema[]): ITema[] {
-    return data;
+    return data.sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
   }
 
   protected fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {

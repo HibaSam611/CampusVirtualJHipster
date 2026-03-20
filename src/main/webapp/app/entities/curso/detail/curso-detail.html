@@ -1,3 +1,4 @@
+<!-- eslint-disable prettier/prettier -->
 <div class="d-flex justify-content-center">
   <div class="col-8">
     @if (curso(); as cursoRef) {
@@ -15,45 +16,93 @@
           <dd>
             <span>{{ cursoRef.id }}</span>
           </dd>
+
           <dt><span jhiTranslate="campusVirtualMelitApp.curso.nombre">Nombre</span></dt>
           <dd>
             <span>{{ cursoRef.nombre }}</span>
           </dd>
+
           <dt><span jhiTranslate="campusVirtualMelitApp.curso.descripcion">Descripcion</span></dt>
           <dd>
             <span>{{ cursoRef.descripcion }}</span>
           </dd>
+
           <dt><span jhiTranslate="campusVirtualMelitApp.curso.esPublico">Es Publico</span></dt>
           <dd>
-            <span>{{ cursoRef.esPublico }}</span>
+            <span>{{ cursoRef.esPublico ? 'Público' : 'Privado' }}</span>
           </dd>
+
           <dt><span jhiTranslate="campusVirtualMelitApp.curso.contrasenaAcceso">Contrasena Acceso</span></dt>
           <dd>
-            <span>{{ cursoRef.contrasenaAcceso }}</span>
+            @if (cursoRef.esPublico) {
+              <span class="text-muted">No aplica</span>
+            } @else {
+              <span>{{ cursoRef.contrasenaAcceso }}</span>
+            }
           </dd>
+
           <dt><span jhiTranslate="campusVirtualMelitApp.curso.fechaCreacion">Fecha Creacion</span></dt>
           <dd>
             <span>{{ cursoRef.fechaCreacion | formatMediumDatetime }}</span>
           </dd>
+
           <dt><span jhiTranslate="campusVirtualMelitApp.curso.profesor">Profesor</span></dt>
           <dd>
             <span>{{ cursoRef.profesor?.login }}</span>
           </dd>
+
           <dt><span jhiTranslate="campusVirtualMelitApp.curso.alumnos">Alumnos</span></dt>
           <dd>
-            @for (alumnos of cursoRef.alumnoses; track $index; let last = $last) {
-              <span> {{ alumnos.login }}{{ last ? '' : ', ' }} </span>
+            @if (cursoRef.alumnoses?.length) {
+              @for (alumnos of cursoRef.alumnoses; track $index; let last = $last) {
+                <span>{{ alumnos.login }}{{ last ? '' : ', ' }}</span>
+              }
+            } @else {
+              <span class="text-muted">Sin alumnos matriculados</span>
             }
           </dd>
         </dl>
+
+        <hr class="my-4" />
+
+        <div>
+          <h4 class="mb-3">Temas del curso</h4>
+
+          @if (temas().length === 0) {
+            <div class="alert alert-warning">Este curso todavía no tiene temas creados.</div>
+          } @else {
+            <div class="list-group mb-4">
+              @for (tema of temas(); track tema.id) {
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-semibold">{{ tema.titulo }}</div>
+                    <small class="text-muted">Orden: {{ tema.orden }}</small>
+                  </div>
+
+                  <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-outline-info btn-sm">
+                    <fa-icon icon="eye" />&nbsp;<span>Ver tema</span>
+                  </a>
+                </div>
+              }
+            </div>
+          }
+        </div>
 
         <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
           <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
         </button>
 
-        <button type="button" [routerLink]="['/curso', cursoRef.id, 'edit']" class="btn btn-primary">
+        <button type="button" [routerLink]="['/curso', cursoRef.id, 'edit']" class="btn btn-primary ms-2">
           <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
         </button>
+        @if (isProfesorOrAdmin) {
+          <div class="mb-3">
+            <button class="btn btn-success" [routerLink]="['/tema/new']" [queryParams]="{ cursoId: cursoRef.id }">
+              <fa-icon icon="plus" />&nbsp;
+              <span>Crear tema</span>
+            </button>
+          </div>
+        }
       </div>
     }
   </div>

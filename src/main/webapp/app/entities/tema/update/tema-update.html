@@ -1,3 +1,4 @@
+<!-- eslint-disable prettier/prettier -->
 <div class="d-flex justify-content-center">
   <div class="col-8">
     <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
@@ -25,9 +26,9 @@
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
               }
               @if (editForm.get('titulo')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '200' }"
-                  >Este campo no puede superar más de 200 caracteres.</small
-                >
+                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '200' }">
+                  Este campo no puede superar más de 200 caracteres.
+                </small>
               }
             </div>
           }
@@ -36,20 +37,25 @@
         @let ordenRef = editForm.get('orden')!;
         <div class="mb-3">
           <label class="form-label" for="field_orden" jhiTranslate="campusVirtualMelitApp.tema.orden">Orden</label>
-          <input type="number" class="form-control" name="orden" id="field_orden" data-cy="orden" formControlName="orden" />
+          <input type="number" class="form-control" name="orden" id="field_orden" data-cy="orden" formControlName="orden" min="1" />
+          <small class="form-text text-muted">Indica la posición del tema dentro del curso (1, 2, 3...).</small>
           @if (ordenRef.invalid && (ordenRef.dirty || ordenRef.touched)) {
             <div>
               @if (editForm.get('orden')?.errors?.required) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
               }
               @if (editForm.get('orden')?.errors?.min) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '1' }"
-                  >Este campo debe ser mayor que 1.</small
-                >
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '1' }">
+                  Este campo debe ser mayor o igual que 1.
+                </small>
               }
-              <small class="form-text text-danger" [hidden]="!editForm.get('orden')?.errors?.number" jhiTranslate="entity.validation.number"
-                >Este campo debe ser un número.</small
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('orden')?.errors?.number"
+                jhiTranslate="entity.validation.number"
               >
+                Este campo debe ser un número.
+              </small>
             </div>
           }
         </div>
@@ -64,7 +70,9 @@
               <option [ngValue]="cursoOption">{{ cursoOption.nombre }}</option>
             }
           </select>
+          <small class="form-text text-muted">Selecciona el curso al que pertenece este tema.</small>
         </div>
+
         @if (editForm.get(['curso'])!.invalid && (editForm.get(['curso'])!.dirty || editForm.get(['curso'])!.touched)) {
           <div>
             @if (editForm.get(['curso'])?.errors?.required) {
