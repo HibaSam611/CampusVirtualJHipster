@@ -1,7 +1,10 @@
 package com.app.campusvirtual.service;
 
 import com.app.campusvirtual.domain.Curso;
+import com.app.campusvirtual.domain.User;
 import com.app.campusvirtual.repository.CursoRepository;
+import com.app.campusvirtual.repository.UserRepository;
+import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.dto.CursoDTO;
 import com.app.campusvirtual.service.mapper.CursoMapper;
 import java.util.Optional;
@@ -25,9 +28,12 @@ public class CursoService {
 
     private final CursoMapper cursoMapper;
 
-    public CursoService(CursoRepository cursoRepository, CursoMapper cursoMapper) {
+    private final UserRepository userRepository;
+
+    public CursoService(CursoRepository cursoRepository, CursoMapper cursoMapper, UserRepository userRepository) {
         this.cursoRepository = cursoRepository;
         this.cursoMapper = cursoMapper;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -95,6 +101,51 @@ public class CursoService {
     public Optional<CursoDTO> findOne(Long id) {
         LOG.debug("Request to get Curso : {}", id);
         return cursoRepository.findOneWithEagerRelationships(id).map(cursoMapper::toDto);
+    }
+
+    /**
+     * Matricular al usuario autenticado en un curso.
+     *
+     * @param cursoId id del curso
+     * @param contrasena contraseña enviada por el alumno (solo necesaria si el curso es privado)
+     * @return curso actualizado
+     */
+    public CursoDTO matricular(Long cursoId, String contrasena) {
+        LOG.debug("Request to matricular current user in Curso : {}", cursoId);
+
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new RuntimeException("Usuario no autenticado"));
+
+        User alumno = userRepository.findOneByLogin(login).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        Curso curso = cursoRepository.findOneWithEagerRelationships(cursoId).orElseThrow(() -> new RuntimeException("Curso no encontrado"));
+
+        if (curso.getProfesor() != null && curso.getProfesor().getId().equals(alumno.getId())) {
+            throw new RuntimeException("El profesor del curso no puede matricularse como alumno");
+        }
+
+        boolean yaMatriculado = curso
+            .getAlumnoses()
+            .stream()
+            .anyMatch(user -> user.getId().equals(alumno.getId()));
+
+        if (yaMatriculado) {
+            throw new RuntimeException("Ya estás matriculado en este curso");
+        }
+
+        if (Boolean.FALSE.equals(curso.getEsPublico())) {
+            if (contrasena == null || contrasena.isBlank()) {
+                throw new RuntimeException("Este curso es privado y requiere contraseña");
+            }
+
+            if (curso.getContrasenaAcceso() == null || !curso.getContrasenaAcceso().equals(contrasena)) {
+                throw new RuntimeException("La contraseña del curso es incorrecta");
+            }
+        }
+
+        curso.getAlumnoses().add(alumno);
+        curso = cursoRepository.save(curso);
+
+        return cursoMapper.toDto(curso);
     }
 
     /**

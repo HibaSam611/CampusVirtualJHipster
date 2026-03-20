@@ -152,6 +152,25 @@ public class CursoResource {
     }
 
     /**
+     * {@code POST /cursos/:id/matricular} : matricular al usuario autenticado en un curso.
+     *
+     * @param id the id of the curso.
+     * @param request body con contraseña opcional.
+     * @return the updated cursoDTO.
+     */
+    @PostMapping("/{id}/matricular")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<CursoDTO> matricularCurso(
+        @PathVariable("id") Long id,
+        @RequestBody(required = false) MatriculacionRequest request
+    ) {
+        LOG.debug("REST request to matricular current user in Curso : {}", id);
+        String contrasena = request != null ? request.getContrasena() : null;
+        CursoDTO cursoDTO = cursoService.matricular(id, contrasena);
+        return ResponseEntity.ok(cursoDTO);
+    }
+
+    /**
      * {@code GET  /cursos} : get all the Cursos.
      *
      * @param pageable the pagination information.
@@ -217,6 +236,19 @@ public class CursoResource {
     private void normalizarCursoPublicoPrivado(CursoDTO cursoDTO) {
         if (Boolean.TRUE.equals(cursoDTO.getEsPublico())) {
             cursoDTO.setContrasenaAcceso(null);
+        }
+    }
+
+    public static class MatriculacionRequest {
+
+        private String contrasena;
+
+        public String getContrasena() {
+            return contrasena;
+        }
+
+        public void setContrasena(String contrasena) {
+            this.contrasena = contrasena;
         }
     }
 }
