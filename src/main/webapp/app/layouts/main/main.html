@@ -1,13 +1,21 @@
-<div class="d-flex vh-100 overflow-hidden bg-light">
-  <jhi-sidebar></jhi-sidebar>
+@if (account()) {
+  <!-- APP COMPLETA: Solo si estás logueado -->
+  <div class="d-flex vh-100 overflow-hidden bg-light">
+    <jhi-sidebar></jhi-sidebar>
 
-  <div class="d-flex flex-column flex-grow-1 overflow-hidden">
-    <jhi-topbar></jhi-topbar>
+    <div class="d-flex flex-column flex-grow-1 overflow-hidden">
+      <jhi-topbar></jhi-topbar>
 
-    <main class="flex-grow-1 overflow-auto p-4 p-md-5">
-      <div class="container-fluid p-0" style="max-width: 1400px; margin: 0 auto">
-        <router-outlet></router-outlet>
-      </div>
-    </main>
+      <main class="flex-grow-1 overflow-auto p-4 p-md-5">
+        <div class="container-fluid p-0" style="max-width: 1400px; margin: 0 auto">
+          <router-outlet></router-outlet>
+        </div>
+      </main>
+    </div>
   </div>
-</div>
+} @else {
+  <!-- ZONA PÚBLICA (Login, Registro, Recuperar clave) a pantalla completa -->
+  <div class="vh-100 d-flex align-items-center justify-content-center bg-light w-100 overflow-auto py-5">
+    <router-outlet></router-outlet>
+  </div>
+}

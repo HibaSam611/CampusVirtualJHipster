@@ -25,12 +25,15 @@ export default class Main implements OnInit {
   private readonly translateService = inject(TranslateService);
   private readonly rootRenderer = inject(RendererFactory2);
 
+  // Exponemos el Signal de la cuenta a la vista HTML
+  public readonly account = this.accountService.account;
+
   constructor() {
     this.renderer = this.rootRenderer.createRenderer(document.querySelector('html'), null);
   }
 
   ngOnInit(): void {
-    // try to log in automatically
+    // JHipster intenta loguearse automáticamente si hay token
     this.accountService.identity().subscribe();
 
     this.translateService.onLangChange.subscribe((langChangeEvent: LangChangeEvent) => {

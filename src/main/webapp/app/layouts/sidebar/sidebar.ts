@@ -1,7 +1,11 @@
-import { Component } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, inject, OnInit } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { LoginService } from 'app/login/login.service';
+import { AccountService } from 'app/core/auth/account.service';
+import { Account } from 'app/core/auth/account.model';
+
 @Component({
   selector: 'jhi-sidebar',
   standalone: true,
@@ -9,10 +13,33 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
 })
-export default class SidebarComponent {
+export default class SidebarComponent implements OnInit {
+  private loginService = inject(LoginService);
+  private router = inject(Router);
+  private accountService = inject(AccountService);
+
+  account: Account | null = null;
+
   isCollapsed = false;
+  isProfileMenuOpen = false;
+
+  ngOnInit(): void {
+    // CORRECCIÓN: Usamos identity() y tipamos el parámetro estrictamente
+    this.accountService.identity().subscribe((account: Account | null) => {
+      this.account = account;
+    });
+  }
 
   toggleSidebar() {
     this.isCollapsed = !this.isCollapsed;
+  }
+
+  toggleProfileMenu() {
+    this.isProfileMenuOpen = !this.isProfileMenuOpen;
+  }
+
+  logout() {
+    this.loginService.logout();
+    this.router.navigate(['/login']);
   }
 }

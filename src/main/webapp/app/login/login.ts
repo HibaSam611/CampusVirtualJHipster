@@ -7,10 +7,10 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AccountService } from 'app/core/auth/account.service';
 import { LoginService } from 'app/login/login.service';
 import { TranslateDirective } from 'app/shared/language';
-
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 @Component({
   selector: 'jhi-login',
-  imports: [TranslateDirective, TranslateModule, ReactiveFormsModule, RouterLink],
+  imports: [TranslateDirective, TranslateModule, ReactiveFormsModule, RouterLink, FontAwesomeModule],
   templateUrl: './login.html',
 })
 export default class Login implements OnInit, AfterViewInit {
