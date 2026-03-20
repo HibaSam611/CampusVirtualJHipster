@@ -95,6 +95,14 @@
         <button type="button" [routerLink]="['/curso', cursoRef.id, 'edit']" class="btn btn-primary ms-2">
           <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
         </button>
+        @if (isProfesorOrAdmin) {
+          <div class="mb-3">
+            <button class="btn btn-success" [routerLink]="['/tema/new']" [queryParams]="{ cursoId: cursoRef.id }">
+              <fa-icon icon="plus" />&nbsp;
+              <span>Crear tema</span>
+            </button>
+          </div>
+        }
       </div>
     }
   </div>

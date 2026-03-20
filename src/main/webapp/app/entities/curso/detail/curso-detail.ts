@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/member-ordering */
 /* eslint-disable prettier/prettier */
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -12,6 +13,7 @@ import { AlertError } from 'app/shared/alert/alert-error';
 import { FormatMediumDatetimePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
 import { ICurso } from '../curso.model';
+import { AccountService } from 'app/core/auth/account.service';
 
 @Component({
   selector: 'jhi-curso-detail',
@@ -23,6 +25,8 @@ export class CursoDetail {
   readonly temas = signal<ITema[]>([]);
 
   protected temaService = inject(TemaService);
+  protected accountService = inject(AccountService);
+  readonly isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN']);
 
   constructor() {
     effect(() => {

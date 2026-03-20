@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -46,6 +47,7 @@ export class TemaUpdate implements OnInit {
       }
 
       this.loadRelationshipsOptions();
+      this.preseleccionarCursoDesdeQueryParam();
     });
   }
 
@@ -95,5 +97,28 @@ export class TemaUpdate implements OnInit {
       .pipe(map((res: HttpResponse<ICurso[]>) => res.body ?? []))
       .pipe(map((cursos: ICurso[]) => this.cursoService.addCursoToCollectionIfMissing<ICurso>(cursos, this.tema?.curso)))
       .subscribe((cursos: ICurso[]) => this.cursosSharedCollection.set(cursos));
+  }
+
+  protected preseleccionarCursoDesdeQueryParam(): void {
+    if (this.tema?.id !== null && this.tema?.id !== undefined) {
+      return;
+    }
+
+    const cursoIdParam = this.activatedRoute.snapshot.queryParamMap.get('cursoId');
+    if (!cursoIdParam) {
+      return;
+    }
+
+    const cursoId = Number(cursoIdParam);
+    if (Number.isNaN(cursoId)) {
+      return;
+    }
+
+    this.cursoService.find(cursoId).subscribe({
+      next: curso => {
+        this.editForm.patchValue({ curso });
+        this.cursosSharedCollection.update(cursos => this.cursoService.addCursoToCollectionIfMissing<ICurso>(cursos, curso));
+      },
+    });
   }
 }
