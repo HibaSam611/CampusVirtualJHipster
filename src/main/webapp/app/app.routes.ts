@@ -12,7 +12,7 @@ const routes: Routes = [
     title: 'MELIT | Inicio',
   },
   {
-    path: 'cursos',
+    path: 'mis-cursos',
     loadComponent: () => import('./mis-cursos/mis-cursos'),
     title: 'MELIT | Mis Cursos',
   },

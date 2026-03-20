@@ -12,7 +12,7 @@ const routes: Routes = [
     loadChildren: () => import('./admin/user-management/user-management.routes'),
   },
   {
-    path: 'curso',
+    path: 'cursos',
     data: { pageTitle: 'campusVirtualMelitApp.curso.home.title' },
     loadChildren: () => import('./curso/curso.routes'),
   },
