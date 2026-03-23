@@ -6,6 +6,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 
 import { AccountService } from 'app/core/auth/account.service';
 import { TranslateDirective } from 'app/shared/language';
+import { Account } from 'app/core/auth/account.model'; // <-- Asegúrate de importar esto
 
 @Component({
   selector: 'jhi-home',
@@ -14,13 +15,19 @@ import { TranslateDirective } from 'app/shared/language';
   imports: [TranslateDirective, TranslateModule, RouterLink, FontAwesomeModule],
 })
 export default class Home implements OnInit {
-  public readonly account = inject(AccountService).account;
+  // 1. Creamos la variable local (igual que en el sidebar)
+  account: Account | null = null;
+
   private readonly router = inject(Router);
   private readonly accountService = inject(AccountService);
 
   ngOnInit(): void {
-    this.accountService.identity().subscribe(() => {
-      if (!this.account()) {
+    // 2. Guardamos la respuesta en nuestra variable local
+    this.accountService.identity().subscribe((account: Account | null) => {
+      this.account = account;
+
+      // 3. Si no hay cuenta, al login
+      if (!this.account) {
         this.router.navigate(['/login']);
       }
     });
@@ -28,9 +35,5 @@ export default class Home implements OnInit {
 
   login(): void {
     this.router.navigate(['/login']);
-  }
-
-  scrollToFeatures(): void {
-    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
   }
 }
