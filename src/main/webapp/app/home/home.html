@@ -1,4 +1,68 @@
-<div class="home-container">
-  <h2 class="fw-bold">¡Hola, bienvenido a tu Campus Virtual!</h2>
-  <p class="text-muted">Selecciona una opción en el menú lateral para empezar.</p>
+<div class="home-wrapper">
+  <!-- SECCIÓN HERO -->
+  <section class="hero-section">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="content/videos/hero.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Campus Virtual MELIT</p>
+      <h1 class="hero-title">
+        Bienvenido,<br />
+        <span class="hero-name">{{ account()?.firstName ?? account()?.login }}</span>
+      </h1>
+      <p class="hero-subtitle">Tu espacio de aprendizaje te está esperando.</p>
+
+      <button class="hero-scroll-btn" (click)="scrollToFeatures()">
+        <fa-icon icon="chevron-down" />
+      </button>
+    </div>
+  </section>
+
+  <!-- SECCIÓN FUNCIONALIDADES -->
+  <section class="features-section" id="features">
+    <div class="features-header">
+      <h2 class="features-title">Todo lo que necesitas para aprender</h2>
+      <p class="features-subtitle">Una plataforma completa para profesores y alumnos</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3>Cursos</h3>
+        <p>Accede a todos tus cursos organizados por temas y materiales.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3>Tareas</h3>
+        <p>Gestiona y entrega tus tareas con fechas límite claras.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Calificaciones</h3>
+        <p>Consulta tus notas y el feedback de tus profesores.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <h3>Chat</h3>
+        <p>Comunícate con tus profesores y compañeros en tiempo real.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <h3>Calendario</h3>
+        <p>Organiza tus entregas y eventos importantes.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Seguimiento</h3>
+        <p>Sigue tu progreso y el de tus alumnos en cada curso.</p>
+      </div>
+    </div>
+  </section>
 </div>
