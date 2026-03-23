@@ -1,68 +1,120 @@
 <div class="home-wrapper">
-  <!-- SECCIÓN HERO -->
   <section class="hero-section">
     <video class="hero-video" autoplay muted loop playsinline>
       <source src="content/videos/hero.mp4" type="video/mp4" />
     </video>
     <div class="hero-overlay"></div>
-
     <div class="hero-content">
       <p class="hero-eyebrow">Campus Virtual MELIT</p>
       <h1 class="hero-title">
         Bienvenido,<br />
         <span class="hero-name">{{ account()?.firstName ?? account()?.login }}</span>
       </h1>
-      <p class="hero-subtitle">Tu espacio de aprendizaje te está esperando.</p>
-
-      <button class="hero-scroll-btn" (click)="scrollToFeatures()">
-        <fa-icon icon="chevron-down" />
-      </button>
+      <p class="hero-subtitle">
+        @if (isAdmin()) {
+          Panel de Administración
+        } @else if (isProfesor()) {
+          Gestiona tus cursos y alumnos
+        } @else {
+          Tu espacio de aprendizaje te está esperando
+        }
+      </p>
     </div>
   </section>
 
-  <!-- SECCIÓN FUNCIONALIDADES -->
-  <section class="features-section" id="features">
-    <div class="features-header">
-      <h2 class="features-title">Todo lo que necesitas para aprender</h2>
-      <p class="features-subtitle">Una plataforma completa para profesores y alumnos</p>
-    </div>
-
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">📚</div>
-        <h3>Cursos</h3>
-        <p>Accede a todos tus cursos organizados por temas y materiales.</p>
+  <!-- DASHBOARD ADMIN -->
+  @if (isAdmin()) {
+    <section class="dashboard-section" id="features">
+      <div class="dashboard-header">
+        <h2>Panel de Administración</h2>
+        <p>Gestiona usuarios y roles de la plataforma</p>
       </div>
-
-      <div class="feature-card">
-        <div class="feature-icon">📝</div>
-        <h3>Tareas</h3>
-        <p>Gestiona y entrega tus tareas con fechas límite claras.</p>
+      <div class="dashboard-grid">
+        <a routerLink="/admin/user-management" class="dashboard-card">
+          <div class="dashboard-icon">👥</div>
+          <h3>Gestión de Usuarios</h3>
+          <p>Crea usuarios y asigna roles de profesor o alumno</p>
+          <span class="dashboard-action">Gestionar →</span>
+        </a>
+        <a routerLink="/cursos" class="dashboard-card">
+          <div class="dashboard-icon">📚</div>
+          <h3>Todos los Cursos</h3>
+          <p>Supervisa todos los cursos de la plataforma</p>
+          <span class="dashboard-action">Ver cursos →</span>
+        </a>
       </div>
+    </section>
+  }
 
-      <div class="feature-card">
-        <div class="feature-icon">📊</div>
-        <h3>Calificaciones</h3>
-        <p>Consulta tus notas y el feedback de tus profesores.</p>
+  <!-- DASHBOARD PROFESOR -->
+  @if (isProfesor()) {
+    <section class="dashboard-section" id="features">
+      <div class="dashboard-header">
+        <h2>Tu espacio de profesor</h2>
+        <p>Gestiona tus cursos, tareas y alumnos</p>
       </div>
+      <div class="dashboard-grid">
+        <a routerLink="/cursos" class="dashboard-card">
+          <div class="dashboard-icon">📚</div>
+          <h3>Mis Cursos</h3>
+          <p>Crea y gestiona tus cursos, temas y materiales</p>
+          <span class="dashboard-action">Ver cursos →</span>
+        </a>
+        <a routerLink="/tarea" class="dashboard-card">
+          <div class="dashboard-icon">📝</div>
+          <h3>Tareas</h3>
+          <p>Crea tareas y revisa las entregas de tus alumnos</p>
+          <span class="dashboard-action">Ver tareas →</span>
+        </a>
+        <a routerLink="/entrega" class="dashboard-card">
+          <div class="dashboard-icon">📬</div>
+          <h3>Entregas</h3>
+          <p>Califica entregas y deja feedback a tus alumnos</p>
+          <span class="dashboard-action">Ver entregas →</span>
+        </a>
+        <a routerLink="/chats" class="dashboard-card">
+          <div class="dashboard-icon">💬</div>
+          <h3>Chats</h3>
+          <p>Comunícate con tus alumnos por curso</p>
+          <span class="dashboard-action">Abrir chats →</span>
+        </a>
+      </div>
+    </section>
+  }
 
-      <div class="feature-card">
-        <div class="feature-icon">💬</div>
-        <h3>Chat</h3>
-        <p>Comunícate con tus profesores y compañeros en tiempo real.</p>
+  <!-- DASHBOARD ALUMNO -->
+  @if (isAlumno()) {
+    <section class="dashboard-section" id="features">
+      <div class="dashboard-header">
+        <h2>Tu espacio de aprendizaje</h2>
+        <p>Accede a tus cursos, tareas y calificaciones</p>
       </div>
-
-      <div class="feature-card">
-        <div class="feature-icon">📅</div>
-        <h3>Calendario</h3>
-        <p>Organiza tus entregas y eventos importantes.</p>
+      <div class="dashboard-grid">
+        <a routerLink="/mis-cursos" class="dashboard-card">
+          <div class="dashboard-icon">📚</div>
+          <h3>Mis Cursos</h3>
+          <p>Accede a los cursos en los que estás matriculado</p>
+          <span class="dashboard-action">Ver mis cursos →</span>
+        </a>
+        <a routerLink="/cursos" class="dashboard-card">
+          <div class="dashboard-icon">🔍</div>
+          <h3>Otros Cursos</h3>
+          <p>Explora y matricúlate en nuevos cursos</p>
+          <span class="dashboard-action">Explorar →</span>
+        </a>
+        <a routerLink="/calificaciones" class="dashboard-card">
+          <div class="dashboard-icon">📊</div>
+          <h3>Calificaciones</h3>
+          <p>Consulta tus notas y feedback de profesores</p>
+          <span class="dashboard-action">Ver notas →</span>
+        </a>
+        <a routerLink="/chats" class="dashboard-card">
+          <div class="dashboard-icon">💬</div>
+          <h3>Chats</h3>
+          <p>Comunícate con tus profesores y compañeros</p>
+          <span class="dashboard-action">Abrir chats →</span>
+        </a>
       </div>
-
-      <div class="feature-card">
-        <div class="feature-icon">🎯</div>
-        <h3>Seguimiento</h3>
-        <p>Sigue tu progreso y el de tus alumnos en cada curso.</p>
-      </div>
-    </div>
-  </section>
+    </section>
+  }
 </div>

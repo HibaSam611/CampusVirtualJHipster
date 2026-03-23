@@ -30,7 +30,15 @@ export default class Home implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  scrollToFeatures(): void {
-    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+  isAdmin(): boolean {
+    return this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
+  }
+
+  isProfesor(): boolean {
+    return this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
+  }
+
+  isAlumno(): boolean {
+    return !this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
   }
 }

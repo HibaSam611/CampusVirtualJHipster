@@ -42,4 +42,14 @@ export default class SidebarComponent implements OnInit {
     this.loginService.logout();
     this.router.navigate(['/login']);
   }
+
+  hasAnyAuthority(authorities: string[]): boolean {
+    return this.accountService.hasAnyAuthority(authorities);
+  }
+
+  getRol(): string {
+    if (this.accountService.hasAnyAuthority(['ROLE_ADMIN'])) return 'Administrador';
+    if (this.accountService.hasAnyAuthority(['ROLE_PROFESOR'])) return 'Profesor';
+    return 'Alumno';
+  }
 }

@@ -15,6 +15,7 @@
   </button>
 
   <ul class="nav flex-column sidebar-nav mt-4 px-3 flex-grow-1 gap-1">
+    <!-- TODOS -->
     <li class="nav-item" title="Inicio">
       <a
         routerLink="/"
@@ -27,44 +28,97 @@
       </a>
     </li>
 
-    <li class="nav-item" title="Mis Cursos">
-      <a routerLink="/cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
-        <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-        <span class="nav-text ms-3 fw-medium">Mis Cursos</span>
-      </a>
-    </li>
+    <!-- ADMIN -->
+    @if (hasAnyAuthority(['ROLE_ADMIN'])) {
+      <li class="nav-item" title="Usuarios">
+        <a
+          routerLink="/user-management"
+          routerLinkActive="active"
+          class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
+        >
+          <fa-icon icon="users" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Usuarios</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Cursos">
+        <a routerLink="/cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Cursos</span>
+        </a>
+      </li>
+    }
 
-    <li class="nav-item" title="Otros Cursos">
-      <a routerLink="/otros-cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
-        <fa-icon icon="search" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-        <span class="nav-text ms-3 fw-medium">Otros Cursos</span>
-      </a>
-    </li>
+    <!-- PROFESOR -->
+    @if (hasAnyAuthority(['ROLE_PROFESOR'])) {
+      <li class="nav-item" title="Mis Cursos">
+        <a routerLink="/cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Mis Cursos</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Tareas">
+        <a routerLink="/tarea" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="tasks" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Tareas</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Entregas">
+        <a routerLink="/entrega" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="file-alt" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Entregas</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Calendario">
+        <a routerLink="/calendario" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="calendar-alt" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Calendario</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Chats">
+        <a routerLink="/chats" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Chats</span>
+        </a>
+      </li>
+    }
 
-    <li class="nav-item" title="Calendario">
-      <a routerLink="/calendario" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
-        <fa-icon icon="calendar-alt" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-        <span class="nav-text ms-3 fw-medium">Calendario</span>
-      </a>
-    </li>
-
-    <li class="nav-item" title="Calificaciones">
-      <a
-        routerLink="/calificaciones"
-        routerLinkActive="active"
-        class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
-      >
-        <fa-icon icon="chart-bar" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-        <span class="nav-text ms-3 fw-medium">Calificaciones</span>
-      </a>
-    </li>
-
-    <li class="nav-item" title="Chats">
-      <a routerLink="/chats" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
-        <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-        <span class="nav-text ms-3 fw-medium">Chats</span>
-      </a>
-    </li>
+    <!-- ALUMNO (ROLE_USER sin PROFESOR ni ADMIN) -->
+    @if (hasAnyAuthority(['ROLE_USER']) && !hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+      <li class="nav-item" title="Mis Cursos">
+        <a routerLink="/mis-cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Mis Cursos</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Otros Cursos">
+        <a routerLink="/cursos" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="search" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Otros Cursos</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Calificaciones">
+        <a
+          routerLink="/calificaciones"
+          routerLinkActive="active"
+          class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
+        >
+          <fa-icon icon="chart-bar" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Calificaciones</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Calendario">
+        <a routerLink="/calendario" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="calendar-alt" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Calendario</span>
+        </a>
+      </li>
+      <li class="nav-item" title="Chats">
+        <a routerLink="/chats" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
+          <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+          <span class="nav-text ms-3 fw-medium">Chats</span>
+        </a>
+      </li>
+    }
   </ul>
 
   <div class="sidebar-footer p-3 border-top mt-auto position-relative">
@@ -78,7 +132,7 @@
         </div>
         <div class="user-info ms-3 overflow-hidden">
           <strong class="d-block text-dark lh-1 text-truncate">{{ account.login }}</strong>
-          <small class="text-muted text-truncate">Conectado</small>
+          <small class="text-muted text-truncate">{{ getRol() }}</small>
         </div>
       </div>
 
