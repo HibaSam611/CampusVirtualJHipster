@@ -8,13 +8,12 @@ import { AppPageTitleStrategy } from 'app/app-page-title-strategy';
 import { AccountService } from 'app/core/auth/account.service';
 
 import SidebarComponent from '../sidebar/sidebar';
-import TopbarComponent from '../topbar/topbar';
 
 @Component({
   selector: 'jhi-main',
   templateUrl: './main.html',
   providers: [AppPageTitleStrategy],
-  imports: [RouterOutlet, RouterModule, SidebarComponent, TopbarComponent],
+  imports: [RouterOutlet, RouterModule, SidebarComponent],
 })
 export default class Main implements OnInit {
   private readonly renderer: Renderer2;
