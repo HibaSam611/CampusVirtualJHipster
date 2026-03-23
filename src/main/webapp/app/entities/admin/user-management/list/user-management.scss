@@ -1,0 +1,408 @@
+// ===================================================================
+// ESTILOS PREMIUM - GESTIÓN DE USUARIOS (MELIT)
+// ===================================================================
+
+// Variables de color Melit
+$melit-primary: #007bff; // Azul accent
+$melit-success: #28a745; // Verde activo
+$melit-danger: #dc3545; // Rojo inactivo
+$text-primary: #2d3436;
+$text-secondary: #636e72;
+$bg-glass: rgba(255, 255, 255, 0.7);
+$shadow-premium: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+.admin-container {
+  padding: 2rem;
+  background-color: #f8f9fa; // Fondo suave para que resalte la tabla
+  min-height: 100vh;
+}
+
+// 1. Cabecera Moderna
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+
+  .header-titles {
+    .admin-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: $text-primary;
+      margin-bottom: 0.2rem;
+    }
+    .admin-subtitle {
+      color: $text-secondary;
+      font-size: 1.1rem;
+      margin: 0;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 1rem;
+  }
+}
+
+// 2. Botones Estilo Glassmorphism/Premium
+.btn {
+  border-radius: 12px; // Bordes súper redondeados
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+
+  &.btn-glass {
+    background: $bg-glass;
+    backdrop-filter: blur(10px); // Efecto cristal esmerilado
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: $text-secondary;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
+  }
+
+  &.btn-primary.btn-glow {
+    background-color: $melit-primary;
+    border: none;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+
+    &:hover {
+      background-color: darken($melit-primary, 5%);
+      box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+// 3. La "Tarjeta" de la Tabla
+.table-card {
+  background-color: white;
+  border-radius: 20px;
+  box-shadow: $shadow-premium;
+  padding: 1.5rem;
+  overflow: hidden; // Para los bordes redondeados
+}
+
+// 4. Estilos de la Tabla Melit
+.melit-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
+
+  // Cabecera plana (flat)
+  thead {
+    th {
+      background-color: #f1f3f5;
+      color: $text-secondary;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      padding: 1.2rem;
+      border: none;
+      vertical-align: middle;
+
+      // Iconos de ordenación sutiles
+      .sort-icon {
+        color: rgba(0, 0, 0, 0.2);
+        font-size: 0.8rem;
+        margin-left: 0.3rem;
+      }
+    }
+  }
+
+  // Filas de la tabla
+  tbody {
+    tr {
+      transition: background-color 0.2s ease;
+
+      // Hover suave en las filas
+      &:hover {
+        background-color: rgba(0, 123, 255, 0.03);
+      }
+
+      td {
+        padding: 1.2rem;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        vertical-align: middle;
+        color: $text-primary;
+        border-bottom: none;
+
+        // El ID más suave
+        &.fw-bold.text-muted {
+          font-weight: 600;
+          color: rgba(0, 0, 0, 0.4);
+        }
+      }
+    }
+  }
+}
+
+// 5. Célula del Usuario con Avatar
+.user-login-cell {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: lighten($melit-primary, 35%);
+    color: darken($melit-primary, 10%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// 6. Badges (Etiquetas) de Estado
+.status-badge {
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.8;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  // El puntito de color
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  &.badge-active {
+    color: $melit-success;
+    .dot {
+      background-color: $melit-success;
+    }
+  }
+
+  &.badge-inactive {
+    color: $melit-danger;
+    .dot {
+      background-color: $melit-danger;
+    }
+  }
+}
+
+// 7. Badges de Roles
+.roles-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  .role-badge {
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background-color: rgba(0, 0, 0, 0.05);
+    color: $text-secondary;
+
+    // Colores específicos para ADMIN
+    &.role_admin {
+      background-color: rgba(0, 123, 255, 0.1);
+      color: $melit-primary;
+    }
+  }
+}
+
+// 8. Botones de Acción Minimalistas
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+
+  .btn-action {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: $text-secondary;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+
+    &.view {
+      color: #17a2b8;
+      &:hover {
+        background-color: rgba(23, 162, 184, 0.1);
+      }
+    }
+    &.edit {
+      color: $melit-primary;
+      &:hover {
+        background-color: rgba(0, 123, 255, 0.1);
+      }
+    }
+    &.delete {
+      color: $melit-danger;
+      &:hover {
+        background-color: rgba(220, 53, 69, 0.1);
+      }
+    }
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// 9. Paginación Premium
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+
+  .pagination-info {
+    color: $text-secondary;
+    font-size: 0.9rem;
+  }
+}
+
+// Estilos específicos para ngb-pagination
+.custom-pagination {
+  ::ng-deep {
+    .pagination {
+      margin: 0;
+      gap: 0.3rem;
+
+      .page-item {
+        .page-link {
+          border-radius: 10px;
+          border: none;
+          color: $text-primary;
+          padding: 0.6rem 1rem;
+          font-weight: 600;
+          transition: all 0.2s;
+
+          &:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+          }
+        }
+
+        &.active .page-link {
+          background-color: $melit-primary;
+          color: white;
+          box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+        }
+
+        &.disabled .page-link {
+          background-color: transparent;
+          color: rgba(0, 0, 0, 0.2);
+        }
+      }
+    }
+  }
+}
+
+.table-search-bar {
+  padding: 1rem 1.5rem;
+  //background: white;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+
+  .search-wrapper {
+    position: relative;
+    max-width: 400px;
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #b2bec3;
+    }
+
+    .search-input {
+      padding-left: 45px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      height: 45px;
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        border-color: #007bff;
+      }
+    }
+  }
+}
+
+.clickable-badge {
+  cursor: pointer;
+  transition: transform 0.2s;
+  &:hover {
+    transform: scale(1.05);
+  }
+}
+// Estilo Premium para el selector de Roles
+.premium-select {
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.4rem 2rem 0.4rem 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  background-color: rgba(0, 0, 0, 0.02);
+  color: $text-secondary;
+  transition: all 0.2s ease;
+  width: auto;
+  display: inline-block;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    border-color: $melit-primary;
+  }
+
+  // Colores dinámicos según el rol seleccionado
+  &.role_admin {
+    background-color: rgba(0, 123, 255, 0.1);
+    color: $melit-primary;
+    border-color: rgba(0, 123, 255, 0.2);
+  }
+
+  &.role_profesor {
+    background-color: rgba(40, 167, 69, 0.1);
+    color: $melit-success;
+    border-color: rgba(40, 167, 69, 0.2);
+  }
+}

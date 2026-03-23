@@ -6,28 +6,27 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 
 import { AccountService } from 'app/core/auth/account.service';
 import { TranslateDirective } from 'app/shared/language';
-import { Account } from 'app/core/auth/account.model'; // <-- Asegúrate de importar esto
 
 @Component({
   selector: 'jhi-home',
   templateUrl: './home.html',
   styleUrl: './home.scss',
+  standalone: true,
   imports: [TranslateDirective, TranslateModule, RouterLink, FontAwesomeModule],
 })
 export default class Home implements OnInit {
-  // 1. Creamos la variable local (igual que en el sidebar)
-  account: Account | null = null;
+  // 1. Obtenemos el Signal de solo lectura del servicio (ESLint y Angular contentos)
+  public readonly account = inject(AccountService).account;
 
+  // 2. Variables privadas inyectadas
   private readonly router = inject(Router);
   private readonly accountService = inject(AccountService);
 
   ngOnInit(): void {
-    // 2. Guardamos la respuesta en nuestra variable local
-    this.accountService.identity().subscribe((account: Account | null) => {
-      this.account = account;
-
-      // 3. Si no hay cuenta, al login
-      if (!this.account) {
+    // 3. Dejamos que el servicio haga su magia. Él solo actualizará "this.account"
+    this.accountService.identity().subscribe(account => {
+      // Si después de preguntar al servidor, la cuenta viene vacía, lo echamos al login
+      if (!account) {
         this.router.navigate(['/login']);
       }
     });
