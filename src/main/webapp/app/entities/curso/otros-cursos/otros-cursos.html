@@ -11,7 +11,7 @@
         Refrescar
       </button>
       @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-        <button class="btn-crear" [routerLink]="['/curso/new']">
+        <button class="btn-crear" [routerLink]="['/cursos/new']">
           <fa-icon icon="plus" />
           Crear Curso
         </button>
@@ -47,9 +47,9 @@
               </div>
             </div>
             <div class="curso-card-footer">
-              <a [routerLink]="['/curso', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
+              <a [routerLink]="['/cursos', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
               @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-                <a [routerLink]="['/curso', curso.id, 'edit']" class="btn-editar"> <fa-icon icon="pencil-alt" /> Editar </a>
+                <a [routerLink]="['/cursos', curso.id, 'edit']" class="btn-editar"> <fa-icon icon="pencil-alt" /> Editar </a>
                 <button (click)="delete(curso)" class="btn-eliminar"><fa-icon icon="times" /> Eliminar</button>
               }
             </div>
