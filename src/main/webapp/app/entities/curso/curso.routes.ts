@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Routes } from '@angular/router';
 
 import { ASC } from 'app/config/navigation.constants';
@@ -12,6 +13,19 @@ const cursoRoute: Routes = [
     data: {
       defaultSort: `id,${ASC}`,
     },
+    canActivate: [UserRouteAccessService],
+  },
+  {
+    path: 'otros-cursos',
+    loadComponent: () => import('./otros-cursos/otros-cursos').then(m => m.OtrosCursos),
+    data: {
+      defaultSort: `id,${ASC}`,
+    },
+    canActivate: [UserRouteAccessService],
+  },
+  {
+    path: 'mis-cursos',
+    loadComponent: () => import('./mis-cursos/mis-cursos').then(m => m.MisCursos),
     canActivate: [UserRouteAccessService],
   },
   {

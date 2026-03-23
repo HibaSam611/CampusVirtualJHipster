@@ -12,11 +12,6 @@ const routes: Routes = [
     title: 'MELIT | Inicio',
   },
   {
-    path: 'mis-cursos',
-    loadComponent: () => import('./mis-cursos/mis-cursos'),
-    title: 'MELIT | Mis Cursos',
-  },
-  {
     path: 'calendario',
     loadComponent: () => import('./calendario/calendario'),
     title: 'MELIT | Calendario',
