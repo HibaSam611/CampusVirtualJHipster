@@ -23,8 +23,7 @@ import { ICurso } from '../curso.model';
 import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
 import { AccountService } from 'app/core/auth/account.service';
-
-
+import TopbarComponent from 'app/layouts/topbar/topbar';
 @Component({
   selector: 'jhi-curso',
   templateUrl: './curso.html',
@@ -42,6 +41,7 @@ import { AccountService } from 'app/core/auth/account.service';
     Filter,
     NgbPagination,
     ItemCount,
+    TopbarComponent,
   ],
 })
 export class Curso implements OnInit {
