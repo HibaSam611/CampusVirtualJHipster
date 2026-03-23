@@ -21,7 +21,7 @@ public interface CursoRepository extends CursoRepositoryWithBagRelationships, Jp
     List<Curso> findByProfesorIsCurrentUser();
 
     //Cursos en los que el alumno logueado está inscrito
-    @Query("select curso from Curso curso join curso.alumnos alumno where alumno.login = :login")
+    @Query("select curso from Curso curso join curso.alumnoses alumno where alumno.login = :login")
     Page<Curso> findCursosByAlumnoLogin(@Param("login") String login, Pageable pageable);
 
     default Optional<Curso> findOneWithEagerRelationships(Long id) {
