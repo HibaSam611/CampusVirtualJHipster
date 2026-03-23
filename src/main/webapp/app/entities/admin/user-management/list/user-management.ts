@@ -20,10 +20,12 @@ import { SortByDirective, SortDirective, SortService, SortState, sortStateSignal
 import { UserManagementDeleteDialog } from '../delete/user-management-delete-dialog';
 import { UserManagementService } from '../service/user-management.service';
 import { IUserManagement } from '../user-management.model';
-
+import { UpperCasePipe, LowerCasePipe, NgClass } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'jhi-user-mgmt',
   templateUrl: './user-management.html',
+  styleUrls: ['./user-management.scss'],
   imports: [
     RouterLink,
     FontAwesomeModule,
@@ -36,6 +38,10 @@ import { IUserManagement } from '../user-management.model';
     SortByDirective,
     ItemCount,
     DatePipe,
+    FormsModule,
+    UpperCasePipe,
+    LowerCasePipe,
+    NgClass,
   ],
 })
 export class UserManagement implements OnInit {
@@ -46,6 +52,8 @@ export class UserManagement implements OnInit {
   readonly itemsPerPage = signal(ITEMS_PER_PAGE);
   readonly page = signal(0);
   sortState = sortStateSignal({});
+  searchTerm = '';
+  usersFullList: any[] = []; // Guarda la copia original para filtrar
 
   private readonly userService = inject(UserManagementService);
   private readonly activatedRoute = inject(ActivatedRoute);
@@ -115,5 +123,24 @@ export class UserManagement implements OnInit {
   private onSuccess(users: IUserManagement[] | null, headers: HttpHeaders): void {
     this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
     this.users.set(users);
+    this.usersFullList = users ? [...users] : [];
+  }
+  // Método para filtrar
+  filterUsers(): void {
+    const term = this.searchTerm.toLowerCase().trim();
+    if (!term) {
+      this.users.set([...this.usersFullList]);
+      return;
+    }
+    const filtered = this.usersFullList.filter(u => u.login?.toLowerCase().includes(term) || u.email?.toLowerCase().includes(term));
+    this.users.set(filtered);
+  }
+
+  // Método para cambiar el rol
+  updateUserRole(user: any, newRole: string): void {
+    user.authorities = [newRole]; // Cambiamos el rol en el objeto
+    this.userService.update(user).subscribe(() => {
+      this.loadAll(); // Recargamos para confirmar el cambio
+    });
   }
 }

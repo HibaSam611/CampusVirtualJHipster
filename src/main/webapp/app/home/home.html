@@ -9,7 +9,7 @@
       <p class="hero-eyebrow">Campus Virtual MELIT</p>
       <h1 class="hero-title">
         Bienvenido,<br />
-        <span class="hero-name">Estudiante</span>
+        <span class="hero-name">{{ account()?.login }}</span>
       </h1>
       <p class="hero-subtitle">
         @if (isAdmin()) {
@@ -30,7 +30,7 @@
         <p>Gestiona usuarios y roles de la plataforma</p>
       </div>
       <div class="dashboard-grid">
-        <a routerLink="/admin/user-management" class="dashboard-card">
+        <a routerLink="/user-management" class="dashboard-card">
           <div class="dashboard-icon">👥</div>
           <h3>Gestión de Usuarios</h3>
           <p>Crea usuarios y asigna roles de profesor o alumno</p>
