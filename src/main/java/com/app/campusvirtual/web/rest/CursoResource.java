@@ -1,10 +1,12 @@
 package com.app.campusvirtual.web.rest;
 
 import com.app.campusvirtual.repository.CursoRepository;
+import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.CursoQueryService;
 import com.app.campusvirtual.service.CursoService;
 import com.app.campusvirtual.service.criteria.CursoCriteria;
 import com.app.campusvirtual.service.dto.CursoDTO;
+import com.app.campusvirtual.service.mapper.CursoMapper;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -42,23 +44,24 @@ public class CursoResource {
     private String applicationName;
 
     private final CursoService cursoService;
-
     private final CursoRepository cursoRepository;
-
     private final CursoQueryService cursoQueryService;
+    private final CursoMapper cursoMapper;
 
-    public CursoResource(CursoService cursoService, CursoRepository cursoRepository, CursoQueryService cursoQueryService) {
+    public CursoResource(
+        CursoService cursoService,
+        CursoRepository cursoRepository,
+        CursoQueryService cursoQueryService,
+        CursoMapper cursoMapper
+    ) {
         this.cursoService = cursoService;
         this.cursoRepository = cursoRepository;
         this.cursoQueryService = cursoQueryService;
+        this.cursoMapper = cursoMapper;
     }
 
     /**
      * {@code POST  /cursos} : Create a new curso.
-     *
-     * @param cursoDTO the cursoDTO to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new cursoDTO, or with status {@code 400 (Bad Request)} if the curso has already an ID.
-     * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
@@ -67,9 +70,7 @@ public class CursoResource {
         if (cursoDTO.getId() != null) {
             throw new BadRequestAlertException("A new curso cannot already have an ID", ENTITY_NAME, "idexists");
         }
-
         normalizarCursoPublicoPrivado(cursoDTO);
-
         cursoDTO = cursoService.save(cursoDTO);
         return ResponseEntity.created(new URI("/api/cursos/" + cursoDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
@@ -78,13 +79,6 @@ public class CursoResource {
 
     /**
      * {@code PUT  /cursos/:id} : Updates an existing curso.
-     *
-     * @param id the id of the cursoDTO to save.
-     * @param cursoDTO the cursoDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated cursoDTO,
-     * or with status {@code 400 (Bad Request)} if the cursoDTO is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the cursoDTO couldn't be updated.
-     * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
@@ -99,13 +93,10 @@ public class CursoResource {
         if (!Objects.equals(id, cursoDTO.getId())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
-
         if (!cursoRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
-
         normalizarCursoPublicoPrivado(cursoDTO);
-
         cursoDTO = cursoService.update(cursoDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
@@ -113,15 +104,7 @@ public class CursoResource {
     }
 
     /**
-     * {@code PATCH  /cursos/:id} : Partial updates given fields of an existing curso, field will ignore if it is null
-     *
-     * @param id the id of the cursoDTO to save.
-     * @param cursoDTO the cursoDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated cursoDTO,
-     * or with status {@code 400 (Bad Request)} if the cursoDTO is not valid,
-     * or with status {@code 404 (Not Found)} if the cursoDTO is not found,
-     * or with status {@code 500 (Internal Server Error)} if the cursoDTO couldn't be updated.
-     * @throws URISyntaxException if the Location URI syntax is incorrect.
+     * {@code PATCH  /cursos/:id} : Partial updates given fields of an existing curso.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
@@ -136,15 +119,11 @@ public class CursoResource {
         if (!Objects.equals(id, cursoDTO.getId())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
-
         if (!cursoRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
-
         normalizarCursoPublicoPrivado(cursoDTO);
-
         Optional<CursoDTO> result = cursoService.partialUpdate(cursoDTO);
-
         return ResponseUtil.wrapOrNotFound(
             result,
             HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString())
@@ -152,11 +131,25 @@ public class CursoResource {
     }
 
     /**
+     * {@code GET /cursos/mi-mochila} : cursos en los que el alumno logueado está inscrito.
+     */
+    @GetMapping("/mi-mochila")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<List<CursoDTO>> getMiMochila(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+            new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+        );
+
+        LOG.debug("REST request to get Mi Mochila for user: {}", login);
+
+        Page<CursoDTO> page = cursoRepository.findCursosByAlumnoLogin(login, pageable).map(cursoMapper::toDto);
+
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    /**
      * {@code POST /cursos/:id/matricular} : matricular al usuario autenticado en un curso.
-     *
-     * @param id the id of the curso.
-     * @param request body con contraseña opcional.
-     * @return the updated cursoDTO.
      */
     @PostMapping("/{id}/matricular")
     @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
@@ -172,10 +165,6 @@ public class CursoResource {
 
     /**
      * {@code GET  /cursos} : get all the Cursos.
-     *
-     * @param pageable the pagination information.
-     * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Cursos in body.
      */
     @GetMapping("")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
@@ -184,7 +173,6 @@ public class CursoResource {
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get Cursos by criteria: {}", criteria);
-
         Page<CursoDTO> page = cursoQueryService.findByCriteria(criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
@@ -192,9 +180,6 @@ public class CursoResource {
 
     /**
      * {@code GET  /cursos/count} : count all the cursos.
-     *
-     * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
@@ -205,9 +190,6 @@ public class CursoResource {
 
     /**
      * {@code GET  /cursos/:id} : get the "id" curso.
-     *
-     * @param id the id of the cursoDTO to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the cursoDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
@@ -219,9 +201,6 @@ public class CursoResource {
 
     /**
      * {@code DELETE  /cursos/:id} : delete the "id" curso.
-     *
-     * @param id the id of the cursoDTO to delete.
-     * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")

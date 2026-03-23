@@ -31,10 +31,6 @@ export class CursosService {
     }
     return { url: this.resourceUrl, params };
   });
-  /**
-   * This signal holds the list of curso that have been fetched. It is updated when the cursosResource emits a new value.
-   * In case of error while fetching the cursos, the signal is set to an empty array.
-   */
   readonly cursos = computed(() =>
     (this.cursosResource.hasValue() ? this.cursosResource.value() : []).map(item => this.convertValueFromServer(item)),
   );
@@ -80,6 +76,14 @@ export class CursoService extends CursosService {
     const options = createRequestOption(req);
     return this.http
       .get<RestCurso[]>(this.resourceUrl, { params: options, observe: 'response' })
+      .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
+  }
+
+  // Cursos en los que el alumno logueado está inscrito
+  getMiMochila(req?: any): Observable<HttpResponse<ICurso[]>> {
+    const options = createRequestOption(req);
+    return this.http
+      .get<RestCurso[]>(`${this.resourceUrl}/mi-mochila`, { params: options, observe: 'response' })
       .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
   }
 
