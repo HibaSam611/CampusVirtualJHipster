@@ -36,4 +36,16 @@ export default class Home implements OnInit {
   login(): void {
     this.router.navigate(['/login']);
   }
+
+  isAdmin(): boolean {
+    return this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
+  }
+
+  isProfesor(): boolean {
+    return this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
+  }
+
+  isAlumno(): boolean {
+    return !this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
+  }
 }

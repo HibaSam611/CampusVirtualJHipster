@@ -8,7 +8,11 @@ const routes: Routes = [
   },
   {
     path: 'user-management',
-    data: { pageTitle: 'userManagement.home.title' },
+    data: {
+      pageTitle: 'userManagement.home.title',
+      authorities: ['ROLE_ADMIN'],
+    },
+    canActivate: [UserRouteAccessService],
     loadChildren: () => import('./admin/user-management/user-management.routes'),
   },
   {
