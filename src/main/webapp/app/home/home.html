@@ -1,32 +1,15 @@
-@if (account) {
-  <div class="home-wrapper">
-    <!-- SECCIÓN HERO -->
-    <section class="hero-section">
-      <video class="hero-video" autoplay muted loop playsinline>
-        <source src="content/videos/hero.mp4" type="video/mp4" />
-      </video>
-      <div class="hero-overlay"></div>
-
-      <div class="hero-content">
-        <p class="hero-eyebrow">Campus Virtual MELIT</p>
-        <h1 class="hero-title">
-          Bienvenido,<br />
-          <span class="hero-name">{{ account?.firstName ?? account?.login }}</span>
-        </h1>
-        <p class="hero-subtitle">Tu espacio de aprendizaje te está esperando.</p>
-      </div>
-    </section>
 <div class="home-wrapper">
   <section class="hero-section">
     <video class="hero-video" autoplay muted loop playsinline>
       <source src="content/videos/hero.mp4" type="video/mp4" />
     </video>
     <div class="hero-overlay"></div>
+
     <div class="hero-content">
       <p class="hero-eyebrow">Campus Virtual MELIT</p>
       <h1 class="hero-title">
         Bienvenido,<br />
-        <span class="hero-name">{{ account()?.firstName ?? account()?.login }}</span>
+        <span class="hero-name">Estudiante</span>
       </h1>
       <p class="hero-subtitle">
         @if (isAdmin()) {
@@ -40,9 +23,8 @@
     </div>
   </section>
 
-  <!-- DASHBOARD ADMIN -->
   @if (isAdmin()) {
-    <section class="dashboard-section" id="features">
+    <section class="dashboard-section" id="admin-features">
       <div class="dashboard-header">
         <h2>Panel de Administración</h2>
         <p>Gestiona usuarios y roles de la plataforma</p>
@@ -64,9 +46,8 @@
     </section>
   }
 
-  <!-- DASHBOARD PROFESOR -->
   @if (isProfesor()) {
-    <section class="dashboard-section" id="features">
+    <section class="dashboard-section" id="profesor-features">
       <div class="dashboard-header">
         <h2>Tu espacio de profesor</h2>
         <p>Gestiona tus cursos, tareas y alumnos</p>
@@ -100,9 +81,8 @@
     </section>
   }
 
-  <!-- DASHBOARD ALUMNO -->
   @if (isAlumno()) {
-    <section class="dashboard-section" id="features">
+    <section class="dashboard-section" id="alumno-features">
       <div class="dashboard-header">
         <h2>Tu espacio de aprendizaje</h2>
         <p>Accede a tus cursos, tareas y calificaciones</p>

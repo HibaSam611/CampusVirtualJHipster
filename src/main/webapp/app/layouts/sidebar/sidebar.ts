@@ -19,26 +19,25 @@ export default class SidebarComponent implements OnInit {
   private accountService = inject(AccountService);
 
   account: Account | null = null;
-
-  isCollapsed = false;
+  isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
   isProfileMenuOpen = false;
 
   ngOnInit(): void {
-    // CORRECCIÓN: Usamos identity() y tipamos el parámetro estrictamente
     this.accountService.identity().subscribe((account: Account | null) => {
       this.account = account;
     });
   }
 
-  toggleSidebar() {
+  toggleSidebar(): void {
     this.isCollapsed = !this.isCollapsed;
+    localStorage.setItem('sidebarCollapsed', String(this.isCollapsed));
   }
 
-  toggleProfileMenu() {
+  toggleProfileMenu(): void {
     this.isProfileMenuOpen = !this.isProfileMenuOpen;
   }
 
-  logout() {
+  logout(): void {
     this.loginService.logout();
     this.router.navigate(['/login']);
   }
