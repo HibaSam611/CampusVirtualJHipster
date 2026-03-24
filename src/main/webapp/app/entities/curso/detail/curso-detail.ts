@@ -18,6 +18,7 @@ import { AccountService } from 'app/core/auth/account.service';
 @Component({
   selector: 'jhi-curso-detail',
   templateUrl: './curso-detail.html',
+  styleUrl: './curso-detail.scss',
   imports: [FontAwesomeModule, Alert, AlertError, TranslateDirective, TranslateModule, RouterLink, FormatMediumDatetimePipe],
 })
 export class CursoDetail {

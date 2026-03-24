@@ -1,50 +1,66 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
+<div class="container py-4">
+  <div class="tarea-detail-container">
     @if (tarea(); as tareaRef) {
-      <div>
-        <h2 data-cy="tareaDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.tarea.detail.title">Tarea</span></h2>
+      <nav aria-label="breadcrumb" class="mb-4 mt-2">
+        <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
+          <li class="breadcrumb-item">
+            <a routerLink="/" class="text-decoration-none text-primary fw-semibold"> <fa-icon icon="home"></fa-icon> Inicio </a>
+          </li>
+          @if (tareaRef.tema) {
+            <li class="breadcrumb-item">
+              <a [routerLink]="['/tema', tareaRef.tema.id, 'view']" class="text-decoration-none text-primary fw-semibold">
+                {{ tareaRef.tema.titulo }}
+              </a>
+            </li>
+          }
+          <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">
+            {{ tareaRef.titulo }}
+          </li>
+        </ol>
+      </nav>
 
-        <hr />
+      <div class="tarea-header mb-4 d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="tarea-title text-dark fw-bold mb-2">{{ tareaRef.titulo }}</h1>
+          <div class="text-danger fw-semibold d-flex align-items-center small">
+            <fa-icon icon="calendar-times" class="me-2"></fa-icon>
+            <span>Vence el: {{ tareaRef.fechaLimite ? (tareaRef.fechaLimite | formatMediumDatetime) : 'Sin fecha límite' }}</span>
+          </div>
+        </div>
 
-        <jhi-alert-error />
-
-        <jhi-alert />
-
-        <dl class="row-md jh-entity-details">
-          <dt><span jhiTranslate="global.field.id">ID</span></dt>
-          <dd>
-            <span>{{ tareaRef.id }}</span>
-          </dd>
-          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.titulo">Titulo</span></dt>
-          <dd>
-            <span>{{ tareaRef.titulo }}</span>
-          </dd>
-          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.enunciado">Enunciado</span></dt>
-          <dd>
-            <span>{{ tareaRef.enunciado }}</span>
-          </dd>
-          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.fechaLimite">Fecha Limite</span></dt>
-          <dd>
-            <span>{{ tareaRef.fechaLimite | formatMediumDatetime }}</span>
-          </dd>
-          <dt><span jhiTranslate="campusVirtualMelitApp.tarea.tema">Tema</span></dt>
-          <dd>
-            @if (tarea()!.tema) {
-              <div>
-                <a [routerLink]="['/tema', tarea()!.tema?.id, 'view']">{{ tareaRef.tema?.titulo }}</a>
-              </div>
-            }
-          </dd>
-        </dl>
-
-        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
-          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
-        </button>
-
-        <button type="button" [routerLink]="['/tarea', tareaRef.id, 'edit']" class="btn btn-primary">
-          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
-        </button>
+        @if (isProfesorOrAdmin) {
+          <a
+            [routerLink]="['/tarea', tareaRef.id, 'edit']"
+            class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm rounded-pill px-3"
+          >
+            <fa-icon icon="pencil-alt" class="me-1"></fa-icon> Editar Tarea
+          </a>
+        }
       </div>
+
+      <jhi-alert-error />
+      <jhi-alert />
+
+      <div class="tarea-body bg-white rounded-4 shadow-sm border p-4 p-md-5 mt-4">
+        <h4 class="fw-bold mb-4 border-bottom pb-3 text-secondary d-flex align-items-center">
+          <fa-icon icon="align-left" class="me-2"></fa-icon> Instrucciones de la tarea
+        </h4>
+        <div class="enunciado-content mt-3">
+          @if (tareaRef.enunciado) {
+            <div class="fs-5 text-dark quill-render" [innerHTML]="tareaRef.enunciado"></div>
+          } @else {
+            <p class="text-muted fst-italic text-center py-4">No se han proporcionado instrucciones detalladas para esta tarea.</p>
+          }
+        </div>
+      </div>
+
+      @if (isProfesorOrAdmin) {
+        <div class="entregas-placeholder mt-5 p-5 bg-light rounded-4 border border-dashed text-center">
+          <fa-icon icon="users" class="fs-1 text-secondary mb-3"></fa-icon>
+          <h4 class="text-secondary fw-bold">Panel de Entregas</h4>
+          <p class="text-muted mb-0">Aquí aparecerá la lista de alumnos y los archivos que vayan entregando.</p>
+        </div>
+      }
     }
   </div>
 </div>

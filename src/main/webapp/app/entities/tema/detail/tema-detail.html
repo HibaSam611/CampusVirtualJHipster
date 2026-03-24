@@ -1,46 +1,88 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    @if (tema(); as temaRef) {
-      <div>
-        <h2 data-cy="temaDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.tema.detail.title">Tema</span></h2>
-
-        <hr />
-
-        <jhi-alert-error />
-
-        <jhi-alert />
-
-        <dl class="row-md jh-entity-details">
-          <dt><span jhiTranslate="global.field.id">ID</span></dt>
-          <dd>
-            <span>{{ temaRef.id }}</span>
-          </dd>
-          <dt><span jhiTranslate="campusVirtualMelitApp.tema.titulo">Titulo</span></dt>
-          <dd>
-            <span>{{ temaRef.titulo }}</span>
-          </dd>
-          <dt><span jhiTranslate="campusVirtualMelitApp.tema.orden">Orden</span></dt>
-          <dd>
-            <span>{{ temaRef.orden }}</span>
-          </dd>
-          <dt><span jhiTranslate="campusVirtualMelitApp.tema.curso">Curso</span></dt>
-          <dd>
-            @if (tema()!.curso) {
-              <div>
-                <a [routerLink]="['/curso', tema()!.curso?.id, 'view']">{{ temaRef.curso?.nombre }}</a>
-              </div>
-            }
-          </dd>
-        </dl>
-
-        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
-          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
-        </button>
-
-        <button type="button" [routerLink]="['/tema', temaRef.id, 'edit']" class="btn btn-primary">
-          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
-        </button>
+<div class="tema-detail-container">
+  @if (tema(); as temaRef) {
+    <div class="tema-hero mb-4">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="badge bg-primary fs-6 tracking-wide">TEMA {{ temaRef.orden }}</span>
+        <div class="hero-actions d-flex gap-2">
+          <button (click)="previousState()" class="btn btn-outline-light btn-sm fw-semibold"><fa-icon icon="arrow-left" /> Volver</button>
+          @if (isProfesorOrAdmin) {
+            <a [routerLink]="['/tema', temaRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
+              <fa-icon icon="pencil-alt" /> Editar Tema
+            </a>
+          }
+        </div>
       </div>
-    }
-  </div>
+      <h1 class="tema-title text-white mb-2">{{ temaRef.titulo }}</h1>
+      @if (temaRef.curso) {
+        <div class="text-white-50 fs-5">
+          <fa-icon icon="book" class="me-2"></fa-icon>
+          Pertenece al curso: <strong>{{ temaRef.curso.nombre }}</strong>
+        </div>
+      }
+    </div>
+
+    <jhi-alert-error />
+    <jhi-alert />
+
+    <div class="tareas-section mt-5 px-2">
+      <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h3 class="fw-bold text-dark m-0">📝 Tareas Asignadas</h3>
+        @if (isProfesorOrAdmin) {
+          <a [routerLink]="['/tarea/new']" [queryParams]="{ temaId: temaRef.id }" class="btn btn-primary shadow-sm fw-semibold">
+            <fa-icon icon="plus" /> Añadir Tarea
+          </a>
+        }
+      </div>
+
+      @if (tareas().length === 0) {
+        <div class="text-center p-5 bg-light rounded-4 border border-dashed">
+          <div class="fs-1 mb-3">📭</div>
+          <h4 class="text-muted">No hay tareas creadas</h4>
+          <p class="text-muted mb-0">Aún no has asignado ningún ejercicio para este tema.</p>
+        </div>
+      } @else {
+        <div class="row g-4">
+          @for (tarea of tareas(); track tarea.id) {
+            <div class="col-md-6 col-lg-4">
+              <div class="tarea-card h-100 bg-white rounded-4 shadow-sm border border-light d-flex flex-column transition-all hover-shadow">
+                <div class="tarea-card-header p-3 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top-4">
+                  <span class="badge bg-info text-dark">
+                    <fa-icon icon="calendar-alt" class="me-1"></fa-icon>
+                    {{ tarea.fechaLimite ? (tarea.fechaLimite | formatMediumDatetime) : 'Sin fecha límite' }}
+                  </span>
+                </div>
+
+                <div class="tarea-card-body p-4 flex-grow-1">
+                  <h5 class="text-dark fw-bold mb-2">{{ tarea.titulo }}</h5>
+                  <p class="text-muted small mb-0 line-clamp-3">
+                    {{ tarea.enunciado || 'Sin descripción detallada.' }}
+                  </p>
+                </div>
+
+                <div class="tarea-card-footer p-2 border-top d-flex gap-1 justify-content-end bg-light rounded-bottom-4">
+                  <a
+                    [routerLink]="['/tarea', tarea.id, 'view']"
+                    class="btn btn-sm btn-light text-secondary icon-btn rounded-circle"
+                    title="Ver detalle de la tarea"
+                  >
+                    <fa-icon icon="eye" class="fs-6"></fa-icon>
+                  </a>
+
+                  @if (isProfesorOrAdmin) {
+                    <a
+                      [routerLink]="['/tarea', tarea.id, 'edit']"
+                      class="btn btn-sm btn-light text-primary icon-btn rounded-circle"
+                      title="Editar tarea"
+                    >
+                      <fa-icon icon="pencil-alt" class="fs-6"></fa-icon>
+                    </a>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

@@ -1,217 +1,85 @@
-<div class="mochila-container">
-  <div class="mochila-header">
+<div class="catalogo-container">
+  <jhi-topbar></jhi-topbar>
+
+  <div class="catalogo-header mt-4">
+    <div class="cursos-content"></div>
     <div>
-      <h2 class="mochila-title">🎒 Mis Cursos</h2>
-      <p class="mochila-subtitle">Cursos en los que estás inscrito</p>
+      <h2 class="catalogo-title">📚 Cursos Impartidos</h2>
+      <p class="catalogo-subtitle">Explora todos los cursos disponibles</p>
     </div>
-    <button class="btn-refrescar" (click)="cargarMiMochila()" [disabled]="isLoading()">
-      <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-      Refrescar
-    </button>
+    <div class="catalogo-actions">
+      <button class="btn-refrescar" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        Refrescar
+      </button>
+      @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+        <button class="btn-crear" [routerLink]="['/cursos/new']">
+          <fa-icon icon="plus" />
+          Crear Curso
+        </button>
+      }
+    </div>
   </div>
 
-  @if (isLoading()) {
-    <div class="cargando">
-      <fa-icon icon="sync" animation="spin" />
-      <span>Cargando tus cursos...</span>
-    </div>
-  } @else if (cursos().length === 0) {
+  <jhi-alert-error />
+  <jhi-alert />
+
+  <!-- SIN RESULTADOS -->
+  @if (cursos().length === 0) {
     <div class="sin-cursos">
-      <span>😕 No estás inscrito en ningún curso todavía</span>
+      <span>😕 No hay cursos disponibles</span>
     </div>
   } @else {
+    <!-- GRID DE TARJETAS -->
     <div class="cursos-grid">
       @for (curso of cursos(); track trackId(curso)) {
-        <div class="curso-card">
-          <div class="curso-card-header">
-            @if (curso.esPublico) {
-              <span class="badge-publico">🌐 Público</span>
-            } @else {
-              <span class="badge-privado">🔒 Privado</span>
-            }
-          </div>
-          <div class="curso-card-body">
-            <h5 class="curso-nombre">{{ curso.nombre }}</h5>
-            <p class="curso-descripcion">{{ curso.descripcion ?? 'Sin descripción' }}</p>
-            <div class="curso-meta">
-              <span>👤 {{ curso.profesor?.login ?? 'Sin profesor' }}</span>
-              <span>📅 {{ curso.fechaCreacion | formatMediumDatetime }}</span>
+        @if (curso.nombre) {
+          <div class="curso-card">
+            <!-- BADGE PÚBLICO/PRIVADO -->
+            <div class="curso-card-header">
+              @if (curso.esPublico) {
+                <span class="badge-publico">🌐 Público</span>
+              } @else {
+                <span class="badge-privado">🔒 Privado</span>
+              }
+            </div>
+
+            <!-- CONTENIDO -->
+            <div class="curso-card-body">
+              <h5 class="curso-nombre">{{ curso.nombre }}</h5>
+              <p class="curso-descripcion">{{ curso.descripcion ?? 'Sin descripción' }}</p>
+
+              <div class="curso-meta">
+                <span>👤 {{ curso.profesor?.login ?? 'Sin profesor' }}</span>
+                <span>📅 {{ curso.fechaCreacion | formatMediumDatetime }}</span>
+              </div>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="curso-card-footer">
+              <a [routerLink]="['/cursos', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
+              @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+                <a [routerLink]="['/cursos', curso.id, 'edit']" class="btn-editar"> <fa-icon icon="pencil-alt" /> Editar </a>
+                <button (click)="delete(curso)" class="btn-eliminar"><fa-icon icon="times" /> Eliminar</button>
+              }
             </div>
           </div>
-          <div class="curso-card-footer">
-            <a [routerLink]="['/cursos', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
-          </div>
-        </div>
+        }
       }
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div class="paginacion">
+      <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      <ngb-pagination
+        [collectionSize]="totalItems()"
+        [page]="page()"
+        [pageSize]="itemsPerPage()"
+        [maxSize]="5"
+        [rotate]="true"
+        [boundaryLinks]="true"
+        (pageChange)="navigateToPage($event)"
+      />
     </div>
   }
 </div>
-
-<style>
-  .mochila-container {
-    padding: 2rem;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-
-  .mochila-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid #e9ecef;
-  }
-
-  .mochila-title {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #2c3e50;
-    margin: 0;
-  }
-
-  .mochila-subtitle {
-    color: #6c757d;
-    margin: 0.25rem 0 0 0;
-    font-size: 0.95rem;
-  }
-
-  .btn-refrescar {
-    padding: 0.5rem 1rem;
-    border: 2px solid #6c757d;
-    border-radius: 8px;
-    background: white;
-    color: #6c757d;
-    cursor: pointer;
-    font-weight: 500;
-    transition: all 0.2s;
-  }
-
-  .btn-refrescar:hover {
-    background: #6c757d;
-    color: white;
-  }
-
-  .cargando {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: 3rem;
-    color: #6c757d;
-    font-size: 1.1rem;
-  }
-
-  .sin-cursos {
-    text-align: center;
-    padding: 3rem;
-    background: #f8f9fa;
-    border-radius: 12px;
-    color: #6c757d;
-    font-size: 1.1rem;
-  }
-
-  .cursos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .curso-card {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
-    transition:
-      transform 0.2s,
-      box-shadow 0.2s;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .curso-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  }
-
-  .curso-card-header {
-    padding: 0.75rem 1rem;
-    background: linear-gradient(135deg, #6f42c1, #4a0080);
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .badge-publico {
-    background: rgba(255, 255, 255, 0.25);
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
-  .badge-privado {
-    background: rgba(0, 0, 0, 0.2);
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
-  .curso-card-body {
-    padding: 1.25rem;
-    flex: 1;
-  }
-
-  .curso-nombre {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #2c3e50;
-    margin-bottom: 0.5rem;
-  }
-
-  .curso-descripcion {
-    color: #6c757d;
-    font-size: 0.9rem;
-    margin-bottom: 1rem;
-    line-height: 1.5;
-  }
-
-  .curso-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.85rem;
-    color: #495057;
-  }
-
-  .curso-card-footer {
-    padding: 1rem;
-    border-top: 1px solid #e9ecef;
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-  }
-
-  .btn-ver {
-    padding: 0.4rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    text-decoration: none;
-    transition: all 0.2s;
-    background: #6f42c1;
-    color: white;
-  }
-
-  .btn-ver:hover {
-    background: #4a0080;
-    color: white;
-  }
-</style>

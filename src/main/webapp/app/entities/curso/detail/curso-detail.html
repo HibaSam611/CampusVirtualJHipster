@@ -1,106 +1,78 @@
-<!-- eslint-disable prettier/prettier -->
-<div class="d-flex justify-content-center">
-  <div class="col-8">
+<div class="container py-4">
+  <div class="curso-detail-container">
     @if (curso(); as cursoRef) {
-      <div>
-        <h2 data-cy="cursoDetailsHeading"><span jhiTranslate="campusVirtualMelitApp.curso.detail.title">Curso</span></h2>
-
-        <hr />
-
-        <jhi-alert-error />
-
-        <jhi-alert />
-
-        <dl class="row-md jh-entity-details">
-          <dt><span jhiTranslate="global.field.id">ID</span></dt>
-          <dd>
-            <span>{{ cursoRef.id }}</span>
-          </dd>
-
-          <dt><span jhiTranslate="campusVirtualMelitApp.curso.nombre">Nombre</span></dt>
-          <dd>
-            <span>{{ cursoRef.nombre }}</span>
-          </dd>
-
-          <dt><span jhiTranslate="campusVirtualMelitApp.curso.descripcion">Descripcion</span></dt>
-          <dd>
-            <span>{{ cursoRef.descripcion }}</span>
-          </dd>
-
-          <dt><span jhiTranslate="campusVirtualMelitApp.curso.esPublico">Es Publico</span></dt>
-          <dd>
-            <span>{{ cursoRef.esPublico ? 'Público' : 'Privado' }}</span>
-          </dd>
-
-          <dt><span jhiTranslate="campusVirtualMelitApp.curso.contrasenaAcceso">Contrasena Acceso</span></dt>
-          <dd>
-            @if (cursoRef.esPublico) {
-              <span class="text-muted">No aplica</span>
-            } @else {
-              <span>{{ cursoRef.contrasenaAcceso }}</span>
-            }
-          </dd>
-
-          <dt><span jhiTranslate="campusVirtualMelitApp.curso.fechaCreacion">Fecha Creacion</span></dt>
-          <dd>
-            <span>{{ cursoRef.fechaCreacion | formatMediumDatetime }}</span>
-          </dd>
-
-          <dt><span jhiTranslate="campusVirtualMelitApp.curso.profesor">Profesor</span></dt>
-          <dd>
-            <span>{{ cursoRef.profesor?.login }}</span>
-          </dd>
-
-          <dt><span jhiTranslate="campusVirtualMelitApp.curso.alumnos">Alumnos</span></dt>
-          <dd>
-            @if (cursoRef.alumnoses?.length) {
-              @for (alumnos of cursoRef.alumnoses; track $index; let last = $last) {
-                <span>{{ alumnos.login }}{{ last ? '' : ', ' }}</span>
-              }
-            } @else {
-              <span class="text-muted">Sin alumnos matriculados</span>
-            }
-          </dd>
-        </dl>
-
-        <hr class="my-4" />
-
-        <div>
-          <h4 class="mb-3">Temas del curso</h4>
-
-          @if (temas().length === 0) {
-            <div class="alert alert-warning">Este curso todavía no tiene temas creados.</div>
-          } @else {
-            <div class="list-group mb-4">
-              @for (tema of temas(); track tema.id) {
-                <div class="list-group-item d-flex justify-content-between align-items-center">
-                  <div>
-                    <div class="fw-semibold">{{ tema.titulo }}</div>
-                    <small class="text-muted">Orden: {{ tema.orden }}</small>
-                  </div>
-
-                  <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-outline-info btn-sm">
-                    <fa-icon icon="eye" />&nbsp;<span>Ver tema</span>
-                  </a>
-                </div>
+      <div class="curso-hero">
+        <div class="hero-content">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <span class="badge" [class.bg-success]="cursoRef.esPublico" [class.bg-secondary]="!cursoRef.esPublico">
+              {{ cursoRef.esPublico ? '🌐 Público' : '🔒 Privado' }}
+            </span>
+            <div class="hero-actions d-flex gap-2">
+              <button (click)="previousState()" class="btn btn-outline-light btn-sm"><fa-icon icon="arrow-left" /> Volver</button>
+              @if (isProfesorOrAdmin) {
+                <a [routerLink]="['/curso', cursoRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
+                  <fa-icon icon="pencil-alt" /> Editar Curso
+                </a>
               }
             </div>
+          </div>
+          <h1 class="curso-title text-white mb-2">{{ cursoRef.nombre }}</h1>
+          <p class="curso-desc text-white-50 fs-5 mb-4">{{ cursoRef.descripcion || 'Sin descripción disponible.' }}</p>
+
+          <div class="curso-stats d-flex flex-wrap gap-4 text-white">
+            <div class="stat-item d-flex align-items-center gap-2">
+              <fa-icon icon="user-tie" class="fs-4" />
+              <span><strong>Profesor:</strong> {{ cursoRef.profesor?.login ?? 'Sin asignar' }}</span>
+            </div>
+            <div class="stat-item d-flex align-items-center gap-2">
+              <fa-icon icon="users" class="fs-4" />
+              <span><strong>Alumnos:</strong> {{ cursoRef.alumnoses?.length || 0 }} matriculados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="temas-section mt-5 px-3">
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+          <h3 class="fw-bold text-dark m-0">📚 Temario del Curso</h3>
+          @if (isProfesorOrAdmin) {
+            <a [routerLink]="['/tema/new']" [queryParams]="{ cursoId: cursoRef.id }" class="btn btn-primary shadow-sm">
+              <fa-icon icon="plus" /> Añadir Tema
+            </a>
           }
         </div>
 
-        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
-          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
-        </button>
+        <jhi-alert-error />
+        <jhi-alert />
 
-        <button type="button" [routerLink]="['/curso', cursoRef.id, 'edit']" class="btn btn-primary ms-2">
-          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
-        </button>
-        @if (isProfesorOrAdmin) {
-          <div class="mb-3">
-            <button class="btn btn-success" [routerLink]="['/tema/new']" [queryParams]="{ cursoId: cursoRef.id }">
-              <fa-icon icon="plus" />&nbsp;
-              <span>Crear tema</span>
-            </button>
+        @if (temas().length === 0) {
+          <div class="text-center p-5 bg-light rounded-4 border border-dashed">
+            <div class="fs-1 mb-3">📝</div>
+            <h4 class="text-muted">Aún no hay temas</h4>
+            <p class="text-muted mb-0">Este curso está vacío. Añade el primer tema para empezar.</p>
+          </div>
+        } @else {
+          <div class="temas-list d-flex flex-column gap-3">
+            @for (tema of temas(); track tema.id) {
+              <div
+                class="tema-card bg-white p-4 rounded-3 shadow-sm border border-light d-flex justify-content-between align-items-center transition-all hover-shadow"
+              >
+                <div class="tema-info">
+                  <div class="text-primary fw-bold mb-1 small text-uppercase tracking-wide">Tema {{ tema.orden }}</div>
+                  <h5 class="m-0 text-dark fw-semibold">{{ tema.titulo }}</h5>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                  <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-outline-info btn-sm"> <fa-icon icon="eye" /> Ver </a>
+
+                  @if (isProfesorOrAdmin) {
+                    <a [routerLink]="['/tarea/new']" [queryParams]="{ temaId: tema.id }" class="btn btn-outline-success btn-sm">
+                      <fa-icon icon="plus" /> Añadir Tarea
+                    </a>
+                  }
+                </div>
+              </div>
+            }
           </div>
         }
       </div>

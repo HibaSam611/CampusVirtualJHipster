@@ -76,6 +76,13 @@ export class CursoService extends CursosService {
       .get<RestCurso[]>(this.resourceUrl, { params: options, observe: 'response' })
       .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
   }
+  queryMisCursos(req?: any): import('rxjs').Observable<import('@angular/common/http').HttpResponse<ICurso[]>> {
+    const options = createRequestOption(req);
+    return this.http.get<ICurso[]>(this.applicationConfigService.getEndpointFor('api/cursos/profesor/mis-cursos'), {
+      params: options,
+      observe: 'response',
+    });
+  }
 
   // Cursos en los que el alumno logueado está inscrito
   getMiMochila(req?: any): Observable<HttpResponse<ICurso[]>> {

@@ -234,3 +234,25 @@ angular-cli removes postcss-rtl processed inline css, processed rules must be ad
   }
 }
 /* jhipster-needle-scss-add-main JHipster will add new css style */
+/* 1. Aseguramos que el contenido principal no tape los menús */
+.tarea-detail-container,
+.curso-detail-container,
+.catalogo-container {
+  position: relative;
+  z-index: 1; /* Capa base */
+}
+
+/* 2. Forzamos que la barra lateral y superior estén siempre arriba */
+#jh-extra-nav,
+.navbar,
+jhi-navbar,
+jhi-topbar,
+.jh-sidebar,
+#sidebar {
+  z-index: 1050 !important; /* Capa superior (estándar de Bootstrap para navs) */
+}
+
+/* 3. Si el menú lateral es de los que se despliegan: */
+.active-sidebar {
+  z-index: 1100 !important;
+}
