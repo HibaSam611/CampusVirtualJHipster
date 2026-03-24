@@ -28,6 +28,9 @@ const temaRoute: Routes = [
     resolve: {
       tema: TemaResolve,
     },
+    data: {
+      authorities: ['ROLE_ADMIN', 'ROLE_PROFESOR'], // <-- ¡AQUÍ ESTÁ EL CANDADO!
+    },
     canActivate: [UserRouteAccessService],
   },
   {
@@ -35,6 +38,9 @@ const temaRoute: Routes = [
     loadComponent: () => import('./update/tema-update').then(m => m.TemaUpdate),
     resolve: {
       tema: TemaResolve,
+    },
+    data: {
+      authorities: ['ROLE_ADMIN', 'ROLE_PROFESOR'], // <-- ¡AQUÍ ESTÁ EL CANDADO!
     },
     canActivate: [UserRouteAccessService],
   },
