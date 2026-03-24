@@ -16,16 +16,17 @@ import SidebarComponent from '../sidebar/sidebar';
   imports: [RouterOutlet, RouterModule, SidebarComponent],
 })
 export default class Main implements OnInit {
-  private readonly renderer: Renderer2;
+  // 1. CAMPOS PÚBLICOS PRIMERO (ESLint feliz)
+  // Inyectamos directamente el servicio aquí para evitar el error de "undefined"
+  public readonly account = inject(AccountService).account;
 
+  // 2. CAMPOS PRIVADOS DESPUÉS
+  private readonly renderer: Renderer2;
   private readonly router = inject(Router);
   private readonly appPageTitleStrategy = inject(AppPageTitleStrategy);
   private readonly accountService = inject(AccountService);
   private readonly translateService = inject(TranslateService);
   private readonly rootRenderer = inject(RendererFactory2);
-
-  // Exponemos el Signal de la cuenta a la vista HTML
-  public readonly account = this.accountService.account;
 
   constructor() {
     this.renderer = this.rootRenderer.createRenderer(document.querySelector('html'), null);

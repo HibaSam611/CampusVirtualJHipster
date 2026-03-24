@@ -14,13 +14,15 @@ import { Account } from 'app/core/auth/account.model';
   styleUrl: './sidebar.scss',
 })
 export default class SidebarComponent implements OnInit {
-  private loginService = inject(LoginService);
-  private router = inject(Router);
-  private accountService = inject(AccountService);
-
+  // 1. CAMPOS PÚBLICOS (Arriba del todo para contentar a ESLint)
   account: Account | null = null;
   isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
   isProfileMenuOpen = false;
+
+  // 2. CAMPOS PRIVADOS (Debajo de los públicos y con "readonly" para SonarQube)
+  private readonly loginService = inject(LoginService);
+  private readonly router = inject(Router);
+  private readonly accountService = inject(AccountService);
 
   ngOnInit(): void {
     this.accountService.identity().subscribe((account: Account | null) => {

@@ -1,128 +1,150 @@
-<div>
-  <h2 id="page-heading" data-cy="UserManagementHeading">
-    <span jhiTranslate="userManagement.home.title">Usuarios</span>
+<div class="admin-container">
+  <div class="admin-header">
+    <div class="header-titles">
+      <h2 id="page-heading" data-cy="UserManagementHeading" class="admin-title">
+        <span jhiTranslate="userManagement.home.title">Gestión de Usuarios</span>
+      </h2>
+      <p class="admin-subtitle">Administra los roles, accesos y datos de la comunidad Melit.</p>
+    </div>
 
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="loadAll()" [disabled]="isLoading()">
+    <div class="header-actions">
+      <button class="btn btn-outline-secondary btn-glass me-3" (click)="loadAll()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span jhiTranslate="userManagement.home.refreshListLabel">Refrescar lista</span>
+        <span class="d-none d-sm-inline ms-2" jhiTranslate="userManagement.home.refreshListLabel">Actualizar</span>
       </button>
-      <button class="btn btn-primary jh-create-entity" [routerLink]="['./new']" data-cy="entityCreateButton">
+      <button class="btn btn-primary btn-glow jh-create-entity" [routerLink]="['./new']" data-cy="entityCreateButton">
         <fa-icon icon="plus" />
-        <span jhiTranslate="userManagement.home.createLabel">Crear un nuevo usuario</span>
+        <span class="ms-2" jhiTranslate="userManagement.home.createLabel">Nuevo Usuario</span>
       </button>
     </div>
-  </h2>
+  </div>
+
+  <div class="table-search-bar">
+    <div class="search-wrapper">
+      <fa-icon icon="search" class="search-icon" />
+      <input
+        type="text"
+        class="form-control search-input"
+        placeholder="Buscar por login o email..."
+        [(ngModel)]="searchTerm"
+        (input)="filterUsers()"
+      />
+    </div>
+  </div>
 
   <jhi-alert-error />
-
   <jhi-alert />
 
   @if (users()) {
-    <div class="table-responsive">
-      <table class="table table-striped" aria-describedby="user-management-page-heading">
-        <thead>
-          <tr jhiSort [(sortState)]="sortState" (sortChange)="transition($event)">
-            <th scope="col" jhiSortBy="id"><span jhiTranslate="global.field.id">ID</span> <fa-icon icon="sort" /></th>
-            <th scope="col" jhiSortBy="login"><span jhiTranslate="userManagement.login">Login</span> <fa-icon icon="sort" /></th>
-            <th scope="col" jhiSortBy="email"><span jhiTranslate="userManagement.email">Email</span> <fa-icon icon="sort" /></th>
-            <th scope="col"></th>
-            <th scope="col" jhiSortBy="langKey"><span jhiTranslate="userManagement.langKey">Idioma</span> <fa-icon icon="sort" /></th>
-            <th scope="col"><span jhiTranslate="userManagement.profiles">Perfiles</span></th>
-            <th scope="col" jhiSortBy="createdDate">
-              <span jhiTranslate="userManagement.createdDate">Fecha de creación</span> <fa-icon icon="sort" />
-            </th>
-            <th scope="col" jhiSortBy="lastModifiedBy">
-              <span jhiTranslate="userManagement.lastModifiedBy">Modificado por</span> <fa-icon icon="sort" />
-            </th>
-            <th scope="col" jhiSortBy="lastModifiedDate">
-              <span jhiTranslate="userManagement.lastModifiedDate">Fecha de modificación</span> <fa-icon icon="sort" />
-            </th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (userManagement of users(); track trackIdentity(userManagement)) {
-            <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['./', userManagement.login, 'view']">{{ userManagement.id }}</a>
-              </td>
-              <td>{{ userManagement.login }}</td>
-              <td>{{ userManagement.email }}</td>
-              <td>
-                @if (!userManagement.activated) {
-                  <button class="btn btn-danger btn-sm" (click)="setActive(userManagement, true)" jhiTranslate="userManagement.deactivated">
-                    Desactivado
-                  </button>
-                } @else {
-                  <button
-                    class="btn btn-success btn-sm"
-                    (click)="setActive(userManagement, false)"
-                    [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
-                    jhiTranslate="userManagement.activated"
-                  >
-                    Activado
-                  </button>
-                }
-              </td>
-              <td>{{ userManagement.langKey }}</td>
-              <td>
-                @for (authority of userManagement.authorities; track $index) {
-                  <div>
-                    <span class="badge bg-info">{{ authority }}</span>
-                  </div>
-                }
-              </td>
-              <td>{{ userManagement.createdDate | date: 'dd/MM/yy HH:mm' }}</td>
-              <td>{{ userManagement.lastModifiedBy }}</td>
-              <td>{{ userManagement.lastModifiedDate | date: 'dd/MM/yy HH:mm' }}</td>
-              <td class="text-end">
-                <div class="btn-group">
-                  <button
-                    type="submit"
-                    [routerLink]="['./', userManagement.login, 'view']"
-                    class="btn btn-info btn-sm"
-                    data-cy="entityDetailsButton"
-                  >
-                    <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
-                  </button>
-
-                  <button
-                    type="submit"
-                    [routerLink]="['./', userManagement.login, 'edit']"
-                    queryParamsHandling="merge"
-                    class="btn btn-primary btn-sm"
-                    data-cy="entityEditButton"
-                  >
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    (click)="deleteUser(userManagement)"
-                    class="btn btn-danger btn-sm"
-                    data-cy="entityDeleteButton"
-                    [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
-                  >
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
-                  </button>
-                </div>
-              </td>
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table melit-table" aria-describedby="user-management-page-heading">
+          <thead>
+            <tr jhiSort [(sortState)]="sortState" (sortChange)="transition($event)">
+              <th scope="col" jhiSortBy="login"><span>Login</span> <fa-icon icon="sort" class="sort-icon" /></th>
+              <th scope="col" jhiSortBy="email"><span>Email</span> <fa-icon icon="sort" class="sort-icon" /></th>
+              <th scope="col" class="text-center"><span>Estado</span></th>
+              <th scope="col" jhiSortBy="langKey" class="text-center"><span>Idioma</span></th>
+              <th scope="col"><span>Perfiles</span></th>
+              <th scope="col" jhiSortBy="createdDate" class="d-none d-lg-table-cell">
+                <span>Creado</span> <fa-icon icon="sort" class="sort-icon" />
+              </th>
+              <th scope="col" class="text-end"><span>Acciones</span></th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (userManagement of users(); track trackIdentity(userManagement)) {
+              <tr data-cy="entityTable">
+                <td>
+                  <div class="user-login-cell">
+                    <div class="avatar-circle">{{ userManagement.login.charAt(0).toUpperCase() }}</div>
+                    <span class="fw-semibold">{{ userManagement.login }}</span>
+                  </div>
+                </td>
+                <td class="text-secondary">{{ userManagement.email }}</td>
+                <td class="text-center">
+                  @if (!userManagement.activated) {
+                    <button class="status-badge badge-inactive" (click)="setActive(userManagement, true)">
+                      <span class="dot"></span> Inactivo
+                    </button>
+                  } @else {
+                    <button
+                      class="status-badge badge-active"
+                      (click)="setActive(userManagement, false)"
+                      [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
+                    >
+                      <span class="dot"></span> Activo
+                    </button>
+                  }
+                </td>
+                <td class="text-center">
+                  <span class="lang-badge">{{ userManagement.langKey | uppercase }}</span>
+                </td>
+
+                <td>
+                  <div class="roles-container">
+                    <select
+                      class="form-select premium-select"
+                      [ngClass]="
+                        userManagement.authorities && userManagement.authorities.length > 0
+                          ? (userManagement.authorities[0] | lowercase)
+                          : ''
+                      "
+                      (change)="updateUserRole(userManagement, $any($event.target).value)"
+                      [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
+                    >
+                      <option value="ROLE_ADMIN" [selected]="userManagement.authorities?.includes('ROLE_ADMIN') || false">ADMIN</option>
+                      <option value="ROLE_PROFESOR" [selected]="userManagement.authorities?.includes('ROLE_PROFESOR') || false">
+                        PROFESOR
+                      </option>
+                      <option value="ROLE_USER" [selected]="userManagement.authorities?.includes('ROLE_USER') || false">ALUMNO</option>
+                    </select>
+                  </div>
+                </td>
+
+                <td class="text-secondary small d-none d-lg-table-cell">{{ userManagement.createdDate | date: 'dd/MMM/yy' }}</td>
+                <td class="text-end">
+                  <div class="action-buttons">
+                    <button
+                      type="submit"
+                      [routerLink]="['./', userManagement.login, 'view']"
+                      class="btn-action view"
+                      ngbTooltip="Ver detalles"
+                    >
+                      <fa-icon icon="eye" />
+                    </button>
+                    <button
+                      type="submit"
+                      [routerLink]="['./', userManagement.login, 'edit']"
+                      queryParamsHandling="merge"
+                      class="btn-action edit"
+                      ngbTooltip="Editar"
+                    >
+                      <fa-icon icon="pencil-alt" />
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteUser(userManagement)"
+                      class="btn-action delete"
+                      [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
+                      ngbTooltip="Eliminar"
+                    >
+                      <fa-icon icon="trash-alt" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <div>
-      <div class="d-flex justify-content-center">
+    <div class="pagination-container mt-4">
+      <div class="pagination-info">
         <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
       </div>
-
-      <div class="d-flex justify-content-center">
+      <div class="pagination-controls">
         <ngb-pagination
           [collectionSize]="totalItems()"
           [(page)]="page"
@@ -131,6 +153,7 @@
           [rotate]="true"
           [boundaryLinks]="true"
           (pageChange)="transition()"
+          class="custom-pagination"
         />
       </div>
     </div>

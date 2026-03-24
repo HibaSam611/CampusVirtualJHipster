@@ -22,6 +22,13 @@
   <jhi-alert-error />
   <jhi-alert />
 
+  <!-- MENSAJE DE ÉXITO -->
+  @if (matriculacionExitosa()) {
+    <div class="alerta-exito">
+      {{ matriculacionExitosa() }}
+    </div>
+  }
+
   @if (cursos().length === 0) {
     <div class="sin-cursos">
       <span>😕 No hay cursos disponibles</span>
@@ -47,10 +54,19 @@
               </div>
             </div>
             <div class="curso-card-footer">
-              <a [routerLink]="['/cursos', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
               @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+                <a [routerLink]="['/cursos', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
                 <a [routerLink]="['/cursos', curso.id, 'edit']" class="btn-editar"> <fa-icon icon="pencil-alt" /> Editar </a>
                 <button (click)="delete(curso)" class="btn-eliminar"><fa-icon icon="times" /> Eliminar</button>
+              } @else {
+                <button (click)="matricular(curso)" class="btn-matricular">
+                  <fa-icon icon="graduation-cap" />
+                  @if (curso.esPublico) {
+                    Matricularse
+                  } @else {
+                    🔒 Matricularse
+                  }
+                </button>
               }
             </div>
           </div>
@@ -72,6 +88,38 @@
     </div>
   }
 </div>
+
+<!-- MODAL CONTRASEÑA CURSO PRIVADO -->
+@if (modalAbierto()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h5 class="modal-titulo">🔒 Curso Privado</h5>
+        <button class="modal-cerrar" (click)="cerrarModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-descripcion">
+          Introduce la contraseña para acceder a <strong>{{ cursoSeleccionado()?.nombre }}</strong>
+        </p>
+        <input
+          type="password"
+          class="modal-input"
+          placeholder="Contraseña del curso"
+          [value]="contrasenaInput()"
+          (input)="contrasenaInput.set($any($event.target).value)"
+          (keyup.enter)="confirmarMatriculaPrivada()"
+        />
+        @if (errorContrasena()) {
+          <p class="modal-error">{{ errorContrasena() }}</p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancelar" (click)="cerrarModal()">Cancelar</button>
+        <button class="btn-confirmar" (click)="confirmarMatriculaPrivada()"><fa-icon icon="check" /> Confirmar</button>
+      </div>
+    </div>
+  </div>
+}
 
 <style>
   .catalogo-container {
@@ -105,6 +153,16 @@
   .catalogo-actions {
     display: flex;
     gap: 0.75rem;
+  }
+
+  .alerta-exito {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    border-radius: 8px;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
   }
 
   .btn-refrescar {
@@ -237,7 +295,8 @@
 
   .btn-ver,
   .btn-editar,
-  .btn-eliminar {
+  .btn-eliminar,
+  .btn-matricular {
     padding: 0.4rem 0.9rem;
     border-radius: 6px;
     font-size: 0.85rem;
@@ -280,11 +339,152 @@
     background: #c82333;
   }
 
+  .btn-matricular {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    color: white;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn-matricular:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+  }
+
   .paginacion {
     display: flex;
     flex-direction: column;
     align-items: center;
     margin-top: 2rem;
     gap: 1rem;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+  }
+
+  .modal-box {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  }
+
+  .modal-titulo {
+    color: white;
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .modal-cerrar {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+
+  .modal-cerrar:hover {
+    opacity: 1;
+  }
+
+  .modal-body {
+    padding: 1.5rem;
+  }
+
+  .modal-descripcion {
+    color: #495057;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .modal-input:focus {
+    border-color: #1a73e8;
+  }
+
+  .modal-error {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    font-weight: 500;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e9ecef;
+    background: #f8f9fa;
+  }
+
+  .btn-cancelar {
+    padding: 0.5rem 1.25rem;
+    border: 2px solid #6c757d;
+    border-radius: 8px;
+    background: white;
+    color: #6c757d;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-cancelar:hover {
+    background: #6c757d;
+    color: white;
+  }
+
+  .btn-confirmar {
+    padding: 0.5rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+  }
+
+  .btn-confirmar:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
   }
 </style>

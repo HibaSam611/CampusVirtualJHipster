@@ -1,3 +1,5 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink, Router, NavigationEnd } from '@angular/router';
 import { HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -5,10 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
-import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { TranslateModule } from '@ngx-translate/core';
-import { Subscription, combineLatest, filter, tap } from 'rxjs';
+import { filter } from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEM_DELETED_EVENT, SORT } from 'app/config/navigation.constants';
 import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
@@ -66,6 +65,7 @@ export class MisCursos implements OnInit {
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
   protected modalService = inject(NgbModal);
   protected readonly accountService = inject(AccountService);
+  private readonly router = inject(Router);
   protected cdr = inject(ChangeDetectorRef);
 
   constructor() {
@@ -82,13 +82,12 @@ export class MisCursos implements OnInit {
   trackId = (item: ICurso): number => this.cursoService.getCursoIdentifier(item);
 
   ngOnInit(): void {
-    this.accountService.identity().subscribe(() => {
-      this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
-        .pipe(
-          tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
-          tap(() => this.load()),
-        )
-        .subscribe();
+    // Carga inicial
+    this.cargarMiMochila();
+
+    // Recarga cada vez que el usuario navega a esta ruta
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
+      this.cargarMiMochila();
     });
   }
 
