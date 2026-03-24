@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router, NavigationEnd } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { filter } from 'rxjs';
 
 import { FormatMediumDatetimePipe } from 'app/shared/date';
 import { AccountService } from 'app/core/auth/account.service';
@@ -19,9 +20,16 @@ export class MisCursos implements OnInit {
 
   protected readonly cursoService = inject(CursoService);
   protected readonly accountService = inject(AccountService);
+  private readonly router = inject(Router);
 
   ngOnInit(): void {
+    // Carga inicial
     this.cargarMiMochila();
+
+    // Recarga cada vez que el usuario navega a esta ruta
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
+      this.cargarMiMochila();
+    });
   }
 
   cargarMiMochila(): void {
