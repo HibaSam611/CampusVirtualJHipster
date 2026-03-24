@@ -1,0 +1,36 @@
+.curso-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.curso-hero {
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  border-radius: 16px;
+  padding: 3rem;
+  margin-top: 1rem;
+  box-shadow: 0 10px 30px rgba(30, 60, 114, 0.2);
+}
+
+.curso-title {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.tracking-wide {
+  letter-spacing: 1px;
+}
+
+.hover-shadow {
+  transition: all 0.2s ease-in-out;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05) !important;
+    border-color: #e2e8f0 !important;
+  }
+}
+
+.border-dashed {
+  border-style: dashed !important;
+  border-width: 2px !important;
+}

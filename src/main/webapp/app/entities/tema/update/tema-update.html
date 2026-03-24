@@ -1,102 +1,104 @@
-<!-- eslint-disable prettier/prettier -->
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-tema-heading" data-cy="TemaCreateUpdateHeading" jhiTranslate="campusVirtualMelitApp.tema.home.createOrEditLabel">
-        Crear o editar Tema
+<div class="form-wrapper">
+  <div class="card shadow-sm border-0 rounded-4 my-4 custom-form-card">
+    <div class="card-header text-white p-4 rounded-top-4" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)">
+      <h2 class="m-0 fs-4 fw-bold">
+        <fa-icon icon="book-open" class="me-2"></fa-icon>
+        {{ editForm.controls.id.value ? 'Editar Tema' : 'Crear Nuevo Tema' }}
       </h2>
+      <p class="m-0 mt-1 text-white-50 fs-6">Completa la información para estructurar el temario</p>
+    </div>
 
-      <div>
+    <div class="card-body p-4 p-md-5">
+      <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
         <jhi-alert-error />
 
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        @if (cursoFijo() && editForm.get('curso')?.value) {
+          <div class="alert alert-info d-flex align-items-center mb-4 border-0 shadow-sm" style="background-color: #e3f2fd; color: #0d47a1">
+            <fa-icon icon="info-circle" class="fs-4 me-3"></fa-icon>
+            <div>
+              <h6 class="alert-heading fw-bold mb-1">Curso Vinculado</h6>
+              <span class="mb-0"
+                >Este tema se creará automáticamente dentro de: <strong>{{ editForm.get('curso')?.value?.nombre }}</strong></span
+              >
+            </div>
           </div>
         }
 
-        @let tituloRef = editForm.get('titulo')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_titulo" jhiTranslate="campusVirtualMelitApp.tema.titulo">Titulo</label>
-          <input type="text" class="form-control" name="titulo" id="field_titulo" data-cy="titulo" formControlName="titulo" />
-          @if (tituloRef.invalid && (tituloRef.dirty || tituloRef.touched)) {
-            <div>
-              @if (editForm.get('titulo')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              @if (editForm.get('titulo')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '200' }">
-                  Este campo no puede superar más de 200 caracteres.
-                </small>
-              }
-            </div>
-          }
-        </div>
-
-        @let ordenRef = editForm.get('orden')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_orden" jhiTranslate="campusVirtualMelitApp.tema.orden">Orden</label>
-          <input type="number" class="form-control" name="orden" id="field_orden" data-cy="orden" formControlName="orden" min="1" />
-          <small class="form-text text-muted">Indica la posición del tema dentro del curso (1, 2, 3...).</small>
-          @if (ordenRef.invalid && (ordenRef.dirty || ordenRef.touched)) {
-            <div>
-              @if (editForm.get('orden')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              @if (editForm.get('orden')?.errors?.min) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '1' }">
-                  Este campo debe ser mayor o igual que 1.
-                </small>
-              }
-              <small
-                class="form-text text-danger"
-                [hidden]="!editForm.get('orden')?.errors?.number"
-                jhiTranslate="entity.validation.number"
-              >
-                Este campo debe ser un número.
-              </small>
-            </div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_curso" jhiTranslate="campusVirtualMelitApp.tema.curso">Curso</label>
-          <select class="form-control" id="field_curso" data-cy="curso" name="curso" formControlName="curso" [compareWith]="compareCurso">
+        <div class="mb-4" [hidden]="cursoFijo()">
+          <label class="form-label fw-semibold text-secondary" for="field_curso">Asignar a un Curso</label>
+          <select
+            class="form-select form-select-lg bg-light"
+            id="field_curso"
+            name="curso"
+            formControlName="curso"
+            [compareWith]="compareCurso"
+          >
             @if (!editForm.get('curso')!.value) {
-              <option [ngValue]="null" selected></option>
+              <option [ngValue]="null" selected>Selecciona un curso...</option>
             }
             @for (cursoOption of cursosSharedCollection(); track $index) {
               <option [ngValue]="cursoOption">{{ cursoOption.nombre }}</option>
             }
           </select>
-          <small class="form-text text-muted">Selecciona el curso al que pertenece este tema.</small>
+          @if (editForm.get(['curso'])!.invalid && (editForm.get(['curso'])!.dirty || editForm.get(['curso'])!.touched)) {
+            <small class="text-danger mt-1 d-block"><fa-icon icon="exclamation-circle"></fa-icon> Este campo es obligatorio.</small>
+          }
         </div>
 
-        @if (editForm.get(['curso'])!.invalid && (editForm.get(['curso'])!.dirty || editForm.get(['curso'])!.touched)) {
-          <div>
-            @if (editForm.get(['curso'])?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-          </div>
-        }
-      </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold text-secondary" for="field_titulo">Título del Tema</label>
+          <input
+            type="text"
+            class="form-control form-control-lg bg-light"
+            name="titulo"
+            id="field_titulo"
+            formControlName="titulo"
+            placeholder="Ej: Tema 1: Introducción a las integrales"
+          />
+          @let tituloRef = editForm.get('titulo')!;
+          @if (tituloRef.invalid && (tituloRef.dirty || tituloRef.touched)) {
+            <div class="text-danger mt-1 small">
+              @if (tituloRef.errors?.required) {
+                <span><fa-icon icon="exclamation-circle"></fa-icon> El título es obligatorio.</span>
+              }
+              @if (tituloRef.errors?.maxlength) {
+                <span><fa-icon icon="exclamation-circle"></fa-icon> Máximo 200 caracteres.</span>
+              }
+            </div>
+          }
+        </div>
 
-      <div>
-        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
-          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
-        </button>
+        <div class="mb-5">
+          <label class="form-label fw-semibold text-secondary" for="field_orden">Posición / Orden</label>
+          <input
+            type="number"
+            class="form-control form-control-lg bg-light w-50"
+            name="orden"
+            id="field_orden"
+            formControlName="orden"
+            min="1"
+            placeholder="Ej: 1"
+          />
+          <small class="form-text text-muted mt-2 d-block">Indica en qué posición aparecerá este tema en la lista.</small>
+          @let ordenRef = editForm.get('orden')!;
+          @if (ordenRef.invalid && (ordenRef.dirty || ordenRef.touched)) {
+            <div class="text-danger mt-1 small">
+              @if (ordenRef.errors?.required) {
+                <span><fa-icon icon="exclamation-circle"></fa-icon> El orden es obligatorio.</span>
+              }
+            </div>
+          }
+        </div>
 
-        <button
-          type="submit"
-          id="save-entity"
-          data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
-          class="btn btn-primary"
-        >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
-        </button>
-      </div>
-    </form>
+        <div class="d-flex gap-3 justify-content-end pt-3 border-top">
+          <button type="button" class="btn btn-light px-4 py-2 text-secondary fw-semibold border" (click)="previousState()">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="editForm.invalid || isSaving()" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+            <fa-icon icon="save" class="me-2"></fa-icon> Guardar Tema
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>

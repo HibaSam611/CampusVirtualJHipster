@@ -1,107 +1,121 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-tarea-heading" data-cy="TareaCreateUpdateHeading" jhiTranslate="campusVirtualMelitApp.tarea.home.createOrEditLabel">
-        Crear o editar Tarea
+<div class="form-wrapper">
+  <div class="card shadow-sm border-0 rounded-4 my-4 custom-form-card">
+    <div class="card-header text-white p-4 rounded-top-4" style="background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%)">
+      <h2 class="m-0 fs-4 fw-bold">
+        <fa-icon icon="tasks" class="me-2"></fa-icon>
+        {{ editForm.controls.id.value ? 'Editar Tarea' : 'Nueva Tarea' }}
       </h2>
+      <p class="m-0 mt-1 text-white-50 fs-6">Añade actividades para evaluar a los alumnos</p>
+    </div>
 
-      <div>
+    <div class="card-body p-4 p-md-5">
+      <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
         <jhi-alert-error />
 
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        @if (temaFijo() && editForm.get('tema')?.value) {
+          <div class="alert alert-info d-flex align-items-center mb-4 border-0 shadow-sm" style="background-color: #e3f2fd; color: #0d47a1">
+            <fa-icon icon="folder-open" class="fs-4 me-3"></fa-icon>
+            <div>
+              <h6 class="alert-heading fw-bold mb-1">Tema Vinculado</h6>
+              <span class="mb-0"
+                >Esta tarea se guardará en: <strong>{{ editForm.get('tema')?.value?.titulo }}</strong></span
+              >
+            </div>
           </div>
         }
 
-        @let tituloRef = editForm.get('titulo')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_titulo" jhiTranslate="campusVirtualMelitApp.tarea.titulo">Titulo</label>
-          <input type="text" class="form-control" name="titulo" id="field_titulo" data-cy="titulo" formControlName="titulo" />
-          @if (tituloRef.invalid && (tituloRef.dirty || tituloRef.touched)) {
-            <div>
-              @if (editForm.get('titulo')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              @if (editForm.get('titulo')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '200' }"
-                  >Este campo no puede superar más de 200 caracteres.</small
-                >
-              }
-            </div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_enunciado" jhiTranslate="campusVirtualMelitApp.tarea.enunciado">Enunciado</label>
-          <textarea class="form-control" name="enunciado" id="field_enunciado" data-cy="enunciado" formControlName="enunciado"></textarea>
-        </div>
-
-        @let fechaLimiteRef = editForm.get('fechaLimite')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_fechaLimite" jhiTranslate="campusVirtualMelitApp.tarea.fechaLimite">Fecha Limite</label>
-          <div class="d-flex">
-            <input
-              id="field_fechaLimite"
-              data-cy="fechaLimite"
-              type="datetime-local"
-              class="form-control"
-              name="fechaLimite"
-              formControlName="fechaLimite"
-              placeholder="YYYY-MM-DD HH:mm"
-            />
-          </div>
-          @if (fechaLimiteRef.invalid && (fechaLimiteRef.dirty || fechaLimiteRef.touched)) {
-            <div>
-              @if (editForm.get('fechaLimite')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              <small
-                class="form-text text-danger"
-                [hidden]="!editForm.get('fechaLimite')?.errors?.datetimelocal"
-                jhiTranslate="entity.validation.datetimelocal"
-                >Este campo debe ser una fecha y hora.</small
-              >
-            </div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_tema" jhiTranslate="campusVirtualMelitApp.tarea.tema">Tema</label>
-          <select class="form-control" id="field_tema" data-cy="tema" name="tema" formControlName="tema" [compareWith]="compareTema">
+        <div class="mb-4" [hidden]="temaFijo()">
+          <label class="form-label fw-semibold text-secondary" for="field_tema">Asignar a un Tema</label>
+          <select
+            class="form-select form-select-lg bg-light"
+            id="field_tema"
+            name="tema"
+            formControlName="tema"
+            [compareWith]="compareTema"
+          >
             @if (!editForm.get('tema')!.value) {
-              <option [ngValue]="null" selected></option>
+              <option [ngValue]="null" selected>Selecciona el tema...</option>
             }
             @for (temaOption of temasSharedCollection(); track $index) {
               <option [ngValue]="temaOption">{{ temaOption.titulo }}</option>
             }
           </select>
+          @if (editForm.get(['tema'])!.invalid && (editForm.get(['tema'])!.dirty || editForm.get(['tema'])!.touched)) {
+            <small class="text-danger mt-1 d-block"><fa-icon icon="exclamation-circle"></fa-icon> Este campo es obligatorio.</small>
+          }
         </div>
-        @if (editForm.get(['tema'])!.invalid && (editForm.get(['tema'])!.dirty || editForm.get(['tema'])!.touched)) {
-          <div>
-            @if (editForm.get(['tema'])?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-          </div>
-        }
-      </div>
 
-      <div>
-        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
-          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
-        </button>
+        <div class="mb-4">
+          <label class="form-label fw-semibold text-secondary" for="field_titulo">Título de la Tarea</label>
+          <input
+            type="text"
+            class="form-control form-control-lg bg-light"
+            name="titulo"
+            id="field_titulo"
+            formControlName="titulo"
+            placeholder="Ej: Ejercicios de derivadas"
+          />
+          @let tituloRef = editForm.get('titulo')!;
+          @if (tituloRef.invalid && (tituloRef.dirty || tituloRef.touched)) {
+            <div class="text-danger mt-1 small">
+              @if (tituloRef.errors?.required) {
+                <span><fa-icon icon="exclamation-circle"></fa-icon> El título es obligatorio.</span>
+              }
+              @if (tituloRef.errors?.maxlength) {
+                <span><fa-icon icon="exclamation-circle"></fa-icon> Máximo 200 caracteres.</span>
+              }
+            </div>
+          }
+        </div>
 
-        <button
-          type="submit"
-          id="save-entity"
-          data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
-          class="btn btn-primary"
-        >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
-        </button>
-      </div>
-    </form>
+        <div class="mb-4">
+          <label class="form-label fw-semibold text-secondary" for="field_enunciado">Enunciado o Descripción</label>
+          <quill-editor
+            formControlName="enunciado"
+            placeholder="Describe lo que tienen que hacer los alumnos (puedes usar negritas, listas...)"
+            style="display: block; height: 250px; background-color: #f8f9fa"
+            [modules]="{
+              toolbar: [
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                [{ header: [1, 2, 3, false] }],
+                [{ color: [] }, { background: [] }],
+                ['clean'],
+              ],
+            }"
+          >
+          </quill-editor>
+        </div>
+
+        <div class="mb-5">
+          <label class="form-label fw-semibold text-secondary" for="field_fechaLimite">Fecha y Hora Límite</label>
+          <input
+            type="datetime-local"
+            class="form-control form-control-lg bg-light w-auto"
+            name="fechaLimite"
+            id="field_fechaLimite"
+            formControlName="fechaLimite"
+          />
+          <small class="form-text text-muted mt-2 d-block">Límite para entregar la tarea (opcional).</small>
+          @let fechaLimiteRef = editForm.get('fechaLimite')!;
+          @if (fechaLimiteRef.invalid && (fechaLimiteRef.dirty || fechaLimiteRef.touched)) {
+            <div class="text-danger mt-1 small">
+              @if (fechaLimiteRef.errors?.required) {
+                <span><fa-icon icon="exclamation-circle"></fa-icon> La fecha límite es obligatoria.</span>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="d-flex gap-3 justify-content-end pt-3 border-top">
+          <button type="button" class="btn btn-light px-4 py-2 text-secondary fw-semibold border" (click)="previousState()">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="editForm.invalid || isSaving()" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+            <fa-icon icon="save" class="me-2"></fa-icon> Publicar Tarea
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>

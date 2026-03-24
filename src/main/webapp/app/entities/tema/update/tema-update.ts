@@ -1,8 +1,7 @@
-/* eslint-disable prettier/prettier */
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -21,10 +20,12 @@ import { TemaFormGroup, TemaFormService } from './tema-form.service';
 @Component({
   selector: 'jhi-tema-update',
   templateUrl: './tema-update.html',
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  styleUrl: './tema-update.scss', // <-- Añadimos los estilos
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, RouterLink],
 })
 export class TemaUpdate implements OnInit {
   readonly isSaving = signal(false);
+  readonly cursoFijo = signal(false); // <-- NUEVA SEÑAL: ¿Viene el curso por URL?
   tema: ITema | null = null;
 
   cursosSharedCollection = signal<ICurso[]>([]);
@@ -34,7 +35,6 @@ export class TemaUpdate implements OnInit {
   protected cursoService = inject(CursoService);
   protected activatedRoute = inject(ActivatedRoute);
 
-  // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: TemaFormGroup = this.temaFormService.createTemaFormGroup();
 
   compareCurso = (o1: ICurso | null, o2: ICurso | null): boolean => this.cursoService.compareCurso(o1, o2);
@@ -76,9 +76,7 @@ export class TemaUpdate implements OnInit {
     this.previousState();
   }
 
-  protected onSaveError(): void {
-    // Api for inheritance.
-  }
+  protected onSaveError(): void {}
 
   protected onSaveFinalize(): void {
     this.isSaving.set(false);
@@ -87,7 +85,6 @@ export class TemaUpdate implements OnInit {
   protected updateForm(tema: ITema): void {
     this.tema = tema;
     this.temaFormService.resetForm(this.editForm, tema);
-
     this.cursosSharedCollection.update(cursos => this.cursoService.addCursoToCollectionIfMissing<ICurso>(cursos, tema.curso));
   }
 
@@ -100,6 +97,7 @@ export class TemaUpdate implements OnInit {
   }
 
   protected preseleccionarCursoDesdeQueryParam(): void {
+    // Si estamos editando un tema que ya existe, no hacemos nada
     if (this.tema?.id !== null && this.tema?.id !== undefined) {
       return;
     }
@@ -114,10 +112,16 @@ export class TemaUpdate implements OnInit {
       return;
     }
 
+    // Aquí estaba el fallo, sacamos el res.body en lugar de inyectar toda la respuesta
+    // Como la respuesta ya es el Curso directo, no usamos .body
     this.cursoService.find(cursoId).subscribe({
       next: curso => {
-        this.editForm.patchValue({ curso });
-        this.cursosSharedCollection.update(cursos => this.cursoService.addCursoToCollectionIfMissing<ICurso>(cursos, curso));
+        if (curso) {
+          this.editForm.patchValue({ curso });
+          this.cursosSharedCollection.update(cursos => this.cursoService.addCursoToCollectionIfMissing<ICurso>(cursos, curso));
+          // Activamos la bandera para ocultar el selector en el HTML
+          this.cursoFijo.set(true);
+        }
       },
     });
   }

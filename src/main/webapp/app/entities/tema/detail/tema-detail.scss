@@ -1,0 +1,57 @@
+.tema-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+.tema-hero {
+  background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+  border-radius: 16px;
+  padding: 3rem;
+  box-shadow: 0 10px 30px rgba(78, 67, 118, 0.2);
+}
+
+.tema-title {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.tracking-wide {
+  letter-spacing: 1px;
+}
+
+.hover-shadow {
+  transition: all 0.2s ease-in-out;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1) !important;
+    border-color: #cbd5e1 !important;
+  }
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.border-dashed {
+  border-style: dashed !important;
+  border-width: 2px !important;
+  border-color: #dee2e6 !important;
+}
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+
+  &:hover {
+    background-color: #e2e8f0 !important;
+    transform: scale(1.1);
+  }
+}

@@ -1,7 +1,7 @@
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -19,14 +19,17 @@ import { TareaService } from '../service/tarea.service';
 import { ITarea } from '../tarea.model';
 
 import { TareaFormGroup, TareaFormService } from './tarea-form.service';
+import { QuillEditorComponent } from 'ngx-quill';
 
 @Component({
   selector: 'jhi-tarea-update',
   templateUrl: './tarea-update.html',
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  styleUrl: './tarea-update.scss', // <-- Estilos nuevos
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, RouterLink, QuillEditorComponent],
 })
 export class TareaUpdate implements OnInit {
   readonly isSaving = signal(false);
+  readonly temaFijo = signal(false); // <-- Señal para ocultar el selector
   tarea: ITarea | null = null;
 
   temasSharedCollection = signal<ITema[]>([]);
@@ -38,7 +41,6 @@ export class TareaUpdate implements OnInit {
   protected temaService = inject(TemaService);
   protected activatedRoute = inject(ActivatedRoute);
 
-  // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: TareaFormGroup = this.tareaFormService.createTareaFormGroup();
 
   compareTema = (o1: ITema | null, o2: ITema | null): boolean => this.temaService.compareTema(o1, o2);
@@ -51,6 +53,7 @@ export class TareaUpdate implements OnInit {
       }
 
       this.loadRelationshipsOptions();
+      this.preseleccionarTemaDesdeQueryParam(); // <-- Llamamos a la nueva función
     });
   }
 
@@ -96,9 +99,7 @@ export class TareaUpdate implements OnInit {
     this.previousState();
   }
 
-  protected onSaveError(): void {
-    // Api for inheritance.
-  }
+  protected onSaveError(): void {}
 
   protected onSaveFinalize(): void {
     this.isSaving.set(false);
@@ -107,7 +108,6 @@ export class TareaUpdate implements OnInit {
   protected updateForm(tarea: ITarea): void {
     this.tarea = tarea;
     this.tareaFormService.resetForm(this.editForm, tarea);
-
     this.temasSharedCollection.update(temas => this.temaService.addTemaToCollectionIfMissing<ITema>(temas, tarea.tema));
   }
 
@@ -117,5 +117,32 @@ export class TareaUpdate implements OnInit {
       .pipe(map((res: HttpResponse<ITema[]>) => res.body ?? []))
       .pipe(map((temas: ITema[]) => this.temaService.addTemaToCollectionIfMissing<ITema>(temas, this.tarea?.tema)))
       .subscribe((temas: ITema[]) => this.temasSharedCollection.set(temas));
+  }
+
+  // --- NUEVA FUNCIÓN PARA ATRAPAR EL TEMA DE LA URL ---
+  protected preseleccionarTemaDesdeQueryParam(): void {
+    if (this.tarea?.id !== null && this.tarea?.id !== undefined) {
+      return;
+    }
+
+    const temaIdParam = this.activatedRoute.snapshot.queryParamMap.get('temaId');
+    if (!temaIdParam) {
+      return;
+    }
+
+    const temaId = Number(temaIdParam);
+    if (Number.isNaN(temaId)) {
+      return;
+    }
+
+    this.temaService.find(temaId).subscribe({
+      next: tema => {
+        if (tema) {
+          this.editForm.patchValue({ tema });
+          this.temasSharedCollection.update(temas => this.temaService.addTemaToCollectionIfMissing<ITema>(temas, tema));
+          this.temaFijo.set(true);
+        }
+      },
+    });
   }
 }

@@ -1,0 +1,22 @@
+.form-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.custom-form-card {
+  transition: all 0.3s ease;
+
+  .form-control,
+  .form-select {
+    border: 1px solid #dee2e6;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+
+    &:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 0.25rem rgba(26, 115, 232, 0.15);
+      background-color: #fff !important;
+    }
+  }
+}

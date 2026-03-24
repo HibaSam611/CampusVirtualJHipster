@@ -24,6 +24,7 @@ import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
 import { AccountService } from 'app/core/auth/account.service';
 import TopbarComponent from 'app/layouts/topbar/topbar';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'jhi-mis-cursos',
@@ -65,6 +66,7 @@ export class MisCursos implements OnInit {
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
   protected modalService = inject(NgbModal);
   protected readonly accountService = inject(AccountService);
+  protected cdr = inject(ChangeDetectorRef);
 
   constructor() {
     effect(() => {
@@ -80,12 +82,14 @@ export class MisCursos implements OnInit {
   trackId = (item: ICurso): number => this.cursoService.getCursoIdentifier(item);
 
   ngOnInit(): void {
-    this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
-      .pipe(
-        tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
-        tap(() => this.load()),
-      )
-      .subscribe();
+    this.accountService.identity().subscribe(() => {
+      this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
+        .pipe(
+          tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
+          tap(() => this.load()),
+        )
+        .subscribe();
+    });
   }
 
   delete(curso: ICurso): void {
@@ -140,7 +144,6 @@ export class MisCursos implements OnInit {
       queryObject[filterOption.name] = filterOption.values;
     }
 
-    // Llamada a nuestro nuevo endpoint del backend
     this.cursoService.queryMisCursos(queryObject).subscribe({
       next: res => {
         this.isLoading.set(false);
@@ -150,10 +153,13 @@ export class MisCursos implements OnInit {
         if (res.headers) {
           this.fillComponentAttributesFromResponseHeader(res.headers);
         }
+
+        this.cdr.detectChanges();
       },
       error: () => {
         this.isLoading.set(false);
         this.cursos.set([]);
+        this.cdr.detectChanges();
       },
     });
   }
