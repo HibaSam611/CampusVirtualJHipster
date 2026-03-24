@@ -1,0 +1,245 @@
+// Variables Melit
+$melit-primary: #007bff;
+$melit-success: #28a745;
+$melit-danger: #dc3545;
+$text-primary: #2d3436;
+$text-secondary: #636e72;
+$shadow-premium: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+.admin-container {
+  padding: 2rem;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+
+  .admin-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: $text-primary;
+    margin-bottom: 0.2rem;
+  }
+  .admin-subtitle {
+    color: $text-secondary;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}
+
+.btn-glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+  color: $text-secondary;
+  transition: all 0.3s ease;
+  &:hover {
+    background: rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+  }
+}
+
+// ESTILOS DE LA TARJETA
+.profile-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: $shadow-premium;
+  overflow: hidden;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.profile-card-header {
+  background: linear-gradient(135deg, rgba(0, 123, 255, 0.05) 0%, rgba(0, 123, 255, 0.01) 100%);
+  padding: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+
+  .avatar-huge {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background-color: lighten($melit-primary, 35%);
+    color: darken($melit-primary, 10%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+    font-size: 2.5rem;
+    border: 4px solid white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .profile-title-area {
+    .profile-username {
+      font-size: 2rem;
+      font-weight: 800;
+      color: $text-primary;
+      margin-bottom: 0.5rem;
+    }
+  }
+}
+
+.profile-card-body {
+  padding: 2.5rem;
+}
+
+// ===================================================================
+// GRID DE DATOS - ESTILO PANEL DE CONTROL PROFESIONAL
+// ===================================================================
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); // 2 columnas fijas y equilibradas
+  gap: 1.2rem; // Espacio justo, ni muy pegado ni muy separado
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr; // 1 columna en móviles
+  }
+
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  .grid-divider {
+    border-top: 1px solid #e9ecef;
+    margin: 0.5rem 0;
+  }
+
+  // LAS "CAJAS" DE DATOS
+  .info-group {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.2rem;
+    background-color: #f8f9fa; // Fondo gris muy suave para delimitar el dato
+    border: 1px solid #e9ecef; // Borde sutil para crear una "tarjeta"
+    border-radius: 10px; // Bordes redondeados pero serios
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: #ffffff;
+      border-color: rgba(0, 123, 255, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6c757d; // Gris oscuro profesional
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    p {
+      font-size: 1.05rem;
+      color: #212529; // Texto principal casi negro
+      font-weight: 600;
+      margin: 0;
+    }
+
+    // DISEÑO ESPECIAL PARA LA AUDITORÍA (En forma de lista plana)
+    &.audit-data {
+      background-color: transparent;
+      border: none;
+      border-bottom: 1px solid #e9ecef;
+      border-radius: 0;
+      padding: 0.8rem 0;
+      flex-direction: row; // Título a la izquierda, dato a la derecha
+      justify-content: space-between;
+      align-items: center;
+
+      &:hover {
+        box-shadow: none;
+        border-color: #e9ecef;
+      }
+      &:last-child {
+        border-bottom: none;
+      } // Quita la línea del último
+
+      label {
+        margin-bottom: 0;
+      }
+      p {
+        font-size: 0.9rem;
+        color: #495057;
+        font-weight: 500;
+        text-align: right;
+      }
+    }
+  }
+}
+
+// REUTILIZACIÓN DE BADGES (Botones de estado y roles)
+.status-badge {
+  border-radius: 20px;
+  padding: 0.4rem 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 0, 0, 0.05);
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  &.badge-active {
+    color: $melit-success;
+    background: rgba(40, 167, 69, 0.1);
+    .dot {
+      background-color: $melit-success;
+    }
+  }
+  &.badge-inactive {
+    color: $melit-danger;
+    background: rgba(220, 53, 69, 0.1);
+    .dot {
+      background-color: $melit-danger;
+    }
+  }
+}
+
+.roles-container {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.role-badge {
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background-color: rgba(0, 0, 0, 0.05);
+  color: $text-secondary;
+  &.role_admin {
+    background-color: rgba(0, 123, 255, 0.1);
+    color: $melit-primary;
+  }
+  &.role_profesor {
+    background-color: rgba(40, 167, 69, 0.1);
+    color: $melit-success;
+  }
+}
+.lang-badge {
+  background: #f1f3f5;
+  padding: 0.3rem 0.8rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: $text-secondary;
+}
