@@ -79,9 +79,17 @@
                     <small class="text-muted">Orden: {{ tema.orden }}</small>
                   </div>
 
-                  <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-outline-info btn-sm">
-                    <fa-icon icon="eye" />&nbsp;<span>Ver tema</span>
-                  </a>
+                  <div class="d-flex align-items-center gap-2">
+                    <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-outline-info btn-sm">
+                      <fa-icon icon="eye" />&nbsp;<span>Ver tema</span>
+                    </a>
+
+                    @if (isProfesorOrAdmin) {
+                      <a [routerLink]="['/tarea/new']" [queryParams]="{ temaId: tema.id }" class="btn btn-outline-success btn-sm">
+                        <fa-icon icon="plus" />&nbsp;<span>Añadir Tarea</span>
+                      </a>
+                    }
+                  </div>
                 </div>
               }
             </div>

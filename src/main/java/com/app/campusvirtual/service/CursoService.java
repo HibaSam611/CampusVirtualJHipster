@@ -37,6 +37,18 @@ public class CursoService {
     }
 
     /**
+     * Get all courses for the current logged in profesor.
+     *
+     * @param login the login of the user.
+     * @param pageable the pagination information.
+     * @return the list of entities.
+     */
+    @Transactional(readOnly = true)
+    public Page<CursoDTO> findMisCursos(String login, Pageable pageable) {
+        return cursoRepository.findByProfesorLogin(login, pageable).map(cursoMapper::toDto);
+    }
+
+    /**
      * Save a curso.
      *
      * @param cursoDTO the entity to save.

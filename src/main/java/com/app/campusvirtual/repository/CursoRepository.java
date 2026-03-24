@@ -44,4 +44,6 @@ public interface CursoRepository extends CursoRepositoryWithBagRelationships, Jp
 
     @Query("select curso from Curso curso left join fetch curso.profesor where curso.id =:id")
     Optional<Curso> findOneWithToOneRelationships(@Param("id") Long id);
+
+    Page<Curso> findByProfesorLogin(String login, Pageable pageable);
 }

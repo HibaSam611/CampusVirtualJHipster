@@ -131,19 +131,22 @@ public class CursoResource {
     }
 
     /**
-     * {@code GET /cursos/mi-mochila} : cursos en los que el alumno logueado está inscrito.
+     * {@code GET  /cursos/mis-cursos} : get all the courses for the current user.
+     *
+     * @param pageable the pagination information.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of cursos in body.
      */
-    @GetMapping("/mi-mochila")
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<List<CursoDTO>> getMiMochila(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
-        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
-            new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+    @GetMapping("/profesor/mis-cursos")
+    public ResponseEntity<List<CursoDTO>> getMisCursos(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
+        // 1. Sacamos el usuario autenticado del token de seguridad
+        String userLogin = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+            new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "notauthenticated")
         );
 
-        LOG.debug("REST request to get Mi Mochila for user: {}", login);
+        // 2. Buscamos sus cursos usando el servicio que acabamos de crear
+        Page<CursoDTO> page = cursoService.findMisCursos(userLogin, pageable);
 
-        Page<CursoDTO> page = cursoRepository.findCursosByAlumnoLogin(login, pageable).map(cursoMapper::toDto);
-
+        // 3. Montamos la respuesta con las cabeceras de paginación
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
