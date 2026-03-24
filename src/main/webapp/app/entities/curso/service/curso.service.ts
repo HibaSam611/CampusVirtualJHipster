@@ -16,9 +16,7 @@ type RestOf<T extends ICurso | NewCurso> = Omit<T, 'fechaCreacion'> & {
 };
 
 export type RestCurso = RestOf<ICurso>;
-
 export type NewRestCurso = RestOf<NewCurso>;
-
 export type PartialUpdateRestCurso = RestOf<PartialUpdateCurso>;
 
 @Injectable()
@@ -85,6 +83,14 @@ export class CursoService extends CursosService {
     return this.http
       .get<RestCurso[]>(`${this.resourceUrl}/mi-mochila`, { params: options, observe: 'response' })
       .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
+  }
+
+  // ✅ NUEVO: matricular al usuario en un curso (con o sin contraseña)
+  matricular(id: number, contrasena?: string): Observable<ICurso> {
+    const body = contrasena ? { contrasena } : {};
+    return this.http
+      .post<RestCurso>(`${this.resourceUrl}/${encodeURIComponent(id)}/matricular`, body)
+      .pipe(map(res => this.convertResponseFromServer(res)));
   }
 
   delete(id: number): Observable<undefined> {

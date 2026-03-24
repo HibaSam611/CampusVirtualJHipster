@@ -56,6 +56,13 @@ export class OtrosCursos implements OnInit {
   readonly totalItems = signal(0);
   readonly page = signal(1);
 
+  // ✅ NUEVO: signals para la matriculación
+  readonly cursoSeleccionado = signal<ICurso | null>(null);
+  readonly contrasenaInput = signal('');
+  readonly errorContrasena = signal('');
+  readonly modalAbierto = signal(false);
+  readonly matriculacionExitosa = signal('');
+
   readonly router = inject(Router);
   protected readonly cursoService = inject(CursoService);
   readonly isLoading = this.cursoService.cursosResource.isLoading;
@@ -94,6 +101,52 @@ export class OtrosCursos implements OnInit {
         tap(() => this.load()),
       )
       .subscribe();
+  }
+
+  // ✅ NUEVO: lógica de matriculación
+  matricular(curso: ICurso): void {
+    if (curso.esPublico) {
+      // Curso público: matriculamos directo sin contraseña
+      this.cursoService.matricular(curso.id).subscribe({
+        next: () => {
+          this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
+          setTimeout(() => this.matriculacionExitosa.set(''), 4000);
+        },
+        error: () => {
+          this.errorContrasena.set('Error al matricularse. Inténtalo de nuevo.');
+        },
+      });
+    } else {
+      // Curso privado: abrimos el modal de contraseña
+      this.cursoSeleccionado.set(curso);
+      this.contrasenaInput.set('');
+      this.errorContrasena.set('');
+      this.modalAbierto.set(true);
+    }
+  }
+
+  // ✅ NUEVO: confirmar matrícula con contraseña
+  confirmarMatriculaPrivada(): void {
+    const curso = this.cursoSeleccionado();
+    if (!curso) return;
+
+    this.cursoService.matricular(curso.id, this.contrasenaInput()).subscribe({
+      next: () => {
+        this.modalAbierto.set(false);
+        this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
+        setTimeout(() => this.matriculacionExitosa.set(''), 4000);
+      },
+      error: () => {
+        this.errorContrasena.set('❌ Contraseña incorrecta. Inténtalo de nuevo.');
+      },
+    });
+  }
+
+  cerrarModal(): void {
+    this.modalAbierto.set(false);
+    this.cursoSeleccionado.set(null);
+    this.contrasenaInput.set('');
+    this.errorContrasena.set('');
   }
 
   delete(curso: ICurso): void {
@@ -166,6 +219,9 @@ export class OtrosCursos implements OnInit {
   }
 
   hasAnyAuthority(authorities: string[]): boolean {
-    return this.accountService.hasAnyAuthority(authorities);
+    const result = this.accountService.hasAnyAuthority(authorities);
+    // eslint-disable-next-line no-console
+    console.log('hasAnyAuthority', authorities, result);
+    return result;
   }
 }
