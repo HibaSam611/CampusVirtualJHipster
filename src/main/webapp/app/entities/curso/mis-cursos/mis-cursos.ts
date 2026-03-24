@@ -1,13 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink, Router, NavigationEnd } from '@angular/router';
-import { HttpHeaders } from '@angular/common/http';
-import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { HttpHeaders, HttpResponse } from '@angular/common/http';
+import { Component, OnInit, effect, inject, signal, untracked, ChangeDetectorRef } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { filter } from 'rxjs';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subscription, combineLatest, filter, tap } from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEM_DELETED_EVENT, SORT } from 'app/config/navigation.constants';
 import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
@@ -23,12 +24,12 @@ import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
 import { AccountService } from 'app/core/auth/account.service';
 import TopbarComponent from 'app/layouts/topbar/topbar';
-import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'jhi-mis-cursos',
   templateUrl: './mis-cursos.html',
   styleUrl: './mis-cursos.scss',
+  standalone: true,
   imports: [
     RouterLink,
     FormsModule,
@@ -56,17 +57,16 @@ export class MisCursos implements OnInit {
   readonly itemsPerPage = signal(ITEMS_PER_PAGE);
   readonly totalItems = signal(0);
   readonly page = signal(1);
-  readonly isLoading = signal(false); // Cambiado a señal manual porque no usamos la caché de JHipster
+  readonly isLoading = signal(false);
 
-  readonly router = inject(Router);
+  protected readonly router = inject(Router);
   protected readonly cursoService = inject(CursoService);
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
-  protected modalService = inject(NgbModal);
+  protected readonly modalService = inject(NgbModal);
   protected readonly accountService = inject(AccountService);
-  private readonly router = inject(Router);
-  protected cdr = inject(ChangeDetectorRef);
+  protected readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
     effect(() => {
@@ -82,12 +82,39 @@ export class MisCursos implements OnInit {
   trackId = (item: ICurso): number => this.cursoService.getCursoIdentifier(item);
 
   ngOnInit(): void {
-    // Carga inicial
-    this.cargarMiMochila();
+    this.accountService.identity().subscribe(() => {
+      this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
+        .pipe(
+          tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
+          tap(() => this.load()),
+        )
+        .subscribe();
+    });
+  }
 
-    // Recarga cada vez que el usuario navega a esta ruta
-    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
+  load(): void {
+    if (this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+      this.queryBackend();
+    } else {
       this.cargarMiMochila();
+    }
+  }
+
+  cargarMiMochila(): void {
+    this.isLoading.set(true);
+    const queryObject: any = {
+      page: this.page() - 1,
+      size: this.itemsPerPage(),
+      sort: this.sortService.buildSortParam(this.sortState()),
+    };
+
+    for (const filterOption of this.filters.filterOptions) {
+      queryObject[filterOption.name] = filterOption.values;
+    }
+
+    this.cursoService.getMiMochila(queryObject).subscribe({
+      next: (res: HttpResponse<ICurso[]>) => this.onSuccess(res),
+      error: () => this.onError(),
     });
   }
 
@@ -102,14 +129,6 @@ export class MisCursos implements OnInit {
       .subscribe();
   }
 
-  load(): void {
-    this.queryBackend();
-  }
-
-  navigateToWithComponentValues(event: SortState): void {
-    this.handleNavigation(this.page(), event, this.filters.filterOptions);
-  }
-
   navigateToPage(page: number): void {
     this.handleNavigation(page, this.sortState(), this.filters.filterOptions);
   }
@@ -121,19 +140,10 @@ export class MisCursos implements OnInit {
     this.filters.initializeFromParams(params);
   }
 
-  protected fillComponentAttributesFromResponseBody(data: ICurso[]): ICurso[] {
-    return data;
-  }
-
-  protected fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
-    this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
-  }
-
   protected queryBackend(): void {
     this.isLoading.set(true);
-    const pageToLoad: number = this.page();
     const queryObject: any = {
-      page: pageToLoad - 1,
+      page: this.page() - 1,
       size: this.itemsPerPage(),
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
@@ -144,23 +154,24 @@ export class MisCursos implements OnInit {
     }
 
     this.cursoService.queryMisCursos(queryObject).subscribe({
-      next: res => {
-        this.isLoading.set(false);
-        if (res.body) {
-          this.cursos.set(this.fillComponentAttributesFromResponseBody(res.body));
-        }
-        if (res.headers) {
-          this.fillComponentAttributesFromResponseHeader(res.headers);
-        }
-
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.isLoading.set(false);
-        this.cursos.set([]);
-        this.cdr.detectChanges();
-      },
+      next: (res: HttpResponse<ICurso[]>) => this.onSuccess(res),
+      error: () => this.onError(),
     });
+  }
+
+  protected onSuccess(res: HttpResponse<ICurso[]>): void {
+    this.isLoading.set(false);
+    this.cursos.set(res.body ?? []);
+    if (res.headers) {
+      this.totalItems.set(Number(res.headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
+    }
+    this.cdr.detectChanges();
+  }
+
+  protected onError(): void {
+    this.isLoading.set(false);
+    this.cursos.set([]);
+    this.cdr.detectChanges();
   }
 
   protected handleNavigation(page: number, sortState: SortState, filterOptions?: IFilterOption[]): void {
