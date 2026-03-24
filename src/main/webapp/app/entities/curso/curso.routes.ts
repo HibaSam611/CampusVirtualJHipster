@@ -42,6 +42,9 @@ const cursoRoute: Routes = [
     resolve: {
       curso: CursoResolve,
     },
+    data: {
+      authorities: ['ROLE_ADMIN', 'ROLE_PROFESOR'],
+    },
     canActivate: [UserRouteAccessService],
   },
   {
@@ -49,6 +52,9 @@ const cursoRoute: Routes = [
     loadComponent: () => import('./update/curso-update').then(m => m.CursoUpdate),
     resolve: {
       curso: CursoResolve,
+    },
+    data: {
+      authorities: ['ROLE_ADMIN', 'ROLE_PROFESOR'], // <-- ¡AQUÍ ESTÁ EL CANDADO!
     },
     canActivate: [UserRouteAccessService],
   },
