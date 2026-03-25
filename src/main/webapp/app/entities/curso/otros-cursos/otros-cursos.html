@@ -34,39 +34,68 @@
       <span>😕 No hay cursos disponibles</span>
     </div>
   } @else {
-    <div class="cursos-grid">
+    <div class="row g-4 mt-3">
       @for (curso of cursos(); track trackId(curso)) {
         @if (curso.nombre) {
-          <div class="curso-card position-relative transition-all hover-shadow">
+          <div class="col-md-6 col-lg-4">
             <div
-              class="cursor-pointer"
-              [routerLink]="['/cursos', curso.id, 'view']"
-              style="cursor: pointer; text-decoration: none; color: inherit"
+              class="curso-card h-100 position-relative transition-all hover-shadow d-flex flex-column bg-white rounded-4 border border-light"
             >
-              <div class="curso-card-header">
-                @if (curso.esPublico) {
-                  <span class="badge-publico">🌐 Público</span>
-                } @else {
-                  <span class="badge-privado">🔒 Privado</span>
-                }
-              </div>
+              <div
+                class="cursor-pointer d-flex flex-column flex-grow-1"
+                [routerLink]="['/cursos', curso.id, 'view']"
+                style="cursor: pointer; text-decoration: none; color: inherit; z-index: 1"
+              >
+                <div class="curso-card-header p-3 pb-0">
+                  @if (curso.esPublico) {
+                    <span class="badge-publico">🌐 Público</span>
+                  } @else {
+                    <span class="badge-privado">🔒 Privado</span>
+                  }
+                </div>
 
-              <div class="curso-card-body">
-                <h5 class="curso-nombre">{{ curso.nombre }}</h5>
-                <p class="curso-descripcion">{{ curso.descripcion ?? 'Sin descripción' }}</p>
-                <div class="curso-meta">
-                  <span>👤 {{ curso.profesor?.login ?? 'Sin profesor' }}</span>
-                  <span>📅 {{ curso.fechaCreacion | formatMediumDatetime }}</span>
+                <div class="curso-card-body p-3 flex-grow-1">
+                  <h5 class="curso-nombre fw-bold text-dark">{{ curso.nombre }}</h5>
+                  <p class="curso-descripcion text-muted small line-clamp-3">{{ curso.descripcion ?? 'Sin descripción' }}</p>
+
+                  <div class="curso-meta mt-3 pt-3 border-top border-light">
+                    <span class="d-block small text-secondary mb-1"
+                      >👤 <strong>Profe:</strong> {{ curso.profesor?.login ?? 'Sin asignar' }}</span
+                    >
+                    <span class="d-block small text-secondary"
+                      >📅 <strong>Creado:</strong> {{ curso.fechaCreacion | formatMediumDatetime }}</span
+                    >
+                  </div>
                 </div>
               </div>
-            </div>
 
-            @if (hasAnyAuthority(['ROLE_ADMIN'])) {
-              <div class="curso-card-footer d-flex justify-content-end gap-2 border-top-0 pt-0 pb-3 px-3">
-                <a [routerLink]="['/cursos', curso.id, 'edit']" class="btn-editar"> <fa-icon icon="pencil-alt" /> Editar </a>
-                <button (click)="delete(curso)" class="btn-eliminar"><fa-icon icon="times" /> Eliminar</button>
+              <div
+                class="curso-card-footer border-0 p-3 bg-transparent d-flex gap-2 justify-content-end"
+                style="z-index: 2; position: relative"
+              >
+                @if (!hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+                  <button
+                    (click)="matricular(curso); $event.stopPropagation()"
+                    class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm"
+                  >
+                    <fa-icon icon="user-plus" class="me-1"></fa-icon> Matricularse
+                  </button>
+                }
+
+                @if (hasAnyAuthority(['ROLE_ADMIN'])) {
+                  <a
+                    [routerLink]="['/cursos', curso.id, 'edit']"
+                    (click)="$event.stopPropagation()"
+                    class="btn-editar flex-grow-1 text-center rounded-3"
+                  >
+                    <fa-icon icon="pencil-alt" /> Editar
+                  </a>
+                  <button (click)="delete(curso); $event.stopPropagation()" class="btn-eliminar flex-grow-1 rounded-3">
+                    <fa-icon icon="times" /> Eliminar
+                  </button>
+                }
               </div>
-            }
+            </div>
           </div>
         }
       }
