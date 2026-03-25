@@ -1,7 +1,7 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/member-ordering */
 import { HttpHeaders } from '@angular/common/http';
-import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked, OnDestroy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
@@ -25,10 +25,12 @@ import { ICurso } from '../curso.model';
 import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
 import { AccountService } from 'app/core/auth/account.service';
+import TopbarComponent from 'app/layouts/topbar/topbar';
 
 @Component({
   selector: 'jhi-otros-cursos',
   templateUrl: './otros-cursos.html',
+  standalone: true,
   imports: [
     RouterLink,
     FormsModule,
@@ -43,9 +45,10 @@ import { AccountService } from 'app/core/auth/account.service';
     Filter,
     NgbPagination,
     ItemCount,
+    TopbarComponent,
   ],
 })
-export class OtrosCursos implements OnInit {
+export class OtrosCursos implements OnInit, OnDestroy {
   subscription: Subscription | null = null;
   readonly cursos = signal<ICurso[]>([]);
 
@@ -56,7 +59,6 @@ export class OtrosCursos implements OnInit {
   readonly totalItems = signal(0);
   readonly page = signal(1);
 
-  // ✅ NUEVO: signals para la matriculación
   readonly cursoSeleccionado = signal<ICurso | null>(null);
   readonly contrasenaInput = signal('');
   readonly errorContrasena = signal('');
@@ -73,15 +75,21 @@ export class OtrosCursos implements OnInit {
   protected readonly accountService = inject(AccountService);
 
   constructor() {
+    // Sincronizar headers (total de items para paginación)
     effect(() => {
       const headers = this.cursoService.cursosResource.headers();
       if (headers) {
-        this.fillComponentAttributesFromResponseHeader(headers);
+        untracked(() => this.fillComponentAttributesFromResponseHeader(headers));
       }
     });
+
+    // Sincronizar lista de cursos
     effect(() => {
-      this.cursos.set(this.fillComponentAttributesFromResponseBody([...this.cursoService.cursos()]));
+      const data = this.cursoService.cursos();
+      untracked(() => this.cursos.set(this.fillComponentAttributesFromResponseBody([...data])));
     });
+
+    // Reaccionar a cambios en filtros laterales
     effect(() => {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
@@ -90,9 +98,16 @@ export class OtrosCursos implements OnInit {
         });
       }
     });
-  }
 
-  trackId = (item: ICurso): number => this.cursoService.getCursoIdentifier(item);
+    // ✅ CORRECCIÓN BUCLE: Reaccionar al buscador de forma segura
+    effect(() => {
+      // Escuchamos la señal del buscador
+      this.cursoService.cursosParams();
+      untracked(() => {
+        this.load();
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
@@ -103,21 +118,61 @@ export class OtrosCursos implements OnInit {
       .subscribe();
   }
 
-  // ✅ NUEVO: lógica de matriculación
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+    // Limpiamos el buscador al salir para que otras pantallas no hereden el filtro
+    untracked(() => {
+      this.cursoService.cursosParams.set(undefined);
+    });
+  }
+
+  load(): void {
+    this.queryBackend();
+  }
+
+  protected queryBackend(): void {
+    const pageToLoad: number = this.page();
+
+    // 1. Obtenemos lo que haya en el buscador actualmente
+    // Usamos untracked aquí para que queryBackend no se vuelva una dependencia circular
+    const currentTopbarParams = untracked(() => this.cursoService.cursosParams()) ?? {};
+
+    const queryObject: any = {
+      ...currentTopbarParams, // Mezclamos el nombre.contains si existe
+      page: pageToLoad - 1,
+      size: this.itemsPerPage(),
+      eagerload: true,
+      sort: this.sortService.buildSortParam(this.sortState()),
+    };
+
+    for (const filterOption of this.filters.filterOptions) {
+      queryObject[filterOption.name] = filterOption.values;
+    }
+
+    // 2. IMPORTANTE: Solo actualizamos la señal si los valores han cambiado de verdad
+    // para evitar que el resource se refresque infinitamente.
+    const currentParamsJson = JSON.stringify(untracked(() => this.cursoService.cursosParams()));
+    const nextParamsJson = JSON.stringify(queryObject);
+
+    if (currentParamsJson !== nextParamsJson) {
+      this.cursoService.cursosParams.set(queryObject);
+    }
+  }
+
+  // --- MÉTODOS DE APOYO Y MATRICULACIÓN (SIN CAMBIOS) ---
+
   matricular(curso: ICurso): void {
     if (curso.esPublico) {
-      // Curso público: matriculamos directo sin contraseña
       this.cursoService.matricular(curso.id).subscribe({
         next: () => {
           this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
           setTimeout(() => this.matriculacionExitosa.set(''), 4000);
         },
-        error: () => {
-          this.errorContrasena.set('Error al matricularse. Inténtalo de nuevo.');
-        },
+        error: () => this.errorContrasena.set('Error al matricularse. Inténtalo de nuevo.'),
       });
     } else {
-      // Curso privado: abrimos el modal de contraseña
       this.cursoSeleccionado.set(curso);
       this.contrasenaInput.set('');
       this.errorContrasena.set('');
@@ -125,20 +180,16 @@ export class OtrosCursos implements OnInit {
     }
   }
 
-  // ✅ NUEVO: confirmar matrícula con contraseña
   confirmarMatriculaPrivada(): void {
     const curso = this.cursoSeleccionado();
     if (!curso) return;
-
     this.cursoService.matricular(curso.id, this.contrasenaInput()).subscribe({
       next: () => {
         this.modalAbierto.set(false);
         this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
         setTimeout(() => this.matriculacionExitosa.set(''), 4000);
       },
-      error: () => {
-        this.errorContrasena.set('❌ Contraseña incorrecta. Inténtalo de nuevo.');
-      },
+      error: () => this.errorContrasena.set('❌ Contraseña incorrecta. Inténtalo de nuevo.'),
     });
   }
 
@@ -158,10 +209,6 @@ export class OtrosCursos implements OnInit {
         tap(() => this.load()),
       )
       .subscribe();
-  }
-
-  load(): void {
-    this.queryBackend();
   }
 
   navigateToWithComponentValues(event: SortState): void {
@@ -187,20 +234,6 @@ export class OtrosCursos implements OnInit {
     this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
   }
 
-  protected queryBackend(): void {
-    const pageToLoad: number = this.page();
-    const queryObject: any = {
-      page: pageToLoad - 1,
-      size: this.itemsPerPage(),
-      eagerload: true,
-      sort: this.sortService.buildSortParam(this.sortState()),
-    };
-    for (const filterOption of this.filters.filterOptions) {
-      queryObject[filterOption.name] = filterOption.values;
-    }
-    this.cursoService.cursosParams.set(queryObject);
-  }
-
   protected handleNavigation(page: number, sortState: SortState, filterOptions?: IFilterOption[]): void {
     const queryParamsObj: any = {
       page,
@@ -212,16 +245,15 @@ export class OtrosCursos implements OnInit {
         queryParamsObj[filterOption.nameAsQueryParam()] = filterOption.values;
       }
     }
-    this.router.navigate(['./'], {
+    this.router.navigate(['/cursos/otros-cursos'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
     });
   }
 
   hasAnyAuthority(authorities: string[]): boolean {
-    const result = this.accountService.hasAnyAuthority(authorities);
-    // eslint-disable-next-line no-console
-    console.log('hasAnyAuthority', authorities, result);
-    return result;
+    return this.accountService.hasAnyAuthority(authorities);
   }
+
+  trackId = (item: ICurso): number => this.cursoService.getCursoIdentifier(item);
 }
