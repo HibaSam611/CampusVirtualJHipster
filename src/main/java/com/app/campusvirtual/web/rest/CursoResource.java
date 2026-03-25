@@ -30,15 +30,11 @@ import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.PaginationUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
-/**
- * REST controller for managing {@link com.app.campusvirtual.domain.Curso}.
- */
 @RestController
 @RequestMapping("/api/cursos")
 public class CursoResource {
 
     private static final Logger LOG = LoggerFactory.getLogger(CursoResource.class);
-
     private static final String ENTITY_NAME = "curso";
 
     @Value("${jhipster.clientApp.name:campusvirtualmelit}")
@@ -61,128 +57,40 @@ public class CursoResource {
         this.cursoMapper = cursoMapper;
     }
 
-    /**
-     * {@code POST  /cursos} : Create a new curso.
-     */
-    @PostMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<CursoDTO> createCurso(@Valid @RequestBody CursoDTO cursoDTO) throws URISyntaxException {
-        LOG.debug("REST request to save Curso : {}", cursoDTO);
-        if (cursoDTO.getId() != null) {
-            throw new BadRequestAlertException("A new curso cannot already have an ID", ENTITY_NAME, "idexists");
-        }
-        normalizarCursoPublicoPrivado(cursoDTO);
-        cursoDTO = cursoService.save(cursoDTO);
-        return ResponseEntity.created(new URI("/api/cursos/" + cursoDTO.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
-            .body(cursoDTO);
-    }
+    // --- ENDPOINTS ACTUALIZADOS CON SOPORTE PARA FILTROS ---
 
-    /**
-     * {@code PUT  /cursos/:id} : Updates an existing curso.
-     */
-    @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<CursoDTO> updateCurso(
-        @PathVariable(value = "id", required = false) final Long id,
-        @Valid @RequestBody CursoDTO cursoDTO
-    ) throws URISyntaxException {
-        LOG.debug("REST request to update Curso : {}, {}", id, cursoDTO);
-        if (cursoDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, cursoDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
-        if (!cursoRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
-        normalizarCursoPublicoPrivado(cursoDTO);
-        cursoDTO = cursoService.update(cursoDTO);
-        return ResponseEntity.ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
-            .body(cursoDTO);
-    }
-
-    /**
-     * {@code PATCH  /cursos/:id} : Partial updates given fields of an existing curso.
-     */
-    @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<CursoDTO> partialUpdateCurso(
-        @PathVariable(value = "id", required = false) final Long id,
-        @NotNull @RequestBody CursoDTO cursoDTO
-    ) throws URISyntaxException {
-        LOG.debug("REST request to partial update Curso partially : {}, {}", id, cursoDTO);
-        if (cursoDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, cursoDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
-        if (!cursoRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
-        normalizarCursoPublicoPrivado(cursoDTO);
-        Optional<CursoDTO> result = cursoService.partialUpdate(cursoDTO);
-        return ResponseUtil.wrapOrNotFound(
-            result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString())
-        );
-    }
-
-    /**
-     * {@code GET  /cursos/mis-cursos} : get all the courses for the current user.
-     *
-     * @param pageable the pagination information.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of cursos in body.
-     */
-   @GetMapping("/mi-mochila")
+    @GetMapping("/mi-mochila")
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<List<CursoDTO>> getMiMochila(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
-        LOG.debug("REST request to get Mi Mochila");
+    public ResponseEntity<List<CursoDTO>> getMiMochila(
+        CursoCriteria criteria,
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
+    ) {
+        LOG.debug("REST request to get Mi Mochila with filters: {}", criteria);
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
             new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
         );
-        Page<CursoDTO> page = cursoService.findMiMochila(login, pageable);
+        Page<CursoDTO> page = cursoQueryService.findMiMochilaByCriteria(login, criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
     @GetMapping("/profesor/mis-cursos")
-    public ResponseEntity<List<CursoDTO>> getMisCursos(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
-        // 1. Sacamos el usuario autenticado del token de seguridad
+    public ResponseEntity<List<CursoDTO>> getMisCursos(
+        CursoCriteria criteria,
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
+    ) {
+        LOG.debug("REST request to get Mis Cursos with filters: {}", criteria);
         String userLogin = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
             new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "notauthenticated")
         );
-
-        // 2. Buscamos sus cursos usando el servicio que acabamos de crear
-        Page<CursoDTO> page = cursoService.findMisCursos(userLogin, pageable);
-
-        // 3. Montamos la respuesta con las cabeceras de paginación
+        Page<CursoDTO> page = cursoQueryService.findMisCursosByCriteria(userLogin, criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
-    /**
-     * {@code POST /cursos/:id/matricular} : matricular al usuario autenticado en un curso.
-     */
-    @PostMapping("/{id}/matricular")
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<CursoDTO> matricularCurso(
-        @PathVariable("id") Long id,
-        @RequestBody(required = false) MatriculacionRequest request
-    ) {
-        LOG.debug("REST request to matricular current user in Curso : {}", id);
-        String contrasena = request != null ? request.getContrasena() : null;
-        CursoDTO cursoDTO = cursoService.matricular(id, contrasena);
-        return ResponseEntity.ok(cursoDTO);
-    }
+    // --- RESTO DE MÉTODOS ESTÁNDAR ---
 
-    /**
-     * {@code GET  /cursos} : get all the Cursos.
-     */
     @GetMapping("")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<CursoDTO>> getAllCursos(
@@ -195,34 +103,77 @@ public class CursoResource {
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
-    /**
-     * {@code GET  /cursos/count} : count all the cursos.
-     */
+    @PostMapping("")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<CursoDTO> createCurso(@Valid @RequestBody CursoDTO cursoDTO) throws URISyntaxException {
+        if (cursoDTO.getId() != null) throw new BadRequestAlertException("A new curso cannot already have an ID", ENTITY_NAME, "idexists");
+        normalizarCursoPublicoPrivado(cursoDTO);
+        cursoDTO = cursoService.save(cursoDTO);
+        return ResponseEntity.created(new URI("/api/cursos/" + cursoDTO.getId()))
+            .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
+            .body(cursoDTO);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<CursoDTO> updateCurso(
+        @PathVariable(value = "id", required = false) final Long id,
+        @Valid @RequestBody CursoDTO cursoDTO
+    ) throws URISyntaxException {
+        if (cursoDTO.getId() == null) throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        if (!Objects.equals(id, cursoDTO.getId())) throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+        if (!cursoRepository.existsById(id)) throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        normalizarCursoPublicoPrivado(cursoDTO);
+        cursoDTO = cursoService.update(cursoDTO);
+        return ResponseEntity.ok()
+            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
+            .body(cursoDTO);
+    }
+
+    @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<CursoDTO> partialUpdateCurso(
+        @PathVariable(value = "id", required = false) final Long id,
+        @NotNull @RequestBody CursoDTO cursoDTO
+    ) throws URISyntaxException {
+        if (cursoDTO.getId() == null) throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        if (!Objects.equals(id, cursoDTO.getId())) throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+        if (!cursoRepository.existsById(id)) throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        normalizarCursoPublicoPrivado(cursoDTO);
+        Optional<CursoDTO> result = cursoService.partialUpdate(cursoDTO);
+        return ResponseUtil.wrapOrNotFound(
+            result,
+            HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString())
+        );
+    }
+
+    @PostMapping("/{id}/matricular")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<CursoDTO> matricularCurso(
+        @PathVariable("id") Long id,
+        @RequestBody(required = false) MatriculacionRequest request
+    ) {
+        String contrasena = request != null ? request.getContrasena() : null;
+        CursoDTO cursoDTO = cursoService.matricular(id, contrasena);
+        return ResponseEntity.ok(cursoDTO);
+    }
+
     @GetMapping("/count")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> countCursos(CursoCriteria criteria) {
-        LOG.debug("REST request to count Cursos by criteria: {}", criteria);
         return ResponseEntity.ok().body(cursoQueryService.countByCriteria(criteria));
     }
 
-    /**
-     * {@code GET  /cursos/:id} : get the "id" curso.
-     */
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> getCurso(@PathVariable("id") Long id) {
-        LOG.debug("REST request to get Curso : {}", id);
         Optional<CursoDTO> cursoDTO = cursoService.findOne(id);
         return ResponseUtil.wrapOrNotFound(cursoDTO);
     }
 
-    /**
-     * {@code DELETE  /cursos/:id} : delete the "id" curso.
-     */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteCurso(@PathVariable("id") Long id) {
-        LOG.debug("REST request to delete Curso : {}", id);
         cursoService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
@@ -230,9 +181,7 @@ public class CursoResource {
     }
 
     private void normalizarCursoPublicoPrivado(CursoDTO cursoDTO) {
-        if (Boolean.TRUE.equals(cursoDTO.getEsPublico())) {
-            cursoDTO.setContrasenaAcceso(null);
-        }
+        if (Boolean.TRUE.equals(cursoDTO.getEsPublico())) cursoDTO.setContrasenaAcceso(null);
     }
 
     public static class MatriculacionRequest {

@@ -1,16 +1,21 @@
-<header class="navbar navbar-expand-lg bg-white border-bottom px-4 py-3 shadow-sm" style="height: 70px">
-  <div class="container-fluid p-0 d-flex justify-content-between align-items-center">
-    <form class="d-none d-md-flex" style="width: 400px">
-      <div class="input-group">
-        <span class="input-group-text bg-light border-0 rounded-start-pill ps-3">
-          <fa-icon icon="search" class="text-muted"></fa-icon>
-        </span>
-        <input
-          type="text"
-          class="form-control bg-light border-0 shadow-none rounded-end-pill py-2"
-          placeholder="Buscar cursos, materiales o personas..."
-        />
-      </div>
-    </form>
+<div class="topbar-container">
+  <div class="search-wrapper">
+    <div class="input-group">
+      <span class="input-group-text bg-white border-end-0">
+        <fa-icon icon="search" class="text-muted"></fa-icon>
+      </span>
+      <input
+        type="text"
+        class="form-control border-start-0 ps-0"
+        [(ngModel)]="textoBusqueda"
+        (ngModelChange)="buscar()"
+        placeholder="Buscar curso por nombre..."
+      />
+      @if (textoBusqueda) {
+        <button class="btn btn-outline-secondary border-start-0" type="button" (click)="limpiar()">
+          <fa-icon icon="times"></fa-icon>
+        </button>
+      }
+    </div>
   </div>
-</header>
+</div>

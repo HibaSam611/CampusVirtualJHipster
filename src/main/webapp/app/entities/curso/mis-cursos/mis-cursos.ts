@@ -1,3 +1,6 @@
+/* eslint-disable prettier/prettier */
+/* eslint-disable @typescript-eslint/member-ordering */
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked, ChangeDetectorRef } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -69,6 +72,7 @@ export class MisCursos implements OnInit {
   protected readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
+    // Efecto para cambios en filtros de JHipster
     effect(() => {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
@@ -76,6 +80,15 @@ export class MisCursos implements OnInit {
           this.handleNavigation(1, this.sortState(), filterOptions);
         });
       }
+    });
+
+    // NUEVO: Efecto que reacciona a la búsqueda "en vivo" del Topbar [cite: 313, 314, 318]
+    effect(() => {
+      const params = this.cursoService.cursosParams(); // Escuchamos la señal del servicio
+      untracked(() => {
+        this.page.set(1); // Al buscar, volvemos a la primera página [cite: 317]
+        this.load();
+      });
     });
   }
 
@@ -102,7 +115,10 @@ export class MisCursos implements OnInit {
 
   cargarMiMochila(): void {
     this.isLoading.set(true);
+    const topbarParams = this.cursoService.cursosParams() ?? {}; // Obtenemos búsqueda del Topbar [cite: 331]
+
     const queryObject: any = {
+      ...topbarParams, // Integramos el filtro de nombre aquí [cite: 338, 339]
       page: this.page() - 1,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(this.sortState()),
@@ -142,7 +158,10 @@ export class MisCursos implements OnInit {
 
   protected queryBackend(): void {
     this.isLoading.set(true);
+    const topbarParams = this.cursoService.cursosParams() ?? {}; // Obtenemos búsqueda del Topbar [cite: 331]
+
     const queryObject: any = {
+      ...topbarParams, // Integramos el filtro de nombre aquí [cite: 338, 339]
       page: this.page() - 1,
       size: this.itemsPerPage(),
       eagerload: true,
