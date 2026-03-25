@@ -13,6 +13,7 @@ import { ITema } from '../tema.model';
 import { ITarea } from 'app/entities/tarea/tarea.model';
 import { TareaService } from 'app/entities/tarea/service/tarea.service';
 import { AccountService } from 'app/core/auth/account.service';
+import { CursoService } from 'app/entities/curso/service/curso.service'; // <-- Añadimos el servicio de Curso
 
 @Component({
   selector: 'jhi-tema-detail',
@@ -28,18 +29,34 @@ export class TemaDetail {
 
   protected tareaService = inject(TareaService);
   protected accountService = inject(AccountService);
+  protected cursoService = inject(CursoService); // <-- Lo inyectamos aquí
 
   constructor() {
     effect(() => {
       const temaActual = this.tema();
       if (temaActual?.id) {
         this.loadTareas(temaActual.id);
-      }
-    });
 
-    this.accountService.identity().subscribe(account => {
-      if (account) {
-        this.isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
+        // 🚨 SOLUCIÓN: Pedimos el curso completo usando el ID para poder ver quién es su profesor
+        if (temaActual.curso?.id) {
+          this.cursoService.find(temaActual.curso.id).subscribe({
+            next: cursoCompleto => {
+              this.accountService.identity().subscribe(account => {
+                if (account) {
+                  const isAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
+                  const isProfe = this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
+
+                  // Ahora sí podemos comparar con el profesor del curso completo
+                  this.isProfesorOrAdmin = isAdmin || (isProfe && cursoCompleto?.profesor?.login === account.login);
+                }
+              });
+            },
+          });
+        } else {
+          this.accountService.identity().subscribe(account => {
+            if (account) this.isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
+          });
+        }
       }
     });
   }
@@ -50,6 +67,22 @@ export class TemaDetail {
         this.tareas.set(res.body ?? []);
       },
     });
+  }
+
+  delete(tarea: ITarea): void {
+    if (confirm(`¿Estás seguro de que quieres eliminar la tarea "${tarea.titulo}"?`)) {
+      this.tareaService.delete(tarea.id).subscribe({
+        next: () => {
+          const temaActual = this.tema();
+          if (temaActual?.id) {
+            this.loadTareas(temaActual.id);
+          }
+        },
+        error: () => {
+          alert('Hubo un error al intentar eliminar la tarea.');
+        },
+      });
+    }
   }
 
   previousState(): void {

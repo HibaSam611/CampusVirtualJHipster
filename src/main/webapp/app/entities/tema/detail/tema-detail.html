@@ -44,8 +44,27 @@
         <div class="row g-4">
           @for (tarea of tareas(); track tarea.id) {
             <div class="col-md-6 col-lg-4">
-              <div class="tarea-card h-100 bg-white rounded-4 shadow-sm border border-light d-flex flex-column transition-all hover-shadow">
-                <div class="tarea-card-header p-3 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top-4">
+              <div
+                class="tarea-card h-100 bg-white rounded-4 shadow-sm border border-light d-flex flex-column transition-all hover-shadow position-relative"
+                [routerLink]="['/tarea', tarea.id, 'view']"
+                style="cursor: pointer; text-decoration: none; color: inherit"
+              >
+                @if (isProfesorOrAdmin) {
+                  <div class="position-absolute top-0 end-0 m-2" style="z-index: 2">
+                    <button
+                      (click)="delete(tarea); $event.stopPropagation()"
+                      class="btn btn-outline-danger border-0 rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm transition-all"
+                      title="Eliminar Tarea"
+                      style="width: 32px; height: 32px"
+                    >
+                      <fa-icon icon="trash-alt" class="small"></fa-icon>
+                    </button>
+                  </div>
+                }
+
+                <div
+                  class="tarea-card-header p-3 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top-4 pe-5"
+                >
                   <span class="badge bg-info text-dark">
                     <fa-icon icon="calendar-alt" class="me-1"></fa-icon>
                     {{ tarea.fechaLimite ? (tarea.fechaLimite | formatMediumDatetime) : 'Sin fecha límite' }}
@@ -53,30 +72,10 @@
                 </div>
 
                 <div class="tarea-card-body p-4 flex-grow-1">
-                  <h5 class="text-dark fw-bold mb-2">{{ tarea.titulo }}</h5>
+                  <h5 class="text-dark fw-bold mb-2 pe-3">{{ tarea.titulo }}</h5>
                   <p class="text-muted small mb-0 line-clamp-3">
                     {{ tarea.enunciado || 'Sin descripción detallada.' }}
                   </p>
-                </div>
-
-                <div class="tarea-card-footer p-2 border-top d-flex gap-1 justify-content-end bg-light rounded-bottom-4">
-                  <a
-                    [routerLink]="['/tarea', tarea.id, 'view']"
-                    class="btn btn-sm btn-light text-secondary icon-btn rounded-circle"
-                    title="Ver detalle de la tarea"
-                  >
-                    <fa-icon icon="eye" class="fs-6"></fa-icon>
-                  </a>
-
-                  @if (isProfesorOrAdmin) {
-                    <a
-                      [routerLink]="['/tarea', tarea.id, 'edit']"
-                      class="btn btn-sm btn-light text-primary icon-btn rounded-circle"
-                      title="Editar tarea"
-                    >
-                      <fa-icon icon="pencil-alt" class="fs-6"></fa-icon>
-                    </a>
-                  }
                 </div>
               </div>
             </div>
