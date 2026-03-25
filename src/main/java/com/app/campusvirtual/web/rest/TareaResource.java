@@ -1,5 +1,6 @@
 package com.app.campusvirtual.web.rest;
 
+import com.app.campusvirtual.domain.Tarea;
 import com.app.campusvirtual.repository.TareaRepository;
 import com.app.campusvirtual.service.TareaQueryService;
 import com.app.campusvirtual.service.TareaService;
@@ -205,5 +206,13 @@ public class TareaResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * GET  /mis-tareas-calendario : get all the tareas for the current logged in user.
+     */
+    @GetMapping("/mis-tareas-calendario")
+    public List<Tarea> getAllMisTareas() {
+        return tareaRepository.findTareasForCurrentUser();
     }
 }
