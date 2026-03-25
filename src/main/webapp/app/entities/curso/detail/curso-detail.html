@@ -10,7 +10,7 @@
             <div class="hero-actions d-flex gap-2">
               <button (click)="previousState()" class="btn btn-outline-light btn-sm"><fa-icon icon="arrow-left" /> Volver</button>
               @if (isProfesorOrAdmin) {
-                <a [routerLink]="['/curso', cursoRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
+                <a [routerLink]="['/cursos', cursoRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
                   <fa-icon icon="pencil-alt" /> Editar Curso
                 </a>
               }
