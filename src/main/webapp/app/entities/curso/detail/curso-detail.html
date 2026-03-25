@@ -24,9 +24,27 @@
               <fa-icon icon="user-tie" class="fs-4" />
               <span><strong>Profesor:</strong> {{ cursoRef.profesor?.login ?? 'Sin asignar' }}</span>
             </div>
+
             <div class="stat-item d-flex align-items-center gap-2">
+              <fa-icon icon="calendar-alt" class="fs-4" />
+              <span><strong>Creado:</strong> {{ cursoRef.fechaCreacion | formatMediumDatetime }}</span>
+            </div>
+
+            <div
+              class="stat-item d-flex align-items-center gap-2 p-2 rounded transition-all"
+              [style.cursor]="isProfesorOrAdmin ? 'pointer' : 'default'"
+              [class.bg-white]="isProfesorOrAdmin"
+              [class.bg-opacity-10]="isProfesorOrAdmin"
+              (click)="isProfesorOrAdmin ? openAlumnosModal(alumnosModal) : null"
+              title="{{ isProfesorOrAdmin ? 'Ver y expulsar alumnos' : '' }}"
+            >
               <fa-icon icon="users" class="fs-4" />
-              <span><strong>Alumnos:</strong> {{ cursoRef.alumnoses?.length || 0 }} matriculados</span>
+              <span>
+                <strong>Alumnos:</strong> {{ cursoRef.alumnoses?.length || 0 }} matriculados
+                @if (isProfesorOrAdmin) {
+                  <fa-icon icon="edit" class="ms-2 text-info fs-6" />
+                }
+              </span>
             </div>
           </div>
         </div>
@@ -56,20 +74,16 @@
             @for (tema of temas(); track tema.id) {
               <div
                 class="tema-card bg-white p-4 rounded-3 shadow-sm border border-light d-flex justify-content-between align-items-center transition-all hover-shadow"
+                [routerLink]="['/tema', tema.id, 'view']"
+                style="cursor: pointer; text-decoration: none; color: inherit"
               >
                 <div class="tema-info">
                   <div class="text-primary fw-bold mb-1 small text-uppercase tracking-wide">Tema {{ tema.orden }}</div>
                   <h5 class="m-0 text-dark fw-semibold">{{ tema.titulo }}</h5>
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
-                  <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-outline-info btn-sm"> <fa-icon icon="eye" /> Ver </a>
-
-                  @if (isProfesorOrAdmin) {
-                    <a [routerLink]="['/tarea/new']" [queryParams]="{ temaId: tema.id }" class="btn btn-outline-success btn-sm">
-                      <fa-icon icon="plus" /> Añadir Tarea
-                    </a>
-                  }
+                <div class="text-muted opacity-50">
+                  <fa-icon icon="chevron-right" class="fs-5"></fa-icon>
                 </div>
               </div>
             }
@@ -79,3 +93,40 @@
     }
   </div>
 </div>
+
+<ng-template #alumnosModal let-modal>
+  <div class="modal-header bg-primary text-white border-0">
+    <h4 class="modal-title fw-bold" id="modal-basic-title"><fa-icon icon="users" class="me-2"></fa-icon> Alumnos Matriculados</h4>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-0">
+    @if (!curso()?.alumnoses || curso()?.alumnoses?.length === 0) {
+      <div class="p-5 text-center">
+        <fa-icon icon="user-slash" class="fs-1 text-muted mb-3 d-block"></fa-icon>
+        <h5 class="text-muted">No hay alumnos matriculados</h5>
+      </div>
+    } @else {
+      <ul class="list-group list-group-flush">
+        @for (alumno of curso()?.alumnoses; track alumno.id) {
+          <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+            <div class="d-flex align-items-center gap-3">
+              <div
+                class="bg-light rounded-circle d-flex justify-content-center align-items-center text-primary fw-bold"
+                style="width: 40px; height: 40px"
+              >
+                {{ alumno.login?.charAt(0)?.toUpperCase() || 'U' }}
+              </div>
+              <span class="fw-bold text-dark fs-5">{{ alumno.login }}</span>
+            </div>
+            <button class="btn btn-outline-danger btn-sm fw-bold px-3 rounded-pill" (click)="expulsarAlumno(alumno)">
+              <fa-icon icon="user-minus" class="me-1"></fa-icon> Expulsar
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  <div class="modal-footer bg-light border-0">
+    <button type="button" class="btn btn-secondary fw-bold rounded-pill px-4" (click)="modal.close()">Cerrar</button>
+  </div>
+</ng-template>

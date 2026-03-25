@@ -52,6 +52,24 @@ export class TemaDetail {
     });
   }
 
+  // 👇 AQUÍ ESTÁ LA NUEVA FUNCIÓN DE BORRADO 👇
+  delete(tarea: ITarea): void {
+    if (confirm(`¿Estás seguro de que quieres eliminar la tarea "${tarea.titulo}"?`)) {
+      this.tareaService.delete(tarea.id).subscribe({
+        next: () => {
+          // Si se borra con éxito, recargamos la lista de tareas del tema actual
+          const temaActual = this.tema();
+          if (temaActual?.id) {
+            this.loadTareas(temaActual.id);
+          }
+        },
+        error: () => {
+          alert('Hubo un error al intentar eliminar la tarea.');
+        },
+      });
+    }
+  }
+
   previousState(): void {
     globalThis.history.back();
   }

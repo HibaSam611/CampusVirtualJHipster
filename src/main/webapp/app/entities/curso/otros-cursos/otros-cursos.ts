@@ -29,6 +29,7 @@ import { AccountService } from 'app/core/auth/account.service';
 @Component({
   selector: 'jhi-otros-cursos',
   templateUrl: './otros-cursos.html',
+  styleUrl: './otros-cursos.scss',
   imports: [
     RouterLink,
     FormsModule,

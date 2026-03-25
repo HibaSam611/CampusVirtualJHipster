@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/member-ordering */
-/* eslint-disable prettier/prettier */
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -15,6 +13,10 @@ import { TranslateDirective } from 'app/shared/language';
 import { ICurso } from '../curso.model';
 import { AccountService } from 'app/core/auth/account.service';
 
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { CursoService } from '../service/curso.service';
+import { IUser } from 'app/entities/user/user.model';
+
 @Component({
   selector: 'jhi-curso-detail',
   templateUrl: './curso-detail.html',
@@ -27,6 +29,8 @@ export class CursoDetail {
 
   protected temaService = inject(TemaService);
   protected accountService = inject(AccountService);
+  protected modalService = inject(NgbModal);
+  protected cursoService = inject(CursoService);
   readonly isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN']);
 
   constructor() {
@@ -58,5 +62,26 @@ export class CursoDetail {
 
   previousState(): void {
     globalThis.history.back();
+  }
+  openAlumnosModal(content: any): void {
+    this.modalService.open(content, { size: 'md', centered: true, scrollable: true });
+  }
+  expulsarAlumno(alumnoToRemove: IUser): void {
+    const currentCurso = this.curso();
+    if (!currentCurso) return;
+
+    if (confirm(`¿Estás seguro de que quieres expulsar a ${alumnoToRemove.login} del curso?`)) {
+      const updatedAlumnos = currentCurso.alumnoses?.filter(a => a.id !== alumnoToRemove.id) || [];
+      const updatedCurso = { ...currentCurso, alumnoses: updatedAlumnos };
+
+      this.cursoService.update(updatedCurso).subscribe({
+        next: () => {
+          window.location.reload();
+        },
+        error: () => {
+          alert('Error al expulsar al alumno. Inténtalo de nuevo.');
+        },
+      });
+    }
   }
 }

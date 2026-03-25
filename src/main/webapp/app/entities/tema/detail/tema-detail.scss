@@ -55,3 +55,24 @@
     transform: scale(1.1);
   }
 }
+.tarea-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateX(5px); /* En lugar de subir, se desplaza un pelín a la derecha */
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08) !important;
+  }
+}
+
+.btn-eliminar-tarea {
+  background-color: transparent;
+  color: #dc3545;
+
+  &:hover {
+    background-color: #dc3545 !important;
+    color: white !important;
+    transform: scale(1.1);
+  }
+}
