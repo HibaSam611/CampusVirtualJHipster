@@ -1,5 +1,5 @@
-import { HttpResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpResponse, HttpClient } from '@angular/common/http';
+import { Component, OnInit, inject, signal, Input, Output, EventEmitter } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
@@ -7,11 +7,11 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
+import dayjs from 'dayjs/esm';
 
-import { DataUtils, FileLoadError } from 'app/core/util/data-util.service';
-import { EventManager, EventWithContent } from 'app/core/util/event-manager.service';
+import { DataUtils } from 'app/core/util/data-util.service';
+import { EventManager } from 'app/core/util/event-manager.service';
 import { EstadoEntrega } from 'app/entities/enumerations/estado-entrega.model';
-import { TareaService } from 'app/entities/tarea/service/tarea.service';
 import { ITarea } from 'app/entities/tarea/tarea.model';
 import { IUser } from 'app/entities/user/user.model';
 import { AlertError } from 'app/shared/alert/alert-error';
@@ -19,10 +19,13 @@ import { TranslateDirective } from 'app/shared/language';
 
 import { IEntrega } from '../entrega.model';
 import { EntregaService } from '../service/entrega.service';
-
 import { EntregaFormGroup, EntregaFormService } from './entrega-form.service';
-import { AlertErrorModel } from 'app/shared/alert/alert-error.model';
 import { UserService } from 'app/entities/user/service/user.service';
+import { ApplicationConfigService } from 'app/core/config/application-config.service';
+import { AccountService } from 'app/core/auth/account.service';
+
+// --- NUEVAS IMPORTACIONES PARA TOASTS ---
+import { AlertService } from 'app/core/util/alert.service';
 
 @Component({
   selector: 'jhi-entrega-update',
@@ -30,63 +33,104 @@ import { UserService } from 'app/entities/user/service/user.service';
   imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
 })
 export class EntregaUpdate implements OnInit {
-  readonly isSaving = signal(false);
-  entrega: IEntrega | null = null;
-  estadoEntregaValues = Object.keys(EstadoEntrega);
+  @Input() tareaDelCurso: ITarea | null = null;
 
-  tareasSharedCollection = signal<ITarea[]>([]);
-  usersSharedCollection = signal<IUser[]>([]);
+  // -- DETALLE 2: Eventos para decirle al padre que se cierre --
+  @Output() onSaved = new EventEmitter<void>();
+  @Output() onCancel = new EventEmitter<void>();
+
+  readonly isSaving = signal(false);
+  readonly isUploading = signal(false);
+
+  entrega: IEntrega | null = null;
+  me: IUser | null = null;
 
   protected dataUtils = inject(DataUtils);
   protected eventManager = inject(EventManager);
   protected entregaService = inject(EntregaService);
   protected entregaFormService = inject(EntregaFormService);
-  protected tareaService = inject(TareaService);
   protected userService = inject(UserService);
   protected activatedRoute = inject(ActivatedRoute);
+  private readonly http = inject(HttpClient);
+  private readonly applicationConfigService = inject(ApplicationConfigService);
+  private readonly accountService = inject(AccountService);
 
-  // eslint-disable-next-line @typescript-eslint/member-ordering
-  editForm: EntregaFormGroup = this.entregaFormService.createEntregaFormGroup();
+  // -- DETALLE 2: Inyectamos el AlertService para Toasts --
+  private readonly alertService = inject(AlertService);
 
-  compareTarea = (o1: ITarea | null, o2: ITarea | null): boolean => this.tareaService.compareTarea(o1, o2);
-
-  compareUser = (o1: IUser | null, o2: IUser | null): boolean => this.userService.compareUser(o1, o2);
+  editForm: any = this.entregaFormService.createEntregaFormGroup();
 
   ngOnInit(): void {
-    this.activatedRoute.data.subscribe(({ entrega }) => {
-      this.entrega = entrega;
-      if (entrega) {
-        this.updateForm(entrega);
+    this.accountService.identity().subscribe(account => {
+      if (account) {
+        this.userService.query().subscribe((res: HttpResponse<IUser[]>) => {
+          const users = res.body ?? [];
+          const me = users.find(u => u.login === account.login);
+
+          if (me) {
+            this.me = me;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            this.editForm.patchValue({
+              alumno: me as any,
+              tarea: this.tareaDelCurso as any,
+              estado: EstadoEntrega.ENTREGADO,
+              fechaEntrega: dayjs() as unknown as any,
+            });
+          }
+        });
       }
-
-      this.loadRelationshipsOptions();
     });
   }
 
-  byteSize(base64String: string): string {
-    return this.dataUtils.byteSize(base64String);
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file: File = input.files[0];
+      this.isUploading.set(true);
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const uploadUrl = this.applicationConfigService.getEndpointFor('api/entregas/upload');
+
+      this.http.post<{ rutaArchivo: string }>(uploadUrl, formData).subscribe({
+        next: response => {
+          this.editForm.patchValue({ rutaArchivo: response.rutaArchivo });
+          this.isUploading.set(false);
+          // DETALLE 2: Usamos Toast de Éxito al subir
+          this.alertService.addAlert({
+            type: 'info',
+            message: 'Archivo subido al servidor temporalmente. ¡No olvides darle a Entregar!',
+            timeout: 5000,
+          });
+        },
+        error: () => {
+          this.isUploading.set(false);
+          // DETALLE 2: Usamos Toast de Error
+          this.alertService.addAlert({ type: 'danger', message: 'Hubo un error al subir el archivo. Inténtalo de nuevo.', timeout: 5000 });
+        },
+      });
+    }
   }
 
-  openFile(base64String: string, contentType: string | null | undefined): void {
-    this.dataUtils.openFile(base64String, contentType);
+  eliminarArchivo(): void {
+    this.editForm.patchValue({ rutaArchivo: null });
   }
 
-  setFileData(event: Event, field: string, isImage: boolean): void {
-    this.dataUtils.loadFileToForm(event, this.editForm, field, isImage).subscribe({
-      error: (err: FileLoadError) =>
-        this.eventManager.broadcast(
-          new EventWithContent<AlertErrorModel>('campusVirtualMelitApp.error', { ...err, key: `error.file.${err.key}` }),
-        ),
-    });
-  }
-
-  previousState(): void {
-    globalThis.history.back();
+  // DETALLE 2: Función para cancelar y avisar al padre
+  cancelarUpload(): void {
+    this.editForm.reset();
+    this.eliminarArchivo();
+    this.onCancel.emit();
   }
 
   save(): void {
     this.isSaving.set(true);
+    this.editForm.patchValue({ fechaEntrega: dayjs() as any });
+
     const entrega = this.entregaFormService.getEntrega(this.editForm);
+    entrega.alumno = this.me as any;
+    entrega.tarea = this.tareaDelCurso as any;
     if (entrega.id === null) {
       this.subscribeToSaveResponse(this.entregaService.create(entrega));
     } else {
@@ -95,43 +139,21 @@ export class EntregaUpdate implements OnInit {
   }
 
   protected subscribeToSaveResponse(result: Observable<IEntrega | null>): void {
-    result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: () => this.onSaveSuccess(),
-      error: () => this.onSaveError(),
+    result.pipe(finalize(() => this.isSaving.set(false))).subscribe({
+      next: () => {
+        // DETALLE 2: Usamos Toast de Éxito Final
+        this.alertService.addAlert({ type: 'success', message: '¡Enhorabuena! Tu tarea ha sido entregada correctamente.', timeout: 5000 });
+        // Avisamos al padre para que se cierre
+        this.onSaved.emit();
+      },
+      error: () => {
+        // DETALLE 2: Usamos Toast de Error Final
+        this.alertService.addAlert({
+          type: 'danger',
+          message: 'Ups, hubo un problema al guardar tu entrega en la base de datos.',
+          timeout: 5000,
+        });
+      },
     });
-  }
-
-  protected onSaveSuccess(): void {
-    this.previousState();
-  }
-
-  protected onSaveError(): void {
-    // Api for inheritance.
-  }
-
-  protected onSaveFinalize(): void {
-    this.isSaving.set(false);
-  }
-
-  protected updateForm(entrega: IEntrega): void {
-    this.entrega = entrega;
-    this.entregaFormService.resetForm(this.editForm, entrega);
-
-    this.tareasSharedCollection.update(tareas => this.tareaService.addTareaToCollectionIfMissing<ITarea>(tareas, entrega.tarea));
-    this.usersSharedCollection.update(users => this.userService.addUserToCollectionIfMissing<IUser>(users, entrega.alumno));
-  }
-
-  protected loadRelationshipsOptions(): void {
-    this.tareaService
-      .query()
-      .pipe(map((res: HttpResponse<ITarea[]>) => res.body ?? []))
-      .pipe(map((tareas: ITarea[]) => this.tareaService.addTareaToCollectionIfMissing<ITarea>(tareas, this.entrega?.tarea)))
-      .subscribe((tareas: ITarea[]) => this.tareasSharedCollection.set(tareas));
-
-    this.userService
-      .query()
-      .pipe(map((res: HttpResponse<IUser[]>) => res.body ?? []))
-      .pipe(map((users: IUser[]) => this.userService.addUserToCollectionIfMissing<IUser>(users, this.entrega?.alumno)))
-      .subscribe((users: IUser[]) => this.usersSharedCollection.set(users));
   }
 }

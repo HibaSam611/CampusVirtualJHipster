@@ -1,0 +1,69 @@
+enum EstadoEntrega {
+  PENDIENTE,
+  ENTREGADO,
+  CALIFICADO
+}
+
+entity Curso {
+  nombre String required minlength(3) maxlength(150),
+  descripcion String maxlength(1000),
+  esPublico Boolean required,
+  contrasenaAcceso String maxlength(255),
+  fechaCreacion LocalDate required
+}
+
+entity Tema {
+  titulo String required maxlength(200),
+  orden Integer required min(1)
+}
+
+entity Material {
+  titulo String required maxlength(200),
+  rutaArchivo String maxlength(500),
+  enlaceExterno String maxlength(1000)
+}
+
+entity Tarea {
+  titulo String required maxlength(200),
+  enunciado TextBlob,
+  fechaLimite Instant required
+}
+
+entity Entrega {
+  fechaInicio Instant,
+  fechaEntrega Instant required,
+  rutaArchivo String required maxlength(500),
+  nota Double min(0) max(10),
+  feedbackProfesor TextBlob,
+  estado EstadoEntrega required
+}
+
+entity Chat {
+  contenido String required maxlength(2000),
+  fechaEnvio Instant required,
+  leido Boolean required
+}
+
+relationship ManyToOne {
+  Tema{curso(nombre) required} to Curso,
+  Material{tema(titulo) required} to Tema,
+  Tarea{tema(titulo) required} to Tema,
+  Entrega{tarea(titulo) required} to Tarea,
+  Chat{tema(titulo)} to Tema
+}
+
+relationship ManyToOne {
+  Curso{profesor(login) required} to User,
+  Entrega{alumno(login) required} to User,
+  Chat{remitente(login) required} to User,
+  Chat{destinatario(login)} to User
+}
+
+relationship ManyToMany {
+  Curso{alumnos(login)} to User{cursos}
+}
+
+dto * with mapstruct
+service * with serviceClass
+paginate * with pagination
+filter *

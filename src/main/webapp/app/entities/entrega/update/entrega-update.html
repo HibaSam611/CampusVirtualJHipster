@@ -1,204 +1,53 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-entrega-heading" data-cy="EntregaCreateUpdateHeading" jhiTranslate="campusVirtualMelitApp.entrega.home.createOrEditLabel">
-        Crear o editar Entrega
-      </h2>
+<form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+  <div
+    class="p-5 border border-primary border-2 rounded-4 text-center bg-light mb-4 position-relative"
+    style="border-style: dashed !important"
+  >
+    @if (!editForm.get('rutaArchivo')?.value) {
+      <fa-icon icon="file-alt" class="fs-1 text-primary mb-3"></fa-icon>
+      <h4 class="fw-bold text-dark">Sube tu trabajo aquí</h4>
+      <p class="text-muted small mb-4">Selecciona tu archivo PDF, ZIP o documento.</p>
 
-      <div>
-        <jhi-alert-error />
-
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
-          </div>
-        }
-
-        <div class="mb-3">
-          <label class="form-label" for="field_fechaInicio" jhiTranslate="campusVirtualMelitApp.entrega.fechaInicio">Fecha Inicio</label>
-          <div class="d-flex">
-            <input
-              id="field_fechaInicio"
-              data-cy="fechaInicio"
-              type="datetime-local"
-              class="form-control"
-              name="fechaInicio"
-              formControlName="fechaInicio"
-              placeholder="YYYY-MM-DD HH:mm"
-            />
-          </div>
+      <div class="d-flex justify-content-center">
+        <div class="input-group" style="max-width: 400px">
+          <input type="file" class="form-control" id="file" (change)="onFileSelected($event)" [disabled]="isUploading()" />
         </div>
-
-        @let fechaEntregaRef = editForm.get('fechaEntrega')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_fechaEntrega" jhiTranslate="campusVirtualMelitApp.entrega.fechaEntrega">Fecha Entrega</label>
-          <div class="d-flex">
-            <input
-              id="field_fechaEntrega"
-              data-cy="fechaEntrega"
-              type="datetime-local"
-              class="form-control"
-              name="fechaEntrega"
-              formControlName="fechaEntrega"
-              placeholder="YYYY-MM-DD HH:mm"
-            />
-          </div>
-          @if (fechaEntregaRef.invalid && (fechaEntregaRef.dirty || fechaEntregaRef.touched)) {
-            <div>
-              @if (editForm.get('fechaEntrega')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              <small
-                class="form-text text-danger"
-                [hidden]="!editForm.get('fechaEntrega')?.errors?.datetimelocal"
-                jhiTranslate="entity.validation.datetimelocal"
-                >Este campo debe ser una fecha y hora.</small
-              >
-            </div>
-          }
-        </div>
-
-        @let rutaArchivoRef = editForm.get('rutaArchivo')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_rutaArchivo" jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Ruta Archivo</label>
-          <input
-            type="text"
-            class="form-control"
-            name="rutaArchivo"
-            id="field_rutaArchivo"
-            data-cy="rutaArchivo"
-            formControlName="rutaArchivo"
-          />
-          @if (rutaArchivoRef.invalid && (rutaArchivoRef.dirty || rutaArchivoRef.touched)) {
-            <div>
-              @if (editForm.get('rutaArchivo')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              @if (editForm.get('rutaArchivo')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '500' }"
-                  >Este campo no puede superar más de 500 caracteres.</small
-                >
-              }
-            </div>
-          }
-        </div>
-
-        @let notaRef = editForm.get('nota')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_nota" jhiTranslate="campusVirtualMelitApp.entrega.nota">Nota</label>
-          <input type="number" class="form-control" name="nota" id="field_nota" data-cy="nota" formControlName="nota" />
-          @if (notaRef.invalid && (notaRef.dirty || notaRef.touched)) {
-            <div>
-              @if (editForm.get('nota')?.errors?.min) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '0' }"
-                  >Este campo debe ser mayor que 0.</small
-                >
-              }
-              @if (editForm.get('nota')?.errors?.max) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.max" [translateValues]="{ max: '10' }"
-                  >Este campo no puede ser mayor que 10.</small
-                >
-              }
-              <small class="form-text text-danger" [hidden]="!editForm.get('nota')?.errors?.number" jhiTranslate="entity.validation.number"
-                >Este campo debe ser un número.</small
-              >
-            </div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_feedbackProfesor" jhiTranslate="campusVirtualMelitApp.entrega.feedbackProfesor"
-            >Feedback Profesor</label
-          >
-          <textarea
-            class="form-control"
-            name="feedbackProfesor"
-            id="field_feedbackProfesor"
-            data-cy="feedbackProfesor"
-            formControlName="feedbackProfesor"
-          ></textarea>
-        </div>
-
-        @let estadoRef = editForm.get('estado')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_estado" jhiTranslate="campusVirtualMelitApp.entrega.estado">Estado</label>
-          <select class="form-control" name="estado" formControlName="estado" id="field_estado" data-cy="estado">
-            <option [ngValue]="null">{{ 'campusVirtualMelitApp.EstadoEntrega.null' | translate }}</option>
-            @for (estadoEntrega of estadoEntregaValues; track $index) {
-              <option [value]="estadoEntrega">{{ 'campusVirtualMelitApp.EstadoEntrega.' + estadoEntrega | translate }}</option>
-            }
-          </select>
-          @if (estadoRef.invalid && (estadoRef.dirty || estadoRef.touched)) {
-            <div>
-              @if (editForm.get('estado')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_tarea" jhiTranslate="campusVirtualMelitApp.entrega.tarea">Tarea</label>
-          <select class="form-control" id="field_tarea" data-cy="tarea" name="tarea" formControlName="tarea" [compareWith]="compareTarea">
-            @if (!editForm.get('tarea')!.value) {
-              <option [ngValue]="null" selected></option>
-            }
-            @for (tareaOption of tareasSharedCollection(); track $index) {
-              <option [ngValue]="tareaOption">{{ tareaOption.titulo }}</option>
-            }
-          </select>
-        </div>
-        @if (editForm.get(['tarea'])!.invalid && (editForm.get(['tarea'])!.dirty || editForm.get(['tarea'])!.touched)) {
-          <div>
-            @if (editForm.get(['tarea'])?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-          </div>
-        }
-
-        <div class="mb-3">
-          <label class="form-label" for="field_alumno" jhiTranslate="campusVirtualMelitApp.entrega.alumno">Alumno</label>
-          <select
-            class="form-control"
-            id="field_alumno"
-            data-cy="alumno"
-            name="alumno"
-            formControlName="alumno"
-            [compareWith]="compareUser"
-          >
-            @if (!editForm.get('alumno')!.value) {
-              <option [ngValue]="null" selected></option>
-            }
-            @for (userOption of usersSharedCollection(); track $index) {
-              <option [ngValue]="userOption">{{ userOption.login }}</option>
-            }
-          </select>
-        </div>
-        @if (editForm.get(['alumno'])!.invalid && (editForm.get(['alumno'])!.dirty || editForm.get(['alumno'])!.touched)) {
-          <div>
-            @if (editForm.get(['alumno'])?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-          </div>
-        }
       </div>
 
-      <div>
-        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
-          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
-        </button>
+      @if (isUploading()) {
+        <div class="mt-4 text-primary fw-bold">
+          <fa-icon icon="spinner" class="me-2 fs-5 fa-spin"></fa-icon>
+          <span>Subiendo al servidor...</span>
+        </div>
+      }
+    } @else {
+      <fa-icon icon="check-circle" class="fs-1 text-success mb-3"></fa-icon>
+      <h4 class="fw-bold text-success mb-4">¡Archivo listo para entregar!</h4>
 
-        <button
-          type="submit"
-          id="save-entity"
-          data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
-          class="btn btn-primary"
-        >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
+      <div class="mt-3">
+        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-4" (click)="eliminarArchivo()">
+          <fa-icon icon="times" class="me-1"></fa-icon> Quitar y subir otro
         </button>
       </div>
-    </form>
+    }
   </div>
-</div>
+
+  <div class="d-flex justify-content-end gap-3 mt-4">
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-lg px-4 rounded-pill"
+      (click)="cancelarUpload()"
+      [disabled]="isSaving() || isUploading()"
+    >
+      <fa-icon icon="ban"></fa-icon>&nbsp;<span>Cancelar</span>
+    </button>
+
+    <button
+      type="submit"
+      [disabled]="!editForm.get('rutaArchivo')?.value || isSaving() || isUploading()"
+      class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm"
+    >
+      <fa-icon icon="check"></fa-icon>&nbsp;<span>Entregar Tarea</span>
+    </button>
+  </div>
+</form>

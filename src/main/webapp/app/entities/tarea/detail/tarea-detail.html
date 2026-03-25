@@ -41,7 +41,7 @@
       <jhi-alert-error />
       <jhi-alert />
 
-      <div class="tarea-body bg-white rounded-4 shadow-sm border p-4 p-md-5 mt-4">
+      <div class="tarea-body bg-white rounded-4 shadow-sm border p-4 p-md-5 mt-4 mb-5">
         <h4 class="fw-bold mb-4 border-bottom pb-3 text-secondary d-flex align-items-center">
           <fa-icon icon="align-left" class="me-2"></fa-icon> Instrucciones de la tarea
         </h4>
@@ -54,11 +54,109 @@
         </div>
       </div>
 
+      @if (!isProfesorOrAdmin) {
+        <div class="entrega-alumno-zona mt-5">
+          @if (!mostrarFormularioEntrega()) {
+            <div class="text-center">
+              <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-lg fw-bold" (click)="toggleFormularioEntrega()">
+                <fa-icon icon="plus" class="me-2"></fa-icon> Agregar Entrega
+              </button>
+            </div>
+          }
+
+          <div [ngClass]="{ collapse: !mostrarFormularioEntrega(), show: mostrarFormularioEntrega() }" id="collapseFormEntrega">
+            <div class="bg-white rounded-4 shadow-sm border p-4 position-relative">
+              <button
+                type="button"
+                class="btn-close position-absolute top-0 end-0 m-3"
+                (click)="ocultarFormulario()"
+                aria-label="Close"
+              ></button>
+
+              <jhi-entrega-update [tareaDelCurso]="tareaRef" (onSaved)="ocultarFormulario()" (onCancel)="ocultarFormulario()">
+              </jhi-entrega-update>
+            </div>
+          </div>
+        </div>
+      }
+
       @if (isProfesorOrAdmin) {
-        <div class="entregas-placeholder mt-5 p-5 bg-light rounded-4 border border-dashed text-center">
-          <fa-icon icon="users" class="fs-1 text-secondary mb-3"></fa-icon>
-          <h4 class="text-secondary fw-bold">Panel de Entregas</h4>
-          <p class="text-muted mb-0">Aquí aparecerá la lista de alumnos y los archivos que vayan entregando.</p>
+        <div class="entregas-seccion mt-5 bg-white rounded-4 shadow-sm border p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <h4 class="fw-bold text-secondary mb-0"><fa-icon icon="users" class="me-2"></fa-icon>Panel de Entregas y Calificaciones</h4>
+            <div class="small text-muted">Total alumnos: {{ dashboardEntregas().length }}</div>
+          </div>
+
+          @if (dashboardEntregas().length > 0) {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle table-striped-columns">
+                <thead class="table-light">
+                  <tr>
+                    <th>Alumno</th>
+                    <th>Estado</th>
+                    <th>Fecha de Entrega</th>
+                    <th>Archivo</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of dashboardEntregas(); track item.alumno.id) {
+                    <tr>
+                      <td>
+                        <div class="fw-bold text-dark">{{ item.alumno.login }}</div>
+                      </td>
+                      <td>
+                        @if (item.entregado) {
+                          <span class="badge bg-success rounded-pill fw-bold">
+                            <fa-icon icon="check-circle" class="me-1"></fa-icon> ENTREGADO
+                          </span>
+                        } @else {
+                          <span class="badge bg-danger rounded-pill fw-bold">
+                            <fa-icon icon="times-circle" class="me-1"></fa-icon> PENDIENTE
+                          </span>
+                        }
+                      </td>
+                      <td>
+                        @if (item.entregado && item.entrega) {
+                          <span class="small text-muted">
+                            {{ item.entrega.fechaEntrega | formatMediumDatetime }}
+                          </span>
+                        } @else {
+                          <span class="text-muted fst-italic">--</span>
+                        }
+                      </td>
+                      <td>
+                        @if (item.entregado && item.entrega?.rutaArchivo) {
+                          <button
+                            class="btn btn-outline-primary btn-sm rounded-pill"
+                            (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
+                          >
+                            <fa-icon icon="download" class="me-1"></fa-icon> Descargar ZIP/PDF
+                          </button>
+                        } @else {
+                          <span class="text-muted fst-italic small">N/A</span>
+                        }
+                      </td>
+                      <td class="text-end">
+                        @if (item.entregado && item.entrega) {
+                          <a [routerLink]="['/entrega', item.entrega.id, 'edit']" class="btn btn-outline-secondary btn-sm rounded-pill">
+                            <fa-icon icon="pencil-alt"></fa-icon> Calificar
+                          </a>
+                        } @else {
+                          <button class="btn btn-sm btn-light rounded-pill" disabled>Esperando</button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="text-center py-5">
+              <fa-icon icon="inbox" class="fs-1 text-light mb-3"></fa-icon>
+              <p class="text-muted">Aún no hay entregas para esta tarea.</p>
+            </div>
+          }
         </div>
       }
     }

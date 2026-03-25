@@ -54,6 +54,13 @@ import {
   faGlobe,
   faKey,
   faUserTie,
+  faUpload,
+  faCheckCircle,
+  faFileAlt,
+  faInbox,
+  faDownload,
+  faTimesCircle,
+  faSpinner,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -115,5 +122,12 @@ export const fontAwesomeIcons = [
   faGlobe,
   faKey,
   faUserTie,
+  faUpload,
+  faCheckCircle,
+  faFileAlt,
+  faInbox,
+  faDownload,
+  faTimesCircle,
+  faSpinner,
   // jhipster-needle-add-icon-import
 ];

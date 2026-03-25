@@ -9,20 +9,31 @@ import com.app.campusvirtual.service.dto.EntregaDTO;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.PaginationUtil;
@@ -218,5 +229,66 @@ public class EntregaResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    // ======================================================================
+    // LÓGICA DE ARCHIVOS (SUBIDA Y DESCARGA)
+    // ======================================================================
+
+    private final String DIRECTORIO_ENTREGAS = "uploads/entregas/";
+
+    /**
+     * POST /entregas/upload : Sube un archivo al disco duro.
+     */
+    @PostMapping("/upload")
+    @PreAuthorize("hasRole('ROLE_USER')") // Solo los alumnos suben sus tareas
+    public ResponseEntity<Map<String, String>> uploadArchivo(@RequestParam("file") MultipartFile file) {
+        LOG.debug("REST request para subir archivo de entrega");
+        try {
+            // 1. Creamos la carpeta si no existe en la raíz de tu proyecto
+            Path directorio = Paths.get(DIRECTORIO_ENTREGAS);
+            if (!Files.exists(directorio)) {
+                Files.createDirectories(directorio);
+            }
+
+            // 2. Generamos un nombre único para que no se sobreescriban archivos con el mismo nombre
+            String nombreOriginal = file.getOriginalFilename();
+            String nombreUnico = UUID.randomUUID().toString() + "_" + nombreOriginal;
+
+            // 3. Guardamos el archivo en el disco duro
+            Path rutaFinal = directorio.resolve(nombreUnico);
+            Files.copy(file.getInputStream(), rutaFinal, StandardCopyOption.REPLACE_EXISTING);
+
+            // 4. Le devolvemos a Angular el nombre del archivo para que lo guarde en la BD
+            return ResponseEntity.ok().body(Map.of("rutaArchivo", nombreUnico));
+        } catch (IOException e) {
+            LOG.error("Error al guardar el archivo", e);
+            throw new BadRequestAlertException("No se pudo subir el archivo", ENTITY_NAME, "uploaderror");
+        }
+    }
+
+    /**
+     * GET /entregas/download/{nombreArchivo} : Descarga un archivo del disco duro.
+     */
+    @GetMapping("/download/{nombreArchivo:.+}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    public ResponseEntity<Resource> downloadArchivo(@PathVariable String nombreArchivo) {
+        LOG.debug("REST request para descargar archivo: {}", nombreArchivo);
+        try {
+            Path rutaArchivo = Paths.get(DIRECTORIO_ENTREGAS).resolve(nombreArchivo).normalize();
+            Resource resource = new UrlResource(rutaArchivo.toUri());
+
+            if (resource.exists() || resource.isReadable()) {
+                return ResponseEntity.ok()
+                    // Esto fuerza al navegador a descargar el archivo en vez de abrirlo
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
+                    .body(resource);
+            } else {
+                throw new BadRequestAlertException("El archivo no existe", ENTITY_NAME, "filenotfound");
+            }
+        } catch (Exception e) {
+            LOG.error("Error al descargar el archivo", e);
+            throw new BadRequestAlertException("Error al descargar el archivo", ENTITY_NAME, "downloaderror");
+        }
     }
 }
