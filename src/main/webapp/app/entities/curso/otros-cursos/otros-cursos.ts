@@ -31,6 +31,7 @@ import TopbarComponent from 'app/layouts/topbar/topbar';
   selector: 'jhi-otros-cursos',
   templateUrl: './otros-cursos.html',
   standalone: true,
+  styleUrl: './otros-cursos.scss',
   imports: [
     RouterLink,
     FormsModule,

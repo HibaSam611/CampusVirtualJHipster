@@ -30,38 +30,38 @@
       <span>😕 No hay cursos disponibles</span>
     </div>
   } @else {
-    <!-- GRID DE TARJETAS -->
     <div class="cursos-grid">
       @for (curso of cursos(); track trackId(curso)) {
         @if (curso.nombre) {
-          <div class="curso-card">
-            <!-- BADGE PÚBLICO/PRIVADO -->
-            <div class="curso-card-header">
-              @if (curso.esPublico) {
-                <span class="badge-publico">🌐 Público</span>
-              } @else {
-                <span class="badge-privado">🔒 Privado</span>
-              }
-            </div>
+          <div class="curso-card position-relative transition-all hover-shadow">
+            <div
+              class="cursor-pointer"
+              [routerLink]="['/cursos', curso.id, 'view']"
+              style="cursor: pointer; text-decoration: none; color: inherit"
+            >
+              <div class="curso-card-header">
+                @if (curso.esPublico) {
+                  <span class="badge-publico">🌐 Público</span>
+                } @else {
+                  <span class="badge-privado">🔒 Privado</span>
+                }
+              </div>
 
-            <!-- CONTENIDO -->
-            <div class="curso-card-body">
-              <h5 class="curso-nombre">{{ curso.nombre }}</h5>
-              <p class="curso-descripcion">{{ curso.descripcion ?? 'Sin descripción' }}</p>
+              <div class="curso-card-body">
+                <h5 class="curso-nombre">{{ curso.nombre }}</h5>
+                <p class="curso-descripcion">{{ curso.descripcion ?? 'Sin descripción' }}</p>
 
-              <div class="curso-meta">
-                <span>👤 {{ curso.profesor?.login ?? 'Sin profesor' }}</span>
+                <div class="curso-meta">
+                  <span>👤 {{ curso.profesor?.login ?? 'Sin profesor' }}</span>
+                </div>
               </div>
             </div>
 
-            <!-- BOTONES -->
-            <div class="curso-card-footer">
-              <a [routerLink]="['/cursos', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
-              @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-                <a [routerLink]="['/cursos', curso.id, 'edit']" class="btn-editar"> <fa-icon icon="pencil-alt" /> Editar </a>
+            @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+              <div class="curso-card-footer d-flex justify-content-end border-top-0 pt-0 pb-3 px-3">
                 <button (click)="delete(curso)" class="btn-eliminar"><fa-icon icon="times" /> Eliminar</button>
-              }
-            </div>
+              </div>
+            }
           </div>
         }
       }

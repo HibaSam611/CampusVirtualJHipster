@@ -46,14 +46,17 @@ import {
   faChevronUp,
   faExclamationCircle,
   faEnvelope,
-  faUserTie,
   faCalendarTimes,
-  faAlignLeft,
   faChalkboardTeacher,
   faHeading,
   faShieldAlt,
   faGlobe,
   faKey,
+  faUserTie,
+  faEdit,
+  faUserMinus,
+  faUserSlash,
+  faArrowRight,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -115,5 +118,9 @@ export const fontAwesomeIcons = [
   faGlobe,
   faKey,
   faUserTie,
+  faEdit,
+  faUserMinus,
+  faUserSlash,
+  faArrowRight,
   // jhipster-needle-add-icon-import
 ];
