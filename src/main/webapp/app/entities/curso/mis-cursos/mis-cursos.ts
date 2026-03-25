@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/member-ordering */
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked, ChangeDetectorRef } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

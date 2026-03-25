@@ -51,11 +51,9 @@ import {
   faAlignLeft,
   faChalkboardTeacher,
   faHeading,
-  faAlignLeft,
   faShieldAlt,
   faGlobe,
   faKey,
-  faUserTie,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
