@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router'; //IMPORTAMOS EL CHÓFER (ROUTER)
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -16,7 +17,6 @@ import { ApplicationConfigService } from 'app/core/config/application-config.ser
   imports: [CommonModule, FullCalendarModule],
 })
 export default class Calendario implements OnInit {
-  // 1. PRIMERO LAS VARIABLES PÚBLICAS (Arregla el member-ordering)
   calendarOptions: CalendarOptions = {
     plugins: [dayGridPlugin, interactionPlugin],
     initialView: 'dayGridMonth',
@@ -27,16 +27,14 @@ export default class Calendario implements OnInit {
       right: 'dayGridMonth,dayGridWeek',
     },
     events: [],
-    // 2. MODO "SHORTHAND" (Arregla el object-shorthand)
-    eventClick(info) {
-      alert(`📝 ${info.event.title}\nFecha límite: ${info.event.startStr}`);
-    },
+    //LE DECIMOS QUE AL HACER CLIC, LLAME A NUESTRA FUNCIÓN
+    eventClick: this.irADetalleTarea.bind(this),
   };
 
-  // 3. LUEGO LAS VARIABLES PRIVADAS
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
   private readonly applicationConfigService = inject(ApplicationConfigService);
+  private readonly router = inject(Router); //ARRANCAMOS EL ROUTER
 
   ngOnInit(): void {
     const url = this.applicationConfigService.getEndpointFor('api/tareas/mis-tareas-calendario');
@@ -46,6 +44,7 @@ export default class Calendario implements OnInit {
         const eventos = tareas
           .filter(t => t.fechaLimite)
           .map(t => ({
+            id: t.id, // GUARDAMOS EL ID DE LA TAREA EN EL CALENDARIO
             title: t.titulo ?? 'Tarea',
             date: typeof t.fechaLimite === 'string' ? t.fechaLimite.substring(0, 10) : t.fechaLimite,
             backgroundColor: '#1a73e8',
@@ -60,5 +59,12 @@ export default class Calendario implements OnInit {
         console.error('❌ ERROR LLAMANDO AL BACKEND DEL CALENDARIO:', err);
       },
     });
+  }
+
+  // Funcion para ir a la tarea
+  irADetalleTarea(info: any): void {
+    if (info.event.id) {
+      this.router.navigate(['/tarea', info.event.id, 'view']);
+    }
   }
 }
