@@ -34,4 +34,13 @@ public interface TareaRepository extends JpaRepository<Tarea, Long>, JpaSpecific
 
     @Query("select tarea from Tarea tarea left join fetch tarea.tema where tarea.id =:id")
     Optional<Tarea> findOneWithToOneRelationships(@Param("id") Long id);
+
+    @Query(
+        "SELECT tarea FROM Tarea tarea " +
+            "JOIN tarea.tema tema " +
+            "JOIN tema.curso curso " +
+            "LEFT JOIN curso.alumnoses alumno " +
+            "WHERE alumno.login = ?#{authentication.name} OR curso.profesor.login = ?#{authentication.name}"
+    )
+    List<Tarea> findTareasForCurrentUser();
 }
