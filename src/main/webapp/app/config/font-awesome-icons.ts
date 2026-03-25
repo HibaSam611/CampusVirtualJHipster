@@ -60,6 +60,11 @@ import {
   faDownload,
   faTimesCircle,
   faSpinner,
+  faEdit,
+  faBookOpen,
+  faInfoCircle,
+  faFolderOpen,
+  faAlignLeft,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -126,5 +131,10 @@ export const fontAwesomeIcons = [
   faDownload,
   faTimesCircle,
   faSpinner,
+  faEdit,
+  faBookOpen,
+  faInfoCircle,
+  faFolderOpen,
+  faAlignLeft,
   // jhipster-needle-add-icon-import
 ];
