@@ -49,7 +49,6 @@ import {
   faCalendarTimes,
   faChalkboardTeacher,
   faHeading,
-  faAlignLeft,
   faShieldAlt,
   faGlobe,
   faKey,
