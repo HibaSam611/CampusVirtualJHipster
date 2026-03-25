@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,20 +7,24 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
+import dayjs from 'dayjs/esm';
 
 import { UserService } from 'app/entities/user/service/user.service';
 import { IUser } from 'app/entities/user/user.model';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
+import { FormatMediumDatetimePipe } from 'app/shared/date'; // <-- 1. IMPORTAMOS EL FORMATO DE FECHA
 import { ICurso } from '../curso.model';
 import { CursoService } from '../service/curso.service';
-
 import { CursoFormGroup, CursoFormService } from './curso-form.service';
+import { AccountService } from 'app/core/auth/account.service';
 
 @Component({
   selector: 'jhi-curso-update',
   templateUrl: './curso-update.html',
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  standalone: true,
+  // 2. AÑADIMOS EL PIPE A LOS IMPORTS DEL COMPONENTE
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, FormatMediumDatetimePipe],
 })
 export class CursoUpdate implements OnInit {
   readonly isSaving = signal(false);
@@ -33,8 +36,8 @@ export class CursoUpdate implements OnInit {
   protected cursoFormService = inject(CursoFormService);
   protected userService = inject(UserService);
   protected activatedRoute = inject(ActivatedRoute);
+  protected accountService = inject(AccountService);
 
-  // eslint-disable-next-line @typescript-eslint/member-ordering
   editForm: CursoFormGroup = this.cursoFormService.createCursoFormGroup();
 
   compareUser = (o1: IUser | null, o2: IUser | null): boolean => this.userService.compareUser(o1, o2);
@@ -113,7 +116,24 @@ export class CursoUpdate implements OnInit {
           this.userService.addUserToCollectionIfMissing<IUser>(users, this.curso?.profesor, ...(this.curso?.alumnoses ?? [])),
         ),
       )
-      .subscribe((users: IUser[]) => this.usersSharedCollection.set(users));
+      .subscribe((users: IUser[]) => {
+        this.usersSharedCollection.set(users);
+
+        // LÓGICA DE NEGOCIO PARA NUEVOS CURSOS
+        if (!this.curso?.id) {
+          // 3. FORMATEAMOS LA FECHA A TEXTO PARA QUE EL FORMULARIO NO EXPLOTE
+          this.editForm.patchValue({ fechaCreacion: dayjs().format('YYYY-MM-DDTHH:mm') });
+
+          this.accountService.identity().subscribe(account => {
+            if (account && !this.editForm.get('profesor')?.value) {
+              const currentUser = users.find(u => u.login === account.login);
+              if (currentUser) {
+                this.editForm.get('profesor')?.setValue(currentUser);
+              }
+            }
+          });
+        }
+      });
   }
 
   private configurePublicoPrivadoBehavior(): void {

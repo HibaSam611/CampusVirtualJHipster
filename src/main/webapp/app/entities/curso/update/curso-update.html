@@ -1,225 +1,245 @@
-<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
-<!-- eslint-disable prettier/prettier -->
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-curso-heading" data-cy="CursoCreateUpdateHeading" jhiTranslate="campusVirtualMelitApp.curso.home.createOrEditLabel">
-        Crear o editar Curso
-      </h2>
-
-      <div>
-        <jhi-alert-error />
-
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
-          </div>
-        }
-
-        @let nombreRef = editForm.get('nombre')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_nombre" jhiTranslate="campusVirtualMelitApp.curso.nombre">Nombre</label>
-          <input type="text" class="form-control" name="nombre" id="field_nombre" data-cy="nombre" formControlName="nombre" />
-          @if (nombreRef.invalid && (nombreRef.dirty || nombreRef.touched)) {
-            <div>
-              @if (editForm.get('nombre')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              @if (editForm.get('nombre')?.errors?.minlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '3' }"
-                  >Este campo requiere al menos 3 caracteres.</small
-                >
-              }
-              @if (editForm.get('nombre')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '150' }"
-                  >Este campo no puede superar más de 150 caracteres.</small
-                >
-              }
-            </div>
-          }
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-primary text-white p-4 border-0">
+          <h2 id="jhi-curso-heading" data-cy="CursoCreateUpdateHeading" class="m-0 fw-bold d-flex align-items-center">
+            <fa-icon icon="chalkboard-teacher" class="me-3 fs-3"></fa-icon>
+            <span jhiTranslate="campusVirtualMelitApp.curso.home.createOrEditLabel">Crear o editar Curso</span>
+          </h2>
+          <p class="mb-0 mt-1 text-white-50">Configura los detalles principales y matricula a tus alumnos.</p>
         </div>
 
-        @let descripcionRef = editForm.get('descripcion')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_descripcion" jhiTranslate="campusVirtualMelitApp.curso.descripcion">Descripcion</label>
-          <textarea
-            class="form-control"
-            name="descripcion"
-            id="field_descripcion"
-            data-cy="descripcion"
-            formControlName="descripcion"
-            rows="4"
-          ></textarea>
-          @if (descripcionRef.invalid && (descripcionRef.dirty || descripcionRef.touched)) {
-            <div>
-              @if (editForm.get('descripcion')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '1000' }"
-                  >Este campo no puede superar más de 1000 caracteres.</small
-                >
+        <div class="card-body p-4 p-md-5 bg-white">
+          <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+            <jhi-alert-error />
+
+            @if (editForm.controls.id.value !== null) {
+              <div class="d-flex justify-content-between align-items-center mb-4 bg-light p-3 rounded-3 border border-light shadow-sm">
+                <div>
+                  <span class="fw-bold text-secondary me-2" jhiTranslate="global.field.id">ID:</span>
+                  <span class="badge bg-secondary fs-6">{{ editForm.controls.id.value }}</span>
+                </div>
+                <div class="text-muted small fw-medium">
+                  <fa-icon icon="calendar-alt" class="me-1 text-primary"></fa-icon> Creado el:
+                  <strong class="text-dark">{{ curso?.fechaCreacion | formatMediumDatetime }}</strong>
+                </div>
+              </div>
+            }
+
+            @let nombreRef = editForm.get('nombre')!;
+            <div class="mb-4">
+              <label class="form-label fw-bold text-secondary" for="field_nombre">
+                <fa-icon icon="heading" class="me-1 text-primary"></fa-icon>
+                <span jhiTranslate="campusVirtualMelitApp.curso.nombre">Nombre</span>
+              </label>
+              <input
+                type="text"
+                class="form-control form-control-lg border-light shadow-sm"
+                name="nombre"
+                id="field_nombre"
+                data-cy="nombre"
+                formControlName="nombre"
+                placeholder="Ej: Desarrollo Web con Vue 3"
+              />
+              @if (nombreRef.invalid && (nombreRef.dirty || nombreRef.touched)) {
+                <div class="mt-1">
+                  @if (editForm.get('nombre')?.errors?.required) {
+                    <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Este campo es obligatorio.</small>
+                  }
+                  @if (editForm.get('nombre')?.errors?.minlength) {
+                    <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Requiere al menos 3 caracteres.</small>
+                  }
+                  @if (editForm.get('nombre')?.errors?.maxlength) {
+                    <small class="text-danger d-block"
+                      ><fa-icon icon="exclamation-circle"></fa-icon> No puede superar 150 caracteres.</small
+                    >
+                  }
+                </div>
               }
             </div>
-          }
-        </div>
 
-        @let esPublicoRef = editForm.get('esPublico')!;
-        <div class="mb-3">
-          <label class="form-label d-block" jhiTranslate="campusVirtualMelitApp.curso.esPublico">Es Publico</label>
-          <div class="form-check form-check-inline">
-            <input
-              class="form-check-input"
-              type="radio"
-              name="tipoCurso"
-              id="field_esPublico_true"
-              data-cy="esPublicoTrue"
-              [value]="true"
-              formControlName="esPublico"
-            />
-            <label class="form-check-label" for="field_esPublico_true">Público</label>
-          </div>
-
-          <div class="form-check form-check-inline">
-            <input
-              class="form-check-input"
-              type="radio"
-              name="tipoCurso"
-              id="field_esPublico_false"
-              data-cy="esPublicoFalse"
-              [value]="false"
-              formControlName="esPublico"
-            />
-            <label class="form-check-label" for="field_esPublico_false">Privado</label>
-          </div>
-
-          @if (esPublicoRef.invalid && (esPublicoRef.dirty || esPublicoRef.touched)) {
-            <div>
-              @if (editForm.get('esPublico')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+            @let descripcionRef = editForm.get('descripcion')!;
+            <div class="mb-4">
+              <label class="form-label fw-bold text-secondary" for="field_descripcion">
+                <fa-icon icon="align-left" class="me-1 text-primary"></fa-icon>
+                <span jhiTranslate="campusVirtualMelitApp.curso.descripcion">Descripcion</span>
+              </label>
+              <textarea
+                class="form-control border-light shadow-sm"
+                name="descripcion"
+                id="field_descripcion"
+                data-cy="descripcion"
+                formControlName="descripcion"
+                rows="4"
+                placeholder="Explica de qué trata el curso..."
+              ></textarea>
+              @if (descripcionRef.invalid && (descripcionRef.dirty || descripcionRef.touched)) {
+                <div class="mt-1">
+                  @if (editForm.get('descripcion')?.errors?.maxlength) {
+                    <small class="text-danger d-block"
+                      ><fa-icon icon="exclamation-circle"></fa-icon> No puede superar 1000 caracteres.</small
+                    >
+                  }
+                </div>
               }
             </div>
-          }
-        </div>
 
-        @if (editForm.get('esPublico')?.value === false) {
-          @let contrasenaAccesoRef = editForm.get('contrasenaAcceso')!;
-          <div class="mb-3">
-            <label class="form-label" for="field_contrasenaAcceso" jhiTranslate="campusVirtualMelitApp.curso.contrasenaAcceso">
-              Contrasena Acceso
-            </label>
-            <input
-              type="password"
-              class="form-control"
-              name="contrasenaAcceso"
-              id="field_contrasenaAcceso"
-              data-cy="contrasenaAcceso"
-              formControlName="contrasenaAcceso"
-            />
-            @if (contrasenaAccesoRef.invalid && (contrasenaAccesoRef.dirty || contrasenaAccesoRef.touched)) {
-              <div>
-                @if (editForm.get('contrasenaAcceso')?.errors?.required) {
-                  <small class="form-text text-danger">La contraseña es obligatoria para cursos privados.</small>
-                }
-                @if (editForm.get('contrasenaAcceso')?.errors?.maxlength) {
-                  <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '255' }"
-                    >Este campo no puede superar más de 255 caracteres.</small
+            <hr class="my-4 border-light" />
+
+            <div class="row mb-2">
+              @let esPublicoRef = editForm.get('esPublico')!;
+              <div class="col-md-6 mb-4">
+                <label class="form-label fw-bold text-secondary d-block">
+                  <fa-icon icon="shield-alt" class="me-1 text-primary"></fa-icon>
+                  <span jhiTranslate="campusVirtualMelitApp.curso.esPublico">Privacidad del Curso</span>
+                </label>
+
+                <div class="btn-group w-100 shadow-sm" role="group">
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="esPublico"
+                    id="field_esPublico_true"
+                    data-cy="esPublicoTrue"
+                    [value]="true"
+                    formControlName="esPublico"
+                  />
+                  <label class="btn btn-outline-success py-2 fw-medium" for="field_esPublico_true"
+                    ><fa-icon icon="globe" class="me-1"></fa-icon> Público</label
                   >
+
+                  <input
+                    type="radio"
+                    class="btn-check"
+                    name="esPublico"
+                    id="field_esPublico_false"
+                    data-cy="esPublicoFalse"
+                    [value]="false"
+                    formControlName="esPublico"
+                  />
+                  <label class="btn btn-outline-danger py-2 fw-medium" for="field_esPublico_false"
+                    ><fa-icon icon="lock" class="me-1"></fa-icon> Privado</label
+                  >
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-4">
+                <label class="form-label fw-bold text-secondary" for="field_profesor">
+                  <fa-icon icon="user-tie" class="me-1 text-primary"></fa-icon>
+                  <span jhiTranslate="campusVirtualMelitApp.curso.profesor">Profesor Titular</span>
+                </label>
+                <select
+                  class="form-select py-2 border-light shadow-sm"
+                  id="field_profesor"
+                  data-cy="profesor"
+                  name="profesor"
+                  formControlName="profesor"
+                  [compareWith]="compareUser"
+                >
+                  @if (!editForm.get('profesor')!.value) {
+                    <option [ngValue]="null" selected>Selecciona un profesor...</option>
+                  }
+                  @for (userOption of usersSharedCollection(); track $index) {
+                    <option [ngValue]="userOption">{{ userOption.login }}</option>
+                  }
+                </select>
+                @if (editForm.get(['profesor'])!.invalid && (editForm.get(['profesor'])!.dirty || editForm.get(['profesor'])!.touched)) {
+                  <div class="mt-1">
+                    @if (editForm.get(['profesor'])?.errors?.required) {
+                      <small class="text-danger"><fa-icon icon="exclamation-circle"></fa-icon> El profesor es obligatorio.</small>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (editForm.get('esPublico')?.value === false) {
+              @let contrasenaAccesoRef = editForm.get('contrasenaAcceso')!;
+              <div class="mb-4 p-4 bg-danger bg-opacity-10 rounded-4 border border-danger border-opacity-25">
+                <label class="form-label fw-bold text-danger" for="field_contrasenaAcceso">
+                  <fa-icon icon="key" class="me-1"></fa-icon>
+                  <span jhiTranslate="campusVirtualMelitApp.curso.contrasenaAcceso">Contrasena de Acceso</span>
+                </label>
+                <input
+                  type="password"
+                  class="form-control form-control-lg border-0 shadow-sm"
+                  name="contrasenaAcceso"
+                  id="field_contrasenaAcceso"
+                  data-cy="contrasenaAcceso"
+                  formControlName="contrasenaAcceso"
+                  placeholder="Establece una contraseña para los alumnos"
+                />
+                @if (contrasenaAccesoRef.invalid && (contrasenaAccesoRef.dirty || contrasenaAccesoRef.touched)) {
+                  <div class="mt-2">
+                    @if (editForm.get('contrasenaAcceso')?.errors?.required) {
+                      <small class="text-danger d-block fw-semibold"
+                        ><fa-icon icon="exclamation-circle"></fa-icon> Obligatorio para cursos privados.</small
+                      >
+                    }
+                  </div>
                 }
               </div>
             }
-          </div>
-        }
 
-        @let fechaCreacionRef = editForm.get('fechaCreacion')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_fechaCreacion" jhiTranslate="campusVirtualMelitApp.curso.fechaCreacion">
-            Fecha Creacion
-          </label>
-          <div class="d-flex">
-            <input
-              id="field_fechaCreacion"
-              data-cy="fechaCreacion"
-              type="datetime-local"
-              class="form-control"
-              name="fechaCreacion"
-              formControlName="fechaCreacion"
-              placeholder="YYYY-MM-DD HH:mm"
-            />
-          </div>
-          @if (fechaCreacionRef.invalid && (fechaCreacionRef.dirty || fechaCreacionRef.touched)) {
-            <div>
-              @if (editForm.get('fechaCreacion')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              <small
-                class="form-text text-danger"
-                [hidden]="!editForm.get('fechaCreacion')?.errors?.datetimelocal"
-                jhiTranslate="entity.validation.datetimelocal"
-              >
-                Este campo debe ser una fecha y hora.
-              </small>
+            <div class="mt-5 p-4 p-md-5 bg-primary bg-opacity-10 rounded-4 border border-primary border-opacity-25 shadow-sm">
+              <div class="text-center mb-4">
+                <fa-icon icon="users" class="text-primary fs-1 mb-2 d-block"></fa-icon>
+                <h3 class="fw-bold text-primary m-0">Matriculación de Alumnos</h3>
+                <p class="text-muted mt-2">Selecciona los alumnos que tendrán acceso a este curso desde el primer día.</p>
+              </div>
+
+              <div class="bg-white p-3 rounded-3 shadow-sm">
+                <select
+                  class="form-select border-0 fs-5 custom-multiple-select"
+                  id="field_alumnoses"
+                  data-cy="alumnos"
+                  multiple
+                  size="8"
+                  name="alumnoses"
+                  formControlName="alumnoses"
+                  [compareWith]="compareUser"
+                >
+                  @for (userOption of usersSharedCollection(); track $index) {
+                    @if (userOption.login !== editForm.get('profesor')?.value?.login) {
+                      <option [ngValue]="userOption" class="py-2 px-3 border-bottom rounded-2 mb-1">{{ userOption.login }}</option>
+                    }
+                  }
+                </select>
+              </div>
+              <div class="text-center mt-3">
+                <span class="badge bg-primary bg-opacity-25 text-primary rounded-pill px-3 py-2">
+                  <fa-icon icon="mouse-pointer" class="me-1"></fa-icon> Mantén pulsado <strong>Ctrl</strong> (o <strong>Cmd</strong> en Mac)
+                  para seleccionar varios.
+                </span>
+              </div>
             </div>
-          }
+          </form>
         </div>
 
-        <div class="mb-3">
-          <label class="form-label" for="field_profesor" jhiTranslate="campusVirtualMelitApp.curso.profesor">Profesor</label>
-          <select
-            class="form-control"
-            id="field_profesor"
-            data-cy="profesor"
-            name="profesor"
-            formControlName="profesor"
-            [compareWith]="compareUser"
+        <div class="card-footer bg-light p-4 d-flex justify-content-end gap-3 border-0">
+          <button
+            type="button"
+            id="cancel-save"
+            data-cy="entityCreateCancelButton"
+            class="btn btn-outline-secondary fw-bold px-4 rounded-pill"
+            (click)="previousState()"
           >
-            @if (!editForm.get('profesor')!.value) {
-              <option [ngValue]="null" selected></option>
-            }
-            @for (userOption of usersSharedCollection(); track $index) {
-              <option [ngValue]="userOption">{{ userOption.login }}</option>
-            }
-          </select>
-        </div>
-        @if (editForm.get(['profesor'])!.invalid && (editForm.get(['profesor'])!.dirty || editForm.get(['profesor'])!.touched)) {
-          <div>
-            @if (editForm.get(['profesor'])?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-          </div>
-        }
+            <fa-icon icon="ban" class="me-1"></fa-icon> <span jhiTranslate="entity.action.cancel">Cancelar</span>
+          </button>
 
-        <div class="mb-3">
-          <label for="field_alumnoses" jhiTranslate="campusVirtualMelitApp.curso.alumnos">Alumnos</label>
-          <select
-            class="form-control"
-            id="field_alumnoses"
-            data-cy="alumnos"
-            multiple
-            name="alumnoses"
-            formControlName="alumnoses"
-            [compareWith]="compareUser"
+          <button
+            type="submit"
+            id="save-entity"
+            data-cy="entityCreateSaveButton"
+            [disabled]="editForm.invalid || isSaving()"
+            class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm"
+            (click)="save()"
           >
-            @for (userOption of usersSharedCollection(); track $index) {
-              <option [ngValue]="userOption">{{ userOption.login }}</option>
-            }
-          </select>
+            <fa-icon icon="save" class="me-1"></fa-icon> <span jhiTranslate="entity.action.save">Guardar Curso</span>
+          </button>
         </div>
       </div>
-
-      <div>
-        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
-          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
-        </button>
-
-        <button
-          type="submit"
-          id="save-entity"
-          data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
-          class="btn btn-primary"
-        >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
-        </button>
-      </div>
-    </form>
+    </div>
   </div>
 </div>
