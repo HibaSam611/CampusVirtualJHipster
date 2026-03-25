@@ -16,12 +16,7 @@ import { ApplicationConfigService } from 'app/core/config/application-config.ser
   imports: [CommonModule, FullCalendarModule],
 })
 export default class Calendario implements OnInit {
-  // Inyecciones de dependencias
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly http = inject(HttpClient);
-  private readonly applicationConfigService = inject(ApplicationConfigService);
-
-  // Configuración del calendario
+  // 1. PRIMERO LAS VARIABLES PÚBLICAS (Arregla el member-ordering)
   calendarOptions: CalendarOptions = {
     plugins: [dayGridPlugin, interactionPlugin],
     initialView: 'dayGridMonth',
@@ -32,35 +27,33 @@ export default class Calendario implements OnInit {
       right: 'dayGridMonth,dayGridWeek',
     },
     events: [],
-    eventClick: info => {
+    // 2. MODO "SHORTHAND" (Arregla el object-shorthand)
+    eventClick(info) {
       alert(`📝 ${info.event.title}\nFecha límite: ${info.event.startStr}`);
     },
   };
 
+  // 3. LUEGO LAS VARIABLES PRIVADAS
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly http = inject(HttpClient);
+  private readonly applicationConfigService = inject(ApplicationConfigService);
+
   ngOnInit(): void {
-    // Buscamos la ruta correcta de nuestra API.
-    // Nota: JHipster normalmente necesita el 'api/' delante, así que lo dejamos puesto.
-    // Le añadimos el /tareas/ que nos faltaba
-    // Le añadimos el /tareas/ que nos faltaba
     const url = this.applicationConfigService.getEndpointFor('api/tareas/mis-tareas-calendario');
+
     this.http.get<any[]>(url).subscribe({
       next: tareas => {
-        // Transformamos los datos de Java al formato que le gusta a FullCalendar
         const eventos = tareas
           .filter(t => t.fechaLimite)
           .map(t => ({
             title: t.titulo ?? 'Tarea',
-            // Comprobamos si es texto para recortarlo, o si ya es un objeto fecha válido
             date: typeof t.fechaLimite === 'string' ? t.fechaLimite.substring(0, 10) : t.fechaLimite,
             backgroundColor: '#1a73e8',
             borderColor: '#0d47a1',
             textColor: '#fff',
           }));
 
-        // Sobreescribimos las opciones del calendario con los nuevos eventos
         this.calendarOptions = { ...this.calendarOptions, events: eventos };
-
-        // Le decimos a Angular: "¡Eh, repinta la pantalla YA!"
         this.cdr.detectChanges();
       },
       error(err) {
