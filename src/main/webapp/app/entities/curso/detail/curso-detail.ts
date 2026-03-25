@@ -27,11 +27,12 @@ export class CursoDetail {
   readonly curso = input<ICurso | null>(null);
   readonly temas = signal<ITema[]>([]);
 
+  isProfesorOrAdmin = false;
+
   protected temaService = inject(TemaService);
   protected accountService = inject(AccountService);
   protected modalService = inject(NgbModal);
   protected cursoService = inject(CursoService);
-  readonly isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN']);
 
   constructor() {
     effect(() => {
@@ -41,6 +42,15 @@ export class CursoDetail {
         this.temas.set([]);
         return;
       }
+
+      this.accountService.identity().subscribe(account => {
+        if (account) {
+          const isAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
+          const isProfe = this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
+
+          this.isProfesorOrAdmin = isAdmin || (isProfe && cursoActual.profesor?.login === account.login);
+        }
+      });
 
       this.temaService
         .query({
