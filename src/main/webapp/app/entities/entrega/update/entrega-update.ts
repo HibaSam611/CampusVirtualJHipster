@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/member-ordering */
+/* eslint-disable @angular-eslint/no-output-on-prefix */
 import { HttpResponse, HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal, Input, Output, EventEmitter } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';

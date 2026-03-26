@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { Component, inject, input, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -92,15 +93,22 @@ export class TareaDetail implements OnInit {
   }
 
   ngOnInit(): void {
-    // Si necesitas lógica adicional al iniciar
+    console.log('TAREA EN NGONINIT:', this.tarea()?.id);
+    this.isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
+    if (this.isProfesorOrAdmin) {
+      this.cargarDatosProfesor();
+    }
   }
 
   cargarDatosProfesor(): void {
-    this.entregaService.query().subscribe(res => {
-      const todas = res.body ?? [];
-      console.log('ENTREGAS EN BASE DE DATOS:', todas);
-      // Filtramos usando == por si acaso los IDs vienen raros
-      this.entregas.set(todas.filter(e => e.tarea?.id === this.tarea()?.id));
+    const tareaId = this.tarea()?.id;
+    if (!tareaId) return;
+
+    // ✅ Filtramos directamente en el backend por tareaId
+    this.entregaService.query({ 'tareaId.equals': tareaId }).subscribe(res => {
+      const entregas = res.body ?? [];
+      console.log('ENTREGAS DE ESTA TAREA:', entregas);
+      this.entregas.set(entregas);
     });
 
     this.userService.query().subscribe(res => {
