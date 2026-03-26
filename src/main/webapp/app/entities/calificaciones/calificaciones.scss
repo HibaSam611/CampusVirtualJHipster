@@ -1,0 +1,33 @@
+.card-curso {
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+
+  &:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+    border-color: var(--bs-primary) !important;
+  }
+}
+
+.bg-success-light {
+  background-color: rgba(40, 167, 69, 0.1);
+  color: #28a745;
+}
+
+.bg-danger-light {
+  background-color: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+}
+
+.btn-white {
+  background-color: white;
+  border: none;
+  &:hover {
+    background-color: #f8f9fa;
+  }
+}
+
+table tr {
+  transition: background-color 0.2s;
+}
