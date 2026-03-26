@@ -7,7 +7,7 @@ export interface ITarea {
   titulo?: string | null;
   enunciado?: string | null;
   fechaLimite?: dayjs.Dayjs | null;
-  tema?: Pick<ITema, 'id' | 'titulo'> | null;
+  tema?: ITema | null;
 }
 
 export type NewTarea = Omit<ITarea, 'id'> & { id: null };

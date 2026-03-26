@@ -59,6 +59,7 @@ export class TareaDetail implements OnInit {
   miEntrega = signal<IEntrega | null>(null);
   entregas = signal<IEntrega[]>([]);
   todosLosAlumnos = signal<IUser[]>([]);
+  cursoDelTema = signal<any>(null);
 
   entregaACalificar = signal<IEntrega | null>(null);
   notaTemporal = signal<number | null>(null);
@@ -105,7 +106,21 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    const tareaAct = this.tarea();
+    if (tareaAct?.tema?.id) {
+      const urlTema = this.applicationConfigService.getEndpointFor('api/temas/' + tareaAct.tema.id);
+
+      this.http.get<any>(urlTema).subscribe({
+        next: temaCompleto => {
+          if (temaCompleto?.curso) {
+            // ¡Bingo! Hemos encontrado el curso escondido
+            this.cursoDelTema.set(temaCompleto.curso);
+          }
+        },
+      });
+    }
+  }
 
   cargarDatosProfesor(tareaId: number): void {
     this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe({

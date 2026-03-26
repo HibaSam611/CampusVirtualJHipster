@@ -1,4 +1,12 @@
 <div class="catalogo-container">
+  <nav aria-label="breadcrumb" class="mb-4 mt-3 px-3">
+    <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
+      <li class="breadcrumb-item">
+        <a routerLink="/" class="text-decoration-none text-primary fw-semibold"> <fa-icon icon="home"></fa-icon> Inicio </a>
+      </li>
+      <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">Mis Cursos</li>
+    </ol>
+  </nav>
   <jhi-topbar></jhi-topbar>
 
   <div class="catalogo-header mt-4">
@@ -24,7 +32,6 @@
   <jhi-alert-error />
   <jhi-alert />
 
-  <!-- SIN RESULTADOS -->
   @if (cursos().length === 0) {
     <div class="sin-cursos">
       <span>😕 No hay cursos disponibles</span>
@@ -67,7 +74,6 @@
       }
     </div>
 
-    <!-- PAGINACIÓN -->
     <div class="paginacion">
       <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
       <ngb-pagination
