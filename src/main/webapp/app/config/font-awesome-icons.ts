@@ -70,6 +70,8 @@ import {
   faCheckDouble,
   faClock,
   faFileUpload,
+  faAward,
+  faStar,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -146,5 +148,7 @@ export const fontAwesomeIcons = [
   faCheckDouble,
   faClock,
   faFileUpload,
+  faAward,
+  faStar,
   // jhipster-needle-add-icon-import
 ];
