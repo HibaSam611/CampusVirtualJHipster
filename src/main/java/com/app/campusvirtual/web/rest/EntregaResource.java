@@ -213,6 +213,26 @@ public class EntregaResource {
     public ResponseEntity<Resource> downloadArchivo(@PathVariable String nombreArchivo) {
         LOG.debug("REST request para descargar archivo: {}", nombreArchivo);
         try {
+            org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            boolean isProfesorOrAdmin =
+                auth != null &&
+                auth
+                    .getAuthorities()
+                    .stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_PROFESOR") || a.getAuthority().equals("ROLE_ADMIN"));
+
+            if (!isProfesorOrAdmin) {
+                String currentUser = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+                    new BadRequestAlertException("Usuario no encontrado", ENTITY_NAME, "usernotfound")
+                );
+
+                if (!entregaRepository.existsByRutaArchivoAndAlumno_Login(nombreArchivo, currentUser)) {
+                    LOG.warn("¡Intento de acceso no autorizado! El usuario {} intentó descargar el archivo {}", currentUser, nombreArchivo);
+                    throw new BadRequestAlertException("Acceso denegado: este archivo no te pertenece", ENTITY_NAME, "accessdenied");
+                }
+            }
+
             Path rutaArchivo = Paths.get(DIRECTORIO_ENTREGAS).resolve(nombreArchivo).normalize();
             Resource resource = new UrlResource(rutaArchivo.toUri());
 
@@ -223,6 +243,8 @@ public class EntregaResource {
             } else {
                 throw new BadRequestAlertException("El archivo no existe", ENTITY_NAME, "filenotfound");
             }
+        } catch (BadRequestAlertException e) {
+            throw e;
         } catch (Exception e) {
             LOG.error("Error al descargar el archivo", e);
             throw new BadRequestAlertException("Error al descargar el archivo", ENTITY_NAME, "downloaderror");

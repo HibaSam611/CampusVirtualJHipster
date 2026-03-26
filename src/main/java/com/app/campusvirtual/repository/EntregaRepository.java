@@ -63,4 +63,6 @@ public interface EntregaRepository extends JpaRepository<Entrega, Long>, JpaSpec
      */
     @Query("SELECT e FROM Entrega e LEFT JOIN FETCH e.tarea t LEFT JOIN FETCH e.alumno a WHERE t.tema.curso.id = :cursoId")
     List<Entrega> findAllByCursoId(@Param("cursoId") Long cursoId);
+
+    boolean existsByRutaArchivoAndAlumno_Login(String rutaArchivo, String login);
 }
