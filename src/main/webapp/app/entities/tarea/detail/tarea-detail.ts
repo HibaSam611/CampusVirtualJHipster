@@ -55,6 +55,7 @@ export class TareaDetail implements OnInit {
   miEntrega = signal<IEntrega | null>(null);
   entregas = signal<IEntrega[]>([]);
   todosLosAlumnos = signal<IUser[]>([]);
+  cursoDelTema = signal<any>(null);
 
   dashboardEntregas = computed<DashboardEntrega[]>(() => {
     const entregasActuales = this.entregas();
@@ -95,7 +96,21 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    const tareaAct = this.tarea();
+    if (tareaAct?.tema?.id) {
+      const urlTema = this.applicationConfigService.getEndpointFor('api/temas/' + tareaAct.tema.id);
+
+      this.http.get<any>(urlTema).subscribe({
+        next: temaCompleto => {
+          if (temaCompleto?.curso) {
+            // ¡Bingo! Hemos encontrado el curso escondido
+            this.cursoDelTema.set(temaCompleto.curso);
+          }
+        },
+      });
+    }
+  }
 
   cargarDatosProfesor(tareaId: number): void {
     this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe({
@@ -113,7 +128,6 @@ export class TareaDetail implements OnInit {
   }
 
   cargarMiEntrega(tareaId: number, miLogin: string): void {
-    // 🔥 ARREGLO 403: Pedimos SOLO las de esta tarea para que la seguridad de JHipster no nos bloquee
     this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe(res => {
       const entregasDeEstaTarea = res.body ?? [];
 
@@ -126,7 +140,6 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  // 🔥 NUEVO: Función que calcula si hay retraso o antelación
   getEstadoTiempo(): { mensaje: string; color: string; icono: string; retraso: boolean } | null {
     const entrega = this.miEntrega();
     const tarea = this.tarea();
@@ -138,7 +151,6 @@ export class TareaDetail implements OnInit {
     const diffMinutos = fEntrega.diff(fLimite, 'minute');
 
     if (diffMinutos > 0) {
-      // Entregó tarde
       const dias = Math.floor(diffMinutos / 1440);
       const horas = Math.floor((diffMinutos % 1440) / 60);
       const texto = dias > 0 ? `${dias} días y ${horas}h` : `${horas}h y ${diffMinutos % 60}m`;

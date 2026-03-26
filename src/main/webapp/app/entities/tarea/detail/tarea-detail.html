@@ -6,6 +6,14 @@
           <li class="breadcrumb-item">
             <a routerLink="/" class="text-decoration-none text-primary fw-semibold"> <fa-icon icon="home"></fa-icon> Inicio </a>
           </li>
+
+          @if (cursoDelTema()) {
+            <li class="breadcrumb-item">
+              <a [routerLink]="['/cursos', cursoDelTema().id, 'view']" class="text-decoration-none text-primary fw-semibold">
+                {{ cursoDelTema().nombre }}
+              </a>
+            </li>
+          }
           @if (tareaRef.tema) {
             <li class="breadcrumb-item">
               <a [routerLink]="['/tema', tareaRef.tema.id, 'view']" class="text-decoration-none text-primary fw-semibold">

@@ -1,10 +1,29 @@
 <div class="tema-detail-container">
   @if (tema(); as temaRef) {
+    <nav aria-label="breadcrumb" class="mb-4 mt-2">
+      <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
+        <li class="breadcrumb-item">
+          <a routerLink="/" class="text-decoration-none text-primary fw-semibold"> <fa-icon icon="home"></fa-icon> Inicio </a>
+        </li>
+
+        @if ($any(temaRef).curso) {
+          <li class="breadcrumb-item">
+            <a [routerLink]="['/cursos', $any(temaRef).curso.id, 'view']" class="text-decoration-none text-primary fw-semibold">
+              {{ $any(temaRef).curso.nombre }}
+            </a>
+          </li>
+        }
+
+        <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">
+          {{ temaRef.titulo }}
+        </li>
+      </ol>
+    </nav>
+
     <div class="tema-hero mb-4">
       <div class="d-flex justify-content-between align-items-start mb-3">
         <span class="badge bg-primary fs-6 tracking-wide">TEMA {{ temaRef.orden }}</span>
         <div class="hero-actions d-flex gap-2">
-          <button (click)="previousState()" class="btn btn-outline-light btn-sm fw-semibold"><fa-icon icon="arrow-left" /> Volver</button>
           @if (isProfesorOrAdmin) {
             <a [routerLink]="['/tema', temaRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
               <fa-icon icon="pencil-alt" /> Editar Tema
