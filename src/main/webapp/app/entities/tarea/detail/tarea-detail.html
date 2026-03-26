@@ -38,10 +38,7 @@
         }
       </div>
 
-      <jhi-alert-error />
-      <jhi-alert />
-
-      <div class="tarea-body bg-white rounded-4 shadow-sm border p-4 p-md-5 mt-4">
+      <div class="tarea-body bg-white rounded-4 shadow-sm border p-4 p-md-5 mt-4 mb-5">
         <h4 class="fw-bold mb-4 border-bottom pb-3 text-secondary d-flex align-items-center">
           <fa-icon icon="align-left" class="me-2"></fa-icon> Instrucciones de la tarea
         </h4>
@@ -53,12 +50,178 @@
           }
         </div>
       </div>
+      @if (!isProfesorOrAdmin) {
+        <div class="entrega-alumno-zona mt-5">
+          @if (miEntrega() && !mostrarFormularioEntrega()) {
+            <div
+              class="alert shadow-sm border-0 rounded-4 p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+              [ngClass]="getEstadoTiempo()?.retraso ? 'alert-warning' : 'alert-success'"
+            >
+              <div>
+                <h4 class="alert-heading fw-bold mb-2" [ngClass]="getEstadoTiempo()?.retraso ? 'text-danger' : 'text-success'">
+                  <fa-icon [icon]="getEstadoTiempo()?.retraso ? 'exclamation-circle' : 'check-circle'" class="me-2"></fa-icon>
+                  ¡Tarea Entregada!
+                </h4>
+                <p class="mb-1 text-dark">
+                  Tu trabajo fue enviado el <strong>{{ miEntrega()!.fechaEntrega | formatMediumDatetime }}</strong
+                  >.
+                </p>
+
+                @if (getEstadoTiempo(); as tiempo) {
+                  <p class="mb-2 small fw-bold" [ngClass]="tiempo.color">
+                    <fa-icon [icon]="tiempo.icono" class="me-1"></fa-icon> {{ tiempo.mensaje }}
+                  </p>
+                }
+
+                @if (miEntrega()!.nota) {
+                  <hr class="border-success opacity-25 my-3" />
+                  <div class="bg-white bg-opacity-75 p-3 rounded-3 shadow-sm">
+                    <p class="mb-1 text-dark">
+                      <strong>Nota del profesor:</strong> <span class="badge bg-success fs-6 ms-2">{{ miEntrega()!.nota }} / 10</span>
+                    </p>
+                    <p class="mb-0 small text-secondary fst-italic">"{{ miEntrega()!.feedbackProfesor || 'Buen trabajo.' }}"</p>
+                  </div>
+                } @else {
+                  <p class="mb-0 small text-secondary mt-2">
+                    <fa-icon icon="clock" class="me-1"></fa-icon> Esperando calificación del profesor.
+                  </p>
+                }
+              </div>
+
+              <div class="d-flex flex-column gap-2 text-md-end">
+                @if (miEntrega()!.rutaArchivo) {
+                  <button
+                    class="btn btn-success fw-bold rounded-pill shadow-sm px-4 py-2"
+                    (click)="descargarArchivo(miEntrega()!.rutaArchivo!)"
+                  >
+                    <fa-icon icon="file-download" class="me-2"></fa-icon> Ver mi entrega
+                  </button>
+                }
+
+                <button
+                  class="btn btn-outline-primary fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
+                  (click)="toggleFormularioEntrega()"
+                >
+                  <fa-icon icon="pencil-alt" class="me-2"></fa-icon> Modificar entrega
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (!miEntrega() || mostrarFormularioEntrega()) {
+            @if (!mostrarFormularioEntrega()) {
+              <div class="text-center bg-light p-5 rounded-4 border border-dashed">
+                <fa-icon icon="file-upload" class="fs-1 text-primary mb-3 d-block"></fa-icon>
+                <h4 class="text-dark fw-bold mb-3">Aún no has entregado esta tarea</h4>
+                <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm fw-bold mt-2" (click)="toggleFormularioEntrega()">
+                  <fa-icon icon="plus" class="me-2"></fa-icon> Comenzar Entrega
+                </button>
+              </div>
+            }
+
+            <div [ngClass]="{ collapse: !mostrarFormularioEntrega(), show: mostrarFormularioEntrega() }" id="collapseFormEntrega">
+              <div
+                class="bg-white rounded-4 shadow-sm border p-4 position-relative border-primary border-2"
+                style="border-style: dashed !important"
+              >
+                <button
+                  type="button"
+                  class="btn-close position-absolute top-0 end-0 m-3"
+                  (click)="ocultarFormulario()"
+                  aria-label="Close"
+                ></button>
+
+                <jhi-entrega-update
+                  [tareaDelCurso]="tareaRef"
+                  [entregaExistente]="miEntrega()"
+                  (onSaved)="ocultarFormulario()"
+                  (onCancel)="ocultarFormulario()"
+                >
+                </jhi-entrega-update>
+              </div>
+            </div>
+          }
+        </div>
+      }
+      2qw2
 
       @if (isProfesorOrAdmin) {
-        <div class="entregas-placeholder mt-5 p-5 bg-light rounded-4 border border-dashed text-center">
-          <fa-icon icon="users" class="fs-1 text-secondary mb-3"></fa-icon>
-          <h4 class="text-secondary fw-bold">Panel de Entregas</h4>
-          <p class="text-muted mb-0">Aquí aparecerá la lista de alumnos y los archivos que vayan entregando.</p>
+        <div class="entregas-seccion mt-5 bg-white rounded-4 shadow-sm border p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <h4 class="fw-bold text-secondary mb-0"><fa-icon icon="users" class="me-2"></fa-icon>Panel de Entregas y Calificaciones</h4>
+            <div class="small text-muted">Total alumnos: {{ dashboardEntregas().length }}</div>
+          </div>
+
+          @if (dashboardEntregas().length > 0) {
+            <div class="table-responsive">
+              <table class="table table-hover align-middle table-striped-columns">
+                <thead class="table-light">
+                  <tr>
+                    <th>Alumno</th>
+                    <th>Estado</th>
+                    <th>Fecha de Entrega</th>
+                    <th>Archivo</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of dashboardEntregas(); track item.alumno.id) {
+                    <tr>
+                      <td>
+                        <div class="fw-bold text-dark">{{ item.alumno.login }}</div>
+                      </td>
+                      <td>
+                        @if (item.entregado) {
+                          <span class="badge bg-success rounded-pill fw-bold">
+                            <fa-icon icon="check-circle" class="me-1"></fa-icon> ENTREGADO
+                          </span>
+                        } @else {
+                          <span class="badge bg-danger rounded-pill fw-bold">
+                            <fa-icon icon="times-circle" class="me-1"></fa-icon> PENDIENTE
+                          </span>
+                        }
+                      </td>
+                      <td>
+                        @if (item.entregado && item.entrega) {
+                          <span class="small text-muted">
+                            {{ item.entrega.fechaEntrega | formatMediumDatetime }}
+                          </span>
+                        } @else {
+                          <span class="text-muted fst-italic">--</span>
+                        }
+                      </td>
+                      <td>
+                        @if (item.entregado && item.entrega?.rutaArchivo) {
+                          <button
+                            class="btn btn-outline-primary btn-sm rounded-pill"
+                            (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
+                          >
+                            <fa-icon icon="download" class="me-1"></fa-icon> Descargar ZIP/PDF
+                          </button>
+                        } @else {
+                          <span class="text-muted fst-italic small">N/A</span>
+                        }
+                      </td>
+                      <td class="text-end">
+                        @if (item.entregado && item.entrega) {
+                          <a [routerLink]="['/entrega', item.entrega.id, 'edit']" class="btn btn-outline-secondary btn-sm rounded-pill">
+                            <fa-icon icon="pencil-alt"></fa-icon> Calificar
+                          </a>
+                        } @else {
+                          <button class="btn btn-sm btn-light rounded-pill" disabled>Esperando</button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="text-center py-5">
+              <fa-icon icon="inbox" class="fs-1 text-light mb-3"></fa-icon>
+              <p class="text-muted">Aún no hay entregas para esta tarea.</p>
+            </div>
+          }
         </div>
       }
     }

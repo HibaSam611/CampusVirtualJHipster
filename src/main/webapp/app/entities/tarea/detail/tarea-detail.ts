@@ -1,4 +1,6 @@
-import { Component, inject, input } from '@angular/core';
+/* eslint-disable no-console */
+import { Component, inject, input, OnInit, computed, signal, effect } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -7,33 +9,197 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DataUtils } from 'app/core/util/data-util.service';
 import { Alert } from 'app/shared/alert/alert';
 import { AlertError } from 'app/shared/alert/alert-error';
-import { FormatMediumDatetimePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
+import { FormatMediumDatetimePipe } from 'app/shared/date';
 import { ITarea } from '../tarea.model';
 import { AccountService } from 'app/core/auth/account.service';
+import { EntregaUpdate } from '../../entrega/update/entrega-update';
+
+import { EntregaService } from '../../entrega/service/entrega.service';
+import { IEntrega } from '../../entrega/entrega.model';
+import { ApplicationConfigService } from 'app/core/config/application-config.service';
+import { UserService } from 'app/entities/user/service/user.service';
+import { IUser } from 'app/entities/user/user.model';
+import { HttpClient } from '@angular/common/http';
+import dayjs from 'dayjs/esm'; // IMPORTANTE PARA CALCULAR LOS TIEMPOS
+
+interface DashboardEntrega {
+  alumno: IUser;
+  entrega?: IEntrega;
+  entregado: boolean;
+}
 
 @Component({
   selector: 'jhi-tarea-detail',
   templateUrl: './tarea-detail.html',
-  styleUrl: './tarea-detail.scss', // <-- Añadimos los estilos
-  imports: [FontAwesomeModule, Alert, AlertError, TranslateDirective, TranslateModule, RouterLink, FormatMediumDatetimePipe],
+  styleUrl: './tarea-detail.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FontAwesomeModule,
+    Alert,
+    AlertError,
+    TranslateDirective,
+    TranslateModule,
+    RouterLink,
+    FormatMediumDatetimePipe,
+    EntregaUpdate,
+  ],
 })
-export class TareaDetail {
+export class TareaDetail implements OnInit {
   readonly tarea = input<ITarea | null>(null);
 
-  // Variable para saber si mostramos los controles de edición
   isProfesorOrAdmin = false;
+  mostrarFormularioEntrega = signal(false);
+
+  miEntrega = signal<IEntrega | null>(null);
+  entregas = signal<IEntrega[]>([]);
+  todosLosAlumnos = signal<IUser[]>([]);
+
+  dashboardEntregas = computed<DashboardEntrega[]>(() => {
+    const entregasActuales = this.entregas();
+    return this.todosLosAlumnos().map(alumno => {
+      const entrega = entregasActuales.find(e => e.alumno?.id == alumno.id || e.alumno?.login === alumno.login);
+      return {
+        alumno,
+        entrega,
+        entregado: !!entrega,
+      };
+    });
+  });
 
   protected dataUtils = inject(DataUtils);
   protected accountService = inject(AccountService);
+  protected entregaService = inject(EntregaService);
+  protected applicationConfigService = inject(ApplicationConfigService);
+  protected userService = inject(UserService);
+  private readonly http = inject(HttpClient);
 
   constructor() {
-    // Comprobamos si es profesor para habilitar el modo edición
-    this.accountService.identity().subscribe(account => {
-      if (account) {
-        this.isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
+    effect(() => {
+      const tareaActual = this.tarea();
+
+      if (tareaActual?.id) {
+        this.accountService.identity().subscribe(account => {
+          if (account) {
+            this.isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
+
+            if (this.isProfesorOrAdmin) {
+              this.cargarDatosProfesor(tareaActual.id);
+            } else {
+              this.cargarMiEntrega(tareaActual.id, account.login);
+            }
+          }
+        });
       }
     });
+  }
+
+  ngOnInit(): void {}
+
+  cargarDatosProfesor(tareaId: number): void {
+    this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe({
+      next: res => {
+        this.entregas.set(res.body ?? []);
+      },
+    });
+
+    this.userService.query().subscribe({
+      next: res => {
+        this.todosLosAlumnos.set(res.body ?? []);
+      },
+      error: () => console.error('No tienes permisos para la lista de alumnos.'),
+    });
+  }
+
+  cargarMiEntrega(tareaId: number, miLogin: string): void {
+    // 🔥 ARREGLO 403: Pedimos SOLO las de esta tarea para que la seguridad de JHipster no nos bloquee
+    this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe(res => {
+      const entregasDeEstaTarea = res.body ?? [];
+
+      const laMia = entregasDeEstaTarea.find(e => e.alumno?.login === miLogin);
+      if (laMia) {
+        this.miEntrega.set(laMia);
+      } else {
+        this.miEntrega.set(null);
+      }
+    });
+  }
+
+  // 🔥 NUEVO: Función que calcula si hay retraso o antelación
+  getEstadoTiempo(): { mensaje: string; color: string; icono: string; retraso: boolean } | null {
+    const entrega = this.miEntrega();
+    const tarea = this.tarea();
+
+    if (!entrega?.fechaEntrega || !tarea?.fechaLimite) return null;
+
+    const fEntrega = dayjs(entrega.fechaEntrega);
+    const fLimite = dayjs(tarea.fechaLimite);
+    const diffMinutos = fEntrega.diff(fLimite, 'minute');
+
+    if (diffMinutos > 0) {
+      // Entregó tarde
+      const dias = Math.floor(diffMinutos / 1440);
+      const horas = Math.floor((diffMinutos % 1440) / 60);
+      const texto = dias > 0 ? `${dias} días y ${horas}h` : `${horas}h y ${diffMinutos % 60}m`;
+      return { mensaje: `Entregado con retraso (${texto})`, color: 'text-danger', icono: 'exclamation-circle', retraso: true };
+    } else {
+      // Entregó a tiempo
+      const antelacion = Math.abs(diffMinutos);
+      const dias = Math.floor(antelacion / 1440);
+      const horas = Math.floor((antelacion % 1440) / 60);
+      const texto = dias > 0 ? `${dias} días y ${horas}h` : `${horas}h`;
+      return { mensaje: `Entregado a tiempo (${texto} antes)`, color: 'text-success', icono: 'check-circle', retraso: false };
+    }
+  }
+
+  toggleFormularioEntrega(): void {
+    this.mostrarFormularioEntrega.update(val => !val);
+  }
+
+  ocultarFormulario(): void {
+    this.mostrarFormularioEntrega.set(false);
+
+    const tareaActual = this.tarea();
+    if (tareaActual?.id) {
+      if (this.isProfesorOrAdmin) {
+        this.cargarDatosProfesor(tareaActual.id);
+      } else {
+        this.accountService.identity().subscribe(acc => {
+          if (acc) this.cargarMiEntrega(tareaActual.id, acc.login);
+        });
+      }
+    }
+  }
+
+  descargarArchivo(nombreArchivo: string): void {
+    const url = this.applicationConfigService.getEndpointFor('api/entregas/download/' + nombreArchivo);
+    this.http.get(url, { responseType: 'blob' }).subscribe({
+      next: blob => {
+        const urlDescarga = window.URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = urlDescarga;
+        enlace.download = nombreArchivo;
+        enlace.click();
+        window.URL.revokeObjectURL(urlDescarga);
+      },
+      error: () => alert('Error al descargar el archivo. Puede que haya sido eliminado del servidor.'),
+    });
+  }
+
+  anularMiEntrega(): void {
+    const entregaActual = this.miEntrega();
+    if (!entregaActual || !entregaActual.id) return;
+
+    if (confirm('¿Estás seguro de que quieres anular esta entrega? Se borrará tu archivo actual y tendrás que volver a subirlo.')) {
+      this.entregaService.delete(entregaActual.id).subscribe({
+        next: () => {
+          this.miEntrega.set(null);
+          this.mostrarFormularioEntrega.set(true); // Le abre el formulario automáticamente
+        },
+        error: () => alert('Hubo un error al intentar anular la entrega. Inténtalo de nuevo.'),
+      });
+    }
   }
 
   byteSize(base64String: string): string {

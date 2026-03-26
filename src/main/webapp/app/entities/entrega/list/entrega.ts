@@ -1,4 +1,4 @@
-import { HttpHeaders } from '@angular/common/http';
+import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +23,7 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { EntregaDeleteDialog } from '../delete/entrega-delete-dialog';
 import { IEntrega } from '../entrega.model';
 import { EntregaService } from '../service/entrega.service';
+import { ApplicationConfigService } from 'app/core/config/application-config.service';
 
 @Component({
   selector: 'jhi-entrega',
@@ -56,7 +57,6 @@ export class Entrega implements OnInit {
 
   readonly router = inject(Router);
   protected readonly entregaService = inject(EntregaService);
-  // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly isLoading = this.entregaService.entregasResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
@@ -79,7 +79,6 @@ export class Entrega implements OnInit {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
         untracked(() => {
-          // Only watch for filter changes. Other signals should be ignored.
           this.handleNavigation(1, this.sortState(), filterOptions);
         });
       }
@@ -97,6 +96,28 @@ export class Entrega implements OnInit {
       .subscribe();
   }
 
+  descargarArchivo(nombreArchivo: string): void {
+    if (!nombreArchivo) return;
+
+    const http = inject(HttpClient);
+    const applicationConfigService = inject(ApplicationConfigService);
+    const url = applicationConfigService.getEndpointFor('api/entregas/download/' + nombreArchivo);
+
+    http.get(url, { responseType: 'blob' }).subscribe({
+      next: blob => {
+        const urlDescarga = window.URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = urlDescarga;
+        enlace.download = nombreArchivo;
+        enlace.click();
+        window.URL.revokeObjectURL(urlDescarga);
+      },
+      error: () => {
+        alert('Error al descargar el archivo. Puede que haya sido eliminado del servidor.');
+      },
+    });
+  }
+
   byteSize(base64String: string): string {
     return this.dataUtils.byteSize(base64String);
   }
@@ -108,7 +129,6 @@ export class Entrega implements OnInit {
   delete(entrega: IEntrega): void {
     const modalRef = this.modalService.open(EntregaDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.entrega = entrega;
-    // unsubscribe not needed because closed completes on modal close
     modalRef.closed
       .pipe(
         filter(reason => reason === ITEM_DELETED_EVENT),

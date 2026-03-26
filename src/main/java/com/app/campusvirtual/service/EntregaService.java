@@ -1,7 +1,10 @@
 package com.app.campusvirtual.service;
 
 import com.app.campusvirtual.domain.Entrega;
+import com.app.campusvirtual.domain.User;
 import com.app.campusvirtual.repository.EntregaRepository;
+import com.app.campusvirtual.repository.UserRepository;
+import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.dto.EntregaDTO;
 import com.app.campusvirtual.service.mapper.EntregaMapper;
 import java.util.Optional;
@@ -22,32 +25,33 @@ public class EntregaService {
     private static final Logger LOG = LoggerFactory.getLogger(EntregaService.class);
 
     private final EntregaRepository entregaRepository;
-
     private final EntregaMapper entregaMapper;
+    private final UserRepository userRepository;
 
-    public EntregaService(EntregaRepository entregaRepository, EntregaMapper entregaMapper) {
+    public EntregaService(EntregaRepository entregaRepository, EntregaMapper entregaMapper, UserRepository userRepository) {
         this.entregaRepository = entregaRepository;
         this.entregaMapper = entregaMapper;
+        this.userRepository = userRepository;
     }
 
     /**
      * Save a entrega.
-     *
-     * @param entregaDTO the entity to save.
-     * @return the persisted entity.
      */
     public EntregaDTO save(EntregaDTO entregaDTO) {
         LOG.debug("Request to save Entrega : {}", entregaDTO);
         Entrega entrega = entregaMapper.toEntity(entregaDTO);
+
+        // ✅ Siempre asignamos el alumno logueado, ignoramos lo que mande el frontend
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new RuntimeException("Usuario no autenticado"));
+        User alumno = userRepository.findOneByLogin(login).orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + login));
+        entrega.setAlumno(alumno);
+
         entrega = entregaRepository.save(entrega);
         return entregaMapper.toDto(entrega);
     }
 
     /**
      * Update a entrega.
-     *
-     * @param entregaDTO the entity to save.
-     * @return the persisted entity.
      */
     public EntregaDTO update(EntregaDTO entregaDTO) {
         LOG.debug("Request to update Entrega : {}", entregaDTO);
@@ -58,9 +62,6 @@ public class EntregaService {
 
     /**
      * Partially update a entrega.
-     *
-     * @param entregaDTO the entity to update partially.
-     * @return the persisted entity.
      */
     public Optional<EntregaDTO> partialUpdate(EntregaDTO entregaDTO) {
         LOG.debug("Request to partially update Entrega : {}", entregaDTO);
@@ -69,7 +70,6 @@ public class EntregaService {
             .findById(entregaDTO.getId())
             .map(existingEntrega -> {
                 entregaMapper.partialUpdate(existingEntrega, entregaDTO);
-
                 return existingEntrega;
             })
             .map(entregaRepository::save)
@@ -78,8 +78,6 @@ public class EntregaService {
 
     /**
      * Get all the entregas with eager load of many-to-many relationships.
-     *
-     * @return the list of entities.
      */
     public Page<EntregaDTO> findAllWithEagerRelationships(Pageable pageable) {
         return entregaRepository.findAllWithEagerRelationships(pageable).map(entregaMapper::toDto);
@@ -87,9 +85,6 @@ public class EntregaService {
 
     /**
      * Get one entrega by id.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
      */
     @Transactional(readOnly = true)
     public Optional<EntregaDTO> findOne(Long id) {
@@ -108,8 +103,6 @@ public class EntregaService {
 
     /**
      * Delete the entrega by id.
-     *
-     * @param id the id of the entity.
      */
     public void delete(Long id) {
         LOG.debug("Request to delete Entrega : {}", id);
