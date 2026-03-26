@@ -1,0 +1,108 @@
+<div class="container py-4">
+  <jhi-alert-error></jhi-alert-error>
+  <jhi-alert></jhi-alert>
+
+  <div class="d-flex align-items-center mb-4">
+    @if (currentView() !== 'CURSOS') {
+      <button class="btn btn-link ps-0" (click)="volver()"><fa-icon icon="arrow-left"></fa-icon></button>
+    }
+    <h3 class="mb-0 fw-bold">
+      @if (currentView() === 'CURSOS') {
+        Cursos
+      } @else if (currentView() === 'ALUMNOS') {
+        Alumnos: {{ cursoSeleccionado()?.nombre }}
+      } @else {
+        Notas: {{ (alumnoDetalle() || notasAlumno())?.nombreAlumno }}
+      }
+    </h3>
+  </div>
+
+  @if (currentView() === 'CURSOS') {
+    <div class="list-group shadow-sm">
+      @for (curso of cursos(); track curso.id) {
+        <button
+          (click)="seleccionarCurso(curso)"
+          class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3"
+        >
+          <span class="fw-bold">{{ curso.nombre }}</span>
+          <fa-icon icon="chevron-right" class="text-muted small"></fa-icon>
+        </button>
+      }
+    </div>
+  }
+
+  @if (currentView() === 'ALUMNOS') {
+    <div class="card border-0 shadow-sm">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Nombre</th>
+            <th class="text-center">Media</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (boletin of listaNotasProfesor(); track $index) {
+            <tr>
+              <td class="ps-3 fw-bold">{{ boletin.nombreAlumno || 'Usuario' }}</td>
+              <td class="text-center">
+                <span class="badge" [class]="boletin.notaMedia >= 5 ? 'bg-success' : 'bg-danger'">
+                  {{ boletin.notaMedia | number: '1.1-1' }}
+                </span>
+              </td>
+              <td class="text-end pe-3">
+                <button (click)="verDetalleAlumno(boletin)" class="btn btn-sm btn-primary">Ver</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (currentView() === 'NOTAS') {
+    @let data = alumnoDetalle() || notasAlumno();
+
+    <div class="alert alert-primary d-flex justify-content-between align-items-center mb-4 border-0 shadow-sm">
+      <span class="fw-bold text-uppercase small">Nota Media Final</span>
+      <h2 class="mb-0 fw-black">{{ data?.notaMedia | number: '1.1-1' }}</h2>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Tarea</th>
+            <th class="text-end pe-3">Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of data?.tareas; track $index) {
+            <tr>
+              <td class="ps-3">
+                <div class="fw-bold">{{ t.tituloTarea }}</div>
+                <small class="text-muted">{{ t.estado }}</small>
+              </td>
+              <td class="text-end pe-3 fw-bold fs-5">
+                {{ t.nota !== null ? (t.nota | number: '1.1-1') : '--' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<style>
+  .fw-black {
+    font-weight: 900;
+  }
+  .list-group-item {
+    border-left: 0;
+    border-right: 0;
+  }
+  .list-group-item:first-child {
+    border-top: 0;
+  }
+</style>

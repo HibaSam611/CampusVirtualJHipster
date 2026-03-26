@@ -76,6 +76,7 @@ import {
   faUserCog,
   faLanguage,
   faSignature,
+  faLayerGroup,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -158,5 +159,6 @@ export const fontAwesomeIcons = [
   faSignature,
   faAward,
   faStar,
+  faLayerGroup,
   // jhipster-needle-add-icon-import
 ];
