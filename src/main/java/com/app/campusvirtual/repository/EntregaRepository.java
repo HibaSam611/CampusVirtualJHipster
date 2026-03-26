@@ -43,4 +43,6 @@ public interface EntregaRepository extends JpaRepository<Entrega, Long>, JpaSpec
 
     @Query("select e from Entrega e where e.alumno.login = :login")
     Page<Entrega> findByAlumnoLogin(@Param("login") String login, Pageable pageable);
+
+    boolean existsByRutaArchivoAndAlumno_Login(String rutaArchivo, String login);
 }
