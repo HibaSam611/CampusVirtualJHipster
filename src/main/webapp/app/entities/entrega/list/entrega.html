@@ -58,8 +58,7 @@
             </th>
             <th scope="col" jhiSortBy="rutaArchivo">
               <div class="d-flex">
-                <span jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Ruta Archivo</span>
-
+                <span jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Archivo Adjunto</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
@@ -101,43 +100,77 @@
         </thead>
         <tbody>
           @for (entrega of entregas(); track trackId(entrega)) {
-            <tr data-cy="entityTable">
+            <tr data-cy="entityTable" class="align-middle">
               <td>
-                <a [routerLink]="['/entrega', entrega.id, 'view']">{{ entrega.id }}</a>
+                <span class="fw-bold text-secondary">#{{ entrega.id }}</span>
               </td>
               <td>{{ entrega.fechaInicio | formatMediumDatetime }}</td>
-              <td>{{ entrega.fechaEntrega | formatMediumDatetime }}</td>
-              <td>{{ entrega.rutaArchivo }}</td>
-              <td>{{ entrega.nota }}</td>
-              <td>{{ entrega.feedbackProfesor }}</td>
-              <td [jhiTranslate]="'campusVirtualMelitApp.EstadoEntrega.' + (entrega.estado ?? 'null')">
-                {{ { null: '', PENDIENTE: 'PENDIENTE', ENTREGADO: 'ENTREGADO', CALIFICADO: 'CALIFICADO' }[entrega.estado ?? 'null'] }}
+              <td>
+                <span class="badge bg-light text-dark border">
+                  <fa-icon icon="calendar-check" class="me-1 text-success"></fa-icon>
+                  {{ entrega.fechaEntrega | formatMediumDatetime }}
+                </span>
+              </td>
+
+              <td>
+                @if (entrega.rutaArchivo) {
+                  <button
+                    (click)="descargarArchivo(entrega.rutaArchivo)"
+                    class="btn btn-sm btn-outline-primary fw-bold rounded-pill shadow-sm"
+                  >
+                    <fa-icon icon="file-download" class="me-1"></fa-icon> Descargar
+                  </button>
+                } @else {
+                  <span class="text-muted small fst-italic">Sin archivo</span>
+                }
+              </td>
+
+              <td>
+                <span class="badge bg-dark fs-6">{{ entrega.nota ?? '-' }}</span>
+              </td>
+              <td>
+                <span class="text-muted small line-clamp-2" title="{{ entrega.feedbackProfesor }}">
+                  {{ entrega.feedbackProfesor || 'Sin feedback' }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="badge"
+                  [class.bg-warning]="entrega.estado === 'PENDIENTE'"
+                  [class.bg-info]="entrega.estado === 'ENTREGADO'"
+                  [class.bg-success]="entrega.estado === 'CALIFICADO'"
+                >
+                  {{ entrega.estado }}
+                </span>
               </td>
               <td>
                 @if (entrega.tarea) {
-                  <div>
-                    <a [routerLink]="['/tarea', entrega.tarea.id, 'view']">{{ entrega.tarea.titulo }}</a>
-                  </div>
+                  <a [routerLink]="['/tarea', entrega.tarea.id, 'view']" class="fw-semibold text-decoration-none">
+                    {{ entrega.tarea.titulo }}
+                  </a>
                 }
               </td>
               <td>
-                {{ entrega.alumno?.login }}
+                <div class="d-flex align-items-center gap-2">
+                  <div
+                    class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex justify-content-center align-items-center fw-bold"
+                    style="width: 32px; height: 32px; font-size: 0.8rem"
+                  >
+                    {{ entrega.alumno?.login?.charAt(0)?.toUpperCase() || 'U' }}
+                  </div>
+                  <span class="fw-bold">{{ entrega.alumno?.login }}</span>
+                </div>
               </td>
+
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/entrega', entrega.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
+                  <a [routerLink]="['/entrega', entrega.id, 'edit']" class="btn btn-outline-primary btn-sm" title="Calificar Entrega">
+                    <fa-icon icon="check-double" />
+                    <span class="d-none d-md-inline ms-1">Calificar</span>
                   </a>
 
-                  <a [routerLink]="['/entrega', entrega.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
-                  </a>
-
-                  <button type="submit" (click)="delete(entrega)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  <button type="submit" (click)="delete(entrega)" class="btn btn-outline-danger btn-sm" title="Eliminar Entrega">
+                    <fa-icon icon="trash-alt" />
                   </button>
                 </div>
               </td>

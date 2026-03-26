@@ -38,9 +38,6 @@
         }
       </div>
 
-      <jhi-alert-error />
-      <jhi-alert />
-
       <div class="tarea-body bg-white rounded-4 shadow-sm border p-4 p-md-5 mt-4 mb-5">
         <h4 class="fw-bold mb-4 border-bottom pb-3 text-secondary d-flex align-items-center">
           <fa-icon icon="align-left" class="me-2"></fa-icon> Instrucciones de la tarea
@@ -53,32 +50,100 @@
           }
         </div>
       </div>
-
       @if (!isProfesorOrAdmin) {
         <div class="entrega-alumno-zona mt-5">
-          @if (!mostrarFormularioEntrega()) {
-            <div class="text-center">
-              <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-lg fw-bold" (click)="toggleFormularioEntrega()">
-                <fa-icon icon="plus" class="me-2"></fa-icon> Agregar Entrega
-              </button>
+          @if (miEntrega() && !mostrarFormularioEntrega()) {
+            <div
+              class="alert shadow-sm border-0 rounded-4 p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+              [ngClass]="getEstadoTiempo()?.retraso ? 'alert-warning' : 'alert-success'"
+            >
+              <div>
+                <h4 class="alert-heading fw-bold mb-2" [ngClass]="getEstadoTiempo()?.retraso ? 'text-danger' : 'text-success'">
+                  <fa-icon [icon]="getEstadoTiempo()?.retraso ? 'exclamation-circle' : 'check-circle'" class="me-2"></fa-icon>
+                  ¡Tarea Entregada!
+                </h4>
+                <p class="mb-1 text-dark">
+                  Tu trabajo fue enviado el <strong>{{ miEntrega()!.fechaEntrega | formatMediumDatetime }}</strong
+                  >.
+                </p>
+
+                @if (getEstadoTiempo(); as tiempo) {
+                  <p class="mb-2 small fw-bold" [ngClass]="tiempo.color">
+                    <fa-icon [icon]="tiempo.icono" class="me-1"></fa-icon> {{ tiempo.mensaje }}
+                  </p>
+                }
+
+                @if (miEntrega()!.nota) {
+                  <hr class="border-success opacity-25 my-3" />
+                  <div class="bg-white bg-opacity-75 p-3 rounded-3 shadow-sm">
+                    <p class="mb-1 text-dark">
+                      <strong>Nota del profesor:</strong> <span class="badge bg-success fs-6 ms-2">{{ miEntrega()!.nota }} / 10</span>
+                    </p>
+                    <p class="mb-0 small text-secondary fst-italic">"{{ miEntrega()!.feedbackProfesor || 'Buen trabajo.' }}"</p>
+                  </div>
+                } @else {
+                  <p class="mb-0 small text-secondary mt-2">
+                    <fa-icon icon="clock" class="me-1"></fa-icon> Esperando calificación del profesor.
+                  </p>
+                }
+              </div>
+
+              <div class="d-flex flex-column gap-2 text-md-end">
+                @if (miEntrega()!.rutaArchivo) {
+                  <button
+                    class="btn btn-success fw-bold rounded-pill shadow-sm px-4 py-2"
+                    (click)="descargarArchivo(miEntrega()!.rutaArchivo!)"
+                  >
+                    <fa-icon icon="file-download" class="me-2"></fa-icon> Ver mi entrega
+                  </button>
+                }
+
+                <button
+                  class="btn btn-outline-primary fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
+                  (click)="toggleFormularioEntrega()"
+                >
+                  <fa-icon icon="pencil-alt" class="me-2"></fa-icon> Modificar entrega
+                </button>
+              </div>
             </div>
           }
 
-          <div [ngClass]="{ collapse: !mostrarFormularioEntrega(), show: mostrarFormularioEntrega() }" id="collapseFormEntrega">
-            <div class="bg-white rounded-4 shadow-sm border p-4 position-relative">
-              <button
-                type="button"
-                class="btn-close position-absolute top-0 end-0 m-3"
-                (click)="ocultarFormulario()"
-                aria-label="Close"
-              ></button>
+          @if (!miEntrega() || mostrarFormularioEntrega()) {
+            @if (!mostrarFormularioEntrega()) {
+              <div class="text-center bg-light p-5 rounded-4 border border-dashed">
+                <fa-icon icon="file-upload" class="fs-1 text-primary mb-3 d-block"></fa-icon>
+                <h4 class="text-dark fw-bold mb-3">Aún no has entregado esta tarea</h4>
+                <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm fw-bold mt-2" (click)="toggleFormularioEntrega()">
+                  <fa-icon icon="plus" class="me-2"></fa-icon> Comenzar Entrega
+                </button>
+              </div>
+            }
 
-              <jhi-entrega-update [tareaDelCurso]="tareaRef" (onSaved)="ocultarFormulario()" (onCancel)="ocultarFormulario()">
-              </jhi-entrega-update>
+            <div [ngClass]="{ collapse: !mostrarFormularioEntrega(), show: mostrarFormularioEntrega() }" id="collapseFormEntrega">
+              <div
+                class="bg-white rounded-4 shadow-sm border p-4 position-relative border-primary border-2"
+                style="border-style: dashed !important"
+              >
+                <button
+                  type="button"
+                  class="btn-close position-absolute top-0 end-0 m-3"
+                  (click)="ocultarFormulario()"
+                  aria-label="Close"
+                ></button>
+
+                <jhi-entrega-update
+                  [tareaDelCurso]="tareaRef"
+                  [entregaExistente]="miEntrega()"
+                  (onSaved)="ocultarFormulario()"
+                  (onCancel)="ocultarFormulario()"
+                >
+                </jhi-entrega-update>
+              </div>
             </div>
-          </div>
+          }
         </div>
       }
+      2qw2
 
       @if (isProfesorOrAdmin) {
         <div class="entregas-seccion mt-5 bg-white rounded-4 shadow-sm border p-4">

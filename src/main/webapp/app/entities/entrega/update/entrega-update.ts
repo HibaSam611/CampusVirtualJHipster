@@ -8,7 +8,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
-import { finalize, map } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 import dayjs from 'dayjs/esm';
 
 import { DataUtils } from 'app/core/util/data-util.service';
@@ -26,9 +26,6 @@ import { UserService } from 'app/entities/user/service/user.service';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { AccountService } from 'app/core/auth/account.service';
 
-// --- NUEVAS IMPORTACIONES PARA TOASTS ---
-import { AlertService } from 'app/core/util/alert.service';
-
 @Component({
   selector: 'jhi-entrega-update',
   templateUrl: './entrega-update.html',
@@ -36,8 +33,8 @@ import { AlertService } from 'app/core/util/alert.service';
 })
 export class EntregaUpdate implements OnInit {
   @Input() tareaDelCurso: ITarea | null = null;
+  @Input() entregaExistente: IEntrega | null = null;
 
-  // -- DETALLE 2: Eventos para decirle al padre que se cierre --
   @Output() onSaved = new EventEmitter<void>();
   @Output() onCancel = new EventEmitter<void>();
 
@@ -57,9 +54,6 @@ export class EntregaUpdate implements OnInit {
   private readonly applicationConfigService = inject(ApplicationConfigService);
   private readonly accountService = inject(AccountService);
 
-  // -- DETALLE 2: Inyectamos el AlertService para Toasts --
-  private readonly alertService = inject(AlertService);
-
   editForm: any = this.entregaFormService.createEntregaFormGroup();
 
   ngOnInit(): void {
@@ -71,13 +65,27 @@ export class EntregaUpdate implements OnInit {
 
           if (me) {
             this.me = me;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            this.editForm.patchValue({
-              alumno: me as any,
-              tarea: this.tareaDelCurso as any,
-              estado: EstadoEntrega.ENTREGADO,
-              fechaEntrega: dayjs() as unknown as any,
-            });
+
+            if (this.entregaExistente) {
+              this.editForm.patchValue({
+                id: this.entregaExistente.id,
+                rutaArchivo: this.entregaExistente.rutaArchivo,
+                nota: this.entregaExistente.nota,
+                feedbackProfesor: this.entregaExistente.feedbackProfesor,
+                estado: this.entregaExistente.estado,
+                fechaInicio: this.entregaExistente.fechaInicio,
+                fechaEntrega: dayjs() as any,
+                alumno: me as any,
+                tarea: this.tareaDelCurso as any,
+              });
+            } else {
+              this.editForm.patchValue({
+                alumno: me as any,
+                tarea: this.tareaDelCurso as any,
+                estado: EstadoEntrega.ENTREGADO,
+                fechaEntrega: dayjs() as any,
+              });
+            }
           }
         });
       }
@@ -99,17 +107,11 @@ export class EntregaUpdate implements OnInit {
         next: response => {
           this.editForm.patchValue({ rutaArchivo: response.rutaArchivo });
           this.isUploading.set(false);
-          // DETALLE 2: Usamos Toast de Éxito al subir
-          this.alertService.addAlert({
-            type: 'info',
-            message: 'Archivo subido al servidor temporalmente. ¡No olvides darle a Entregar!',
-            timeout: 5000,
-          });
         },
         error: () => {
           this.isUploading.set(false);
-          // DETALLE 2: Usamos Toast de Error
-          this.alertService.addAlert({ type: 'danger', message: 'Hubo un error al subir el archivo. Inténtalo de nuevo.', timeout: 5000 });
+          // eslint-disable-next-line no-alert
+          alert('Hubo un error al subir el archivo. Inténtalo de nuevo.');
         },
       });
     }
@@ -119,7 +121,6 @@ export class EntregaUpdate implements OnInit {
     this.editForm.patchValue({ rutaArchivo: null });
   }
 
-  // DETALLE 2: Función para cancelar y avisar al padre
   cancelarUpload(): void {
     this.editForm.reset();
     this.eliminarArchivo();
@@ -133,7 +134,8 @@ export class EntregaUpdate implements OnInit {
     const entrega = this.entregaFormService.getEntrega(this.editForm);
     entrega.alumno = this.me as any;
     entrega.tarea = this.tareaDelCurso as any;
-    if (entrega.id === null) {
+
+    if (entrega.id === null || entrega.id === undefined) {
       this.subscribeToSaveResponse(this.entregaService.create(entrega));
     } else {
       this.subscribeToSaveResponse(this.entregaService.update(entrega));
@@ -143,18 +145,11 @@ export class EntregaUpdate implements OnInit {
   protected subscribeToSaveResponse(result: Observable<IEntrega | null>): void {
     result.pipe(finalize(() => this.isSaving.set(false))).subscribe({
       next: () => {
-        // DETALLE 2: Usamos Toast de Éxito Final
-        this.alertService.addAlert({ type: 'success', message: '¡Enhorabuena! Tu tarea ha sido entregada correctamente.', timeout: 5000 });
-        // Avisamos al padre para que se cierre
         this.onSaved.emit();
       },
       error: () => {
-        // DETALLE 2: Usamos Toast de Error Final
-        this.alertService.addAlert({
-          type: 'danger',
-          message: 'Ups, hubo un problema al guardar tu entrega en la base de datos.',
-          timeout: 5000,
-        });
+        // eslint-disable-next-line no-alert
+        alert('Ups, hubo un problema al guardar tu entrega en la base de datos.');
       },
     });
   }
