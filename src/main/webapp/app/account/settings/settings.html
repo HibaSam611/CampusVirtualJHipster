@@ -1,157 +1,152 @@
-<div>
-  <div class="d-flex justify-content-center">
-    <div class="col-md-8">
-      @if (settingsForm.value.login) {
-        <h2 jhiTranslate="settings.title" [translateValues]="{ username: settingsForm.value.login }">
-          Ajustes del usuario [<strong>{{ settingsForm.value.login }}</strong
-          >]
-        </h2>
-      }
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-md-10">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-primary text-white p-4 border-0">
+          @if (settingsForm.value.login) {
+            <h2 id="settings-title" class="m-0 fw-bold d-flex align-items-center">
+              <fa-icon icon="user-cog" class="me-3 fs-3"></fa-icon>
+              <span jhiTranslate="settings.title" [translateValues]="{ username: settingsForm.value.login }">
+                Ajustes del usuario: <strong>{{ settingsForm.value.login }}</strong>
+              </span>
+            </h2>
+          }
+          <p class="mb-0 mt-1 text-white-50">Gestiona tu información personal y preferencias de idioma.</p>
+        </div>
 
-      @if (success()) {
-        <div class="alert alert-success" jhiTranslate="settings.messages.success"><strong>¡Ajustes guardados!</strong></div>
-      }
+        <div class="card-body p-4 p-md-5 bg-white">
+          <jhi-alert-error />
 
-      <jhi-alert-error />
-
-      @if (settingsForm.value.login) {
-        <form name="form" (ngSubmit)="save()" [formGroup]="settingsForm" novalidate>
-          <div class="mb-3">
-            <label class="form-label" for="firstName" jhiTranslate="settings.form.firstname">Nombre</label>
-            <input
-              type="text"
-              class="form-control"
-              id="firstName"
-              name="firstName"
-              placeholder="{{ 'settings.form.firstname.placeholder' | translate }}"
-              formControlName="firstName"
-              data-cy="firstname"
-            />
-
-            @let firstNameRef = settingsForm.get('firstName')!;
-            @if (firstNameRef.invalid && (firstNameRef.dirty || firstNameRef.touched)) {
-              <div>
-                @if (firstNameRef?.errors?.required) {
-                  <small class="form-text text-danger" jhiTranslate="settings.messages.validate.firstname.required"
-                    >Se requiere que ingrese su nombre.</small
-                  >
-                }
-
-                @if (firstNameRef?.errors?.minlength) {
-                  <small class="form-text text-danger" jhiTranslate="settings.messages.validate.firstname.minlength"
-                    >Se requiere que su nombre tenga por lo menos 1 caracter</small
-                  >
-                }
-
-                @if (firstNameRef?.errors?.maxlength) {
-                  <small class="form-text text-danger" jhiTranslate="settings.messages.validate.firstname.maxlength"
-                    >Su nombre no puede tener más de 50 caracteres</small
-                  >
-                }
-              </div>
-            }
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label" for="lastName" jhiTranslate="settings.form.lastname">Apellidos</label>
-            <input
-              type="text"
-              class="form-control"
-              id="lastName"
-              name="lastName"
-              placeholder="{{ 'settings.form.lastname.placeholder' | translate }}"
-              formControlName="lastName"
-              data-cy="lastname"
-            />
-
-            @let lastNameRef = settingsForm.get('lastName')!;
-            @if (lastNameRef.invalid && (lastNameRef.dirty || lastNameRef.touched)) {
-              <div>
-                @if (lastNameRef?.errors?.required) {
-                  <small class="form-text text-danger" jhiTranslate="settings.messages.validate.lastname.required"
-                    >Se requiere que ingrese sus apellidos.</small
-                  >
-                }
-
-                @if (lastNameRef?.errors?.minlength) {
-                  <small class="form-text text-danger" jhiTranslate="settings.messages.validate.lastname.minlength"
-                    >Se requiere que sus apellidos tengan por lo menos 1 caracter</small
-                  >
-                }
-
-                @if (lastNameRef?.errors?.maxlength) {
-                  <small class="form-text text-danger" jhiTranslate="settings.messages.validate.lastname.maxlength"
-                    >Sus apellidos no pueden tener más de 50 caracteres</small
-                  >
-                }
-              </div>
-            }
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label" for="email" jhiTranslate="global.form.email.label">Correo electrónico</label>
-            <input
-              type="email"
-              class="form-control"
-              id="email"
-              name="email"
-              placeholder="{{ 'global.form.email.placeholder' | translate }}"
-              formControlName="email"
-              data-cy="email"
-            />
-
-            @let emailRef = settingsForm.get('email')!;
-            @if (emailRef.invalid && (emailRef.dirty || emailRef.touched)) {
-              <div>
-                @if (emailRef?.errors?.required) {
-                  <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.required"
-                    >Se requiere un correo electrónico.</small
-                  >
-                }
-
-                @if (emailRef?.errors?.email) {
-                  <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.invalid"
-                    >Su correo electrónico no es válido.</small
-                  >
-                }
-
-                @if (emailRef?.errors?.minlength) {
-                  <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.minlength"
-                    >Se requiere que su correo electrónico tenga por lo menos 5 caracteres</small
-                  >
-                }
-
-                @if (emailRef?.errors?.maxlength) {
-                  <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.maxlength"
-                    >Su correo electrónico no puede tener más de 50 caracteres</small
-                  >
-                }
-              </div>
-            }
-          </div>
-
-          @if (languages && languages.length > 0) {
-            <div class="mb-3">
-              <label for="langKey" jhiTranslate="settings.form.language">Idioma</label>
-              <select class="form-control" id="langKey" name="langKey" formControlName="langKey" data-cy="langKey">
-                @for (language of languages; track $index) {
-                  <option [value]="language">{{ language | findLanguageFromKey }}</option>
-                }
-              </select>
+          @if (success()) {
+            <div class="alert alert-success border-0 shadow-sm rounded-3 d-flex align-items-center" role="alert">
+              <fa-icon icon="check-circle" class="me-2 fs-5"></fa-icon>
+              <span jhiTranslate="settings.messages.success"><strong>¡Ajustes guardados!</strong></span>
             </div>
           }
 
-          <button
-            type="submit"
-            [disabled]="settingsForm.invalid"
-            class="btn btn-primary"
-            data-cy="submit"
-            jhiTranslate="settings.form.button"
-          >
-            Guardar
-          </button>
-        </form>
-      }
+          @if (settingsForm.value.login) {
+            <form name="form" (ngSubmit)="save()" [formGroup]="settingsForm" novalidate>
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  @let firstNameRef = settingsForm.get('firstName')!;
+                  <label class="form-label fw-bold text-secondary" for="firstName">
+                    <fa-icon icon="user" class="me-1 text-primary"></fa-icon>
+                    <span jhiTranslate="settings.form.firstname">Nombre</span>
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control form-control-lg border-light shadow-sm"
+                    id="firstName"
+                    name="firstName"
+                    placeholder="{{ 'settings.form.firstname.placeholder' | translate }}"
+                    formControlName="firstName"
+                    data-cy="firstname"
+                  />
+                  @if (firstNameRef.invalid && (firstNameRef.dirty || firstNameRef.touched)) {
+                    <div class="mt-1">
+                      @if (firstNameRef?.errors?.required) {
+                        <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Se requiere su nombre.</small>
+                      }
+                      @if (firstNameRef?.errors?.minlength) {
+                        <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Mínimo 1 carácter.</small>
+                      }
+                      @if (firstNameRef?.errors?.maxlength) {
+                        <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Máximo 50 caracteres.</small>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="col-md-6 mb-4">
+                  @let lastNameRef = settingsForm.get('lastName')!;
+                  <label class="form-label fw-bold text-secondary" for="lastName">
+                    <fa-icon icon="signature" class="me-1 text-primary"></fa-icon>
+                    <span jhiTranslate="settings.form.lastname">Apellidos</span>
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control form-control-lg border-light shadow-sm"
+                    id="lastName"
+                    name="lastName"
+                    placeholder="{{ 'settings.form.lastname.placeholder' | translate }}"
+                    formControlName="lastName"
+                    data-cy="lastname"
+                  />
+                  @if (lastNameRef.invalid && (lastNameRef.dirty || lastNameRef.touched)) {
+                    <div class="mt-1">
+                      @if (lastNameRef?.errors?.required) {
+                        <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Se requieren los apellidos.</small>
+                      }
+                      @if (lastNameRef?.errors?.maxlength) {
+                        <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Máximo 50 caracteres.</small>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="mb-4">
+                @let emailRef = settingsForm.get('email')!;
+                <label class="form-label fw-bold text-secondary" for="email">
+                  <fa-icon icon="envelope" class="me-1 text-primary"></fa-icon>
+                  <span jhiTranslate="global.form.email.label">Correo electrónico</span>
+                </label>
+                <input
+                  type="email"
+                  class="form-control form-control-lg border-light shadow-sm"
+                  id="email"
+                  name="email"
+                  placeholder="{{ 'global.form.email.placeholder' | translate }}"
+                  formControlName="email"
+                  data-cy="email"
+                />
+                @if (emailRef.invalid && (emailRef.dirty || emailRef.touched)) {
+                  <div class="mt-1">
+                    @if (emailRef?.errors?.required) {
+                      <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> El correo es obligatorio.</small>
+                    }
+                    @if (emailRef?.errors?.email) {
+                      <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Formato de correo inválido.</small>
+                    }
+                  </div>
+                }
+              </div>
+
+              @if (languages && languages.length > 0) {
+                <div class="mb-4">
+                  <label class="form-label fw-bold text-secondary" for="langKey">
+                    <fa-icon icon="language" class="me-1 text-primary"></fa-icon>
+                    <span jhiTranslate="settings.form.language">Idioma</span>
+                  </label>
+                  <select
+                    class="form-select form-select-lg border-light shadow-sm"
+                    id="langKey"
+                    name="langKey"
+                    formControlName="langKey"
+                    data-cy="langKey"
+                  >
+                    @for (language of languages; track $index) {
+                      <option [value]="language">{{ language | findLanguageFromKey }}</option>
+                    }
+                  </select>
+                </div>
+              }
+
+              <div class="mt-5 d-flex justify-content-end">
+                <button
+                  type="submit"
+                  [disabled]="settingsForm.invalid"
+                  class="btn btn-primary btn-lg fw-bold px-5 rounded-pill shadow-sm"
+                  data-cy="submit"
+                >
+                  <fa-icon icon="save" class="me-2"></fa-icon>
+                  <span jhiTranslate="settings.form.button">Guardar Cambios</span>
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
     </div>
   </div>
 </div>

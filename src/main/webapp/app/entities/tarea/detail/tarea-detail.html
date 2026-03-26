@@ -58,6 +58,7 @@
           }
         </div>
       </div>
+
       @if (!isProfesorOrAdmin) {
         <div class="entrega-alumno-zona mt-5">
           @if (miEntrega() && !mostrarFormularioEntrega()) {
@@ -81,11 +82,14 @@
                   </p>
                 }
 
-                @if (miEntrega()!.nota) {
+                @if (miEntrega()!.nota !== null && miEntrega()!.nota !== undefined) {
                   <hr class="border-success opacity-25 my-3" />
                   <div class="bg-white bg-opacity-75 p-3 rounded-3 shadow-sm">
                     <p class="mb-1 text-dark">
-                      <strong>Nota del profesor:</strong> <span class="badge bg-success fs-6 ms-2">{{ miEntrega()!.nota }} / 10</span>
+                      <strong>Nota del profesor:</strong>
+                      <span class="badge fs-6 ms-2" [ngClass]="miEntrega()!.nota! < 5 ? 'bg-danger' : 'bg-success'">
+                        {{ miEntrega()!.nota }} / 10
+                      </span>
                     </p>
                     <p class="mb-0 small text-secondary fst-italic">"{{ miEntrega()!.feedbackProfesor || 'Buen trabajo.' }}"</p>
                   </div>
@@ -151,7 +155,6 @@
           }
         </div>
       }
-      2qw2
 
       @if (isProfesorOrAdmin) {
         <div class="entregas-seccion mt-5 bg-white rounded-4 shadow-sm border p-4">
@@ -167,6 +170,7 @@
                   <tr>
                     <th>Alumno</th>
                     <th>Estado</th>
+                    <th>Nota</th>
                     <th>Fecha de Entrega</th>
                     <th>Archivo</th>
                     <th class="text-end">Acciones</th>
@@ -180,13 +184,29 @@
                       </td>
                       <td>
                         @if (item.entregado) {
-                          <span class="badge bg-success rounded-pill fw-bold">
-                            <fa-icon icon="check-circle" class="me-1"></fa-icon> ENTREGADO
+                          <span
+                            class="badge rounded-pill fw-bold"
+                            [ngClass]="item.entrega?.estado === 'CALIFICADO' ? 'bg-success' : 'bg-info'"
+                          >
+                            <fa-icon
+                              [icon]="item.entrega?.estado === 'CALIFICADO' ? 'check-double' : 'check-circle'"
+                              class="me-1"
+                            ></fa-icon>
+                            {{ item.entrega?.estado === 'CALIFICADO' ? 'CALIFICADO' : 'ENTREGADO' }}
                           </span>
                         } @else {
                           <span class="badge bg-danger rounded-pill fw-bold">
                             <fa-icon icon="times-circle" class="me-1"></fa-icon> PENDIENTE
                           </span>
+                        }
+                      </td>
+                      <td>
+                        @if (item.entregado && item.entrega?.nota !== null && item.entrega?.nota !== undefined; as nota) {
+                          <span class="fw-bold" [ngClass]="item.entrega!.nota! < 5 ? 'text-danger' : 'text-success'">
+                            {{ item.entrega!.nota }} / 10
+                          </span>
+                        } @else {
+                          <span class="text-muted small">Sin nota</span>
                         }
                       </td>
                       <td>
@@ -204,7 +224,7 @@
                             class="btn btn-outline-primary btn-sm rounded-pill"
                             (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
                           >
-                            <fa-icon icon="download" class="me-1"></fa-icon> Descargar ZIP/PDF
+                            <fa-icon icon="download" class="me-1"></fa-icon> Archivo
                           </button>
                         } @else {
                           <span class="text-muted fst-italic small">N/A</span>
@@ -212,9 +232,12 @@
                       </td>
                       <td class="text-end">
                         @if (item.entregado && item.entrega) {
-                          <a [routerLink]="['/entrega', item.entrega.id, 'edit']" class="btn btn-outline-secondary btn-sm rounded-pill">
-                            <fa-icon icon="pencil-alt"></fa-icon> Calificar
-                          </a>
+                          <button
+                            class="btn btn-primary btn-sm rounded-pill fw-bold px-3 shadow-sm"
+                            (click)="abrirModalCalificacion(item.entrega, modalCalificacion)"
+                          >
+                            <fa-icon icon="star" class="me-1"></fa-icon> Calificar
+                          </button>
                         } @else {
                           <button class="btn btn-sm btn-light rounded-pill" disabled>Esperando</button>
                         }
@@ -235,3 +258,89 @@
     }
   </div>
 </div>
+
+<ng-template #modalCalificacion let-modal>
+  <div class="modal-header bg-light border-bottom-0 pb-0">
+    <h4 class="modal-title fw-bold text-dark" id="modal-calificacion">
+      <fa-icon icon="award" class="me-2 text-primary"></fa-icon> Calificar Tarea
+    </h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+
+  <div class="modal-body pt-4">
+    @if (entregaACalificar(); as entrega) {
+      <div
+        class="mb-4 bg-primary bg-opacity-10 p-3 rounded-4 border border-primary border-opacity-25 d-flex justify-content-between align-items-center"
+      >
+        <div>
+          <p class="mb-1 text-secondary small text-uppercase fw-bold">Alumno</p>
+          <p class="mb-0 fw-bold text-dark fs-5">{{ entrega.alumno?.login }}</p>
+        </div>
+        <div class="text-end">
+          <p class="mb-1 text-secondary small text-uppercase fw-bold">Fecha de entrega</p>
+          <p class="mb-0 fw-bold text-dark">{{ entrega.fechaEntrega | formatMediumDatetime }}</p>
+        </div>
+      </div>
+
+      <form name="calificacionForm" role="form" novalidate>
+        <div class="row mb-4">
+          <div class="col-md-6 offset-md-3">
+            <label class="form-label fw-bold text-center w-100" for="field_nota">Nota (sobre 10)</label>
+            <div class="input-group input-group-lg shadow-sm">
+              <input
+                type="number"
+                class="form-control text-center fw-bold fs-3"
+                [ngClass]="notaTemporal()! < 5 ? 'text-danger' : 'text-success'"
+                name="nota"
+                id="field_nota"
+                [ngModel]="notaTemporal()"
+                (ngModelChange)="notaTemporal.set($event)"
+                min="0"
+                max="10"
+                step="0.5"
+                placeholder="0.0"
+              />
+              <span class="input-group-text bg-white fw-bold text-muted">/ 10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold" for="field_feedback">Comentarios para el alumno (Opcional)</label>
+          <textarea
+            class="form-control rounded-3 bg-light shadow-sm"
+            name="feedback"
+            id="field_feedback"
+            rows="4"
+            [ngModel]="feedbackTemporal()"
+            (ngModelChange)="feedbackTemporal.set($event)"
+            placeholder="Escribe aquí si el alumno lo ha hecho bien, qué debe mejorar..."
+          ></textarea>
+        </div>
+      </form>
+    }
+  </div>
+
+  <div class="modal-footer bg-light border-top-0 pt-0">
+    <button
+      type="button"
+      class="btn btn-outline-secondary rounded-pill fw-bold px-4"
+      (click)="modal.dismiss('cancel')"
+      [disabled]="isSavingCalificacion()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary rounded-pill fw-bold px-5 shadow-sm"
+      (click)="guardarCalificacion(modal)"
+      [disabled]="isSavingCalificacion() || notaTemporal() === null"
+    >
+      @if (isSavingCalificacion()) {
+        <fa-icon icon="sync" animation="spin" class="me-2"></fa-icon> Guardando...
+      } @else {
+        <fa-icon icon="save" class="me-2"></fa-icon> Guardar Calificación
+      }</button
+    >s
+  </div>
+</ng-template>
