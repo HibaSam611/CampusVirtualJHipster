@@ -70,6 +70,8 @@ import {
   faCheckDouble,
   faClock,
   faFileUpload,
+  faAward,
+  faStar,
   faMousePointer,
   faUserCog,
   faLanguage,
@@ -154,5 +156,7 @@ export const fontAwesomeIcons = [
   faUserCog,
   faLanguage,
   faSignature,
+  faAward,
+  faStar,
   // jhipster-needle-add-icon-import
 ];

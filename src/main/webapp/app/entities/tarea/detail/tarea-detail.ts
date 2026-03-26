@@ -2,9 +2,11 @@
 import { Component, inject, input, OnInit, computed, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms'; // 🌟 NUEVO: Para los inputs de la nota
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal'; // 🌟 NUEVO: Para la ventana emergente
 
 import { DataUtils } from 'app/core/util/data-util.service';
 import { Alert } from 'app/shared/alert/alert';
@@ -17,11 +19,12 @@ import { EntregaUpdate } from '../../entrega/update/entrega-update';
 
 import { EntregaService } from '../../entrega/service/entrega.service';
 import { IEntrega } from '../../entrega/entrega.model';
+import { EstadoEntrega } from 'app/entities/enumerations/estado-entrega.model'; // 🌟 NUEVO: Para cambiar el estado
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { UserService } from 'app/entities/user/service/user.service';
 import { IUser } from 'app/entities/user/user.model';
 import { HttpClient } from '@angular/common/http';
-import dayjs from 'dayjs/esm'; // IMPORTANTE PARA CALCULAR LOS TIEMPOS
+import dayjs from 'dayjs/esm';
 
 interface DashboardEntrega {
   alumno: IUser;
@@ -44,6 +47,7 @@ interface DashboardEntrega {
     RouterLink,
     FormatMediumDatetimePipe,
     EntregaUpdate,
+    FormsModule,
   ],
 })
 export class TareaDetail implements OnInit {
@@ -55,6 +59,11 @@ export class TareaDetail implements OnInit {
   miEntrega = signal<IEntrega | null>(null);
   entregas = signal<IEntrega[]>([]);
   todosLosAlumnos = signal<IUser[]>([]);
+
+  entregaACalificar = signal<IEntrega | null>(null);
+  notaTemporal = signal<number | null>(null);
+  feedbackTemporal = signal<string | null>(null);
+  isSavingCalificacion = signal(false);
 
   dashboardEntregas = computed<DashboardEntrega[]>(() => {
     const entregasActuales = this.entregas();
@@ -73,6 +82,7 @@ export class TareaDetail implements OnInit {
   protected entregaService = inject(EntregaService);
   protected applicationConfigService = inject(ApplicationConfigService);
   protected userService = inject(UserService);
+  protected modalService = inject(NgbModal); // 🌟 NUEVO
   private readonly http = inject(HttpClient);
 
   constructor() {
@@ -113,10 +123,8 @@ export class TareaDetail implements OnInit {
   }
 
   cargarMiEntrega(tareaId: number, miLogin: string): void {
-    // 🔥 ARREGLO 403: Pedimos SOLO las de esta tarea para que la seguridad de JHipster no nos bloquee
     this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe(res => {
       const entregasDeEstaTarea = res.body ?? [];
-
       const laMia = entregasDeEstaTarea.find(e => e.alumno?.login === miLogin);
       if (laMia) {
         this.miEntrega.set(laMia);
@@ -126,7 +134,6 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  // 🔥 NUEVO: Función que calcula si hay retraso o antelación
   getEstadoTiempo(): { mensaje: string; color: string; icono: string; retraso: boolean } | null {
     const entrega = this.miEntrega();
     const tarea = this.tarea();
@@ -138,13 +145,11 @@ export class TareaDetail implements OnInit {
     const diffMinutos = fEntrega.diff(fLimite, 'minute');
 
     if (diffMinutos > 0) {
-      // Entregó tarde
       const dias = Math.floor(diffMinutos / 1440);
       const horas = Math.floor((diffMinutos % 1440) / 60);
       const texto = dias > 0 ? `${dias} días y ${horas}h` : `${horas}h y ${diffMinutos % 60}m`;
       return { mensaje: `Entregado con retraso (${texto})`, color: 'text-danger', icono: 'exclamation-circle', retraso: true };
     } else {
-      // Entregó a tiempo
       const antelacion = Math.abs(diffMinutos);
       const dias = Math.floor(antelacion / 1440);
       const horas = Math.floor((antelacion % 1440) / 60);
@@ -159,7 +164,6 @@ export class TareaDetail implements OnInit {
 
   ocultarFormulario(): void {
     this.mostrarFormularioEntrega.set(false);
-
     const tareaActual = this.tarea();
     if (tareaActual?.id) {
       if (this.isProfesorOrAdmin) {
@@ -187,19 +191,42 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  anularMiEntrega(): void {
-    const entregaActual = this.miEntrega();
-    if (!entregaActual || !entregaActual.id) return;
+  abrirModalCalificacion(entrega: IEntrega, modalContent: any): void {
+    this.entregaACalificar.set(entrega);
+    this.notaTemporal.set(entrega.nota ?? null);
+    this.feedbackTemporal.set(entrega.feedbackProfesor ?? null);
 
-    if (confirm('¿Estás seguro de que quieres anular esta entrega? Se borrará tu archivo actual y tendrás que volver a subirlo.')) {
-      this.entregaService.delete(entregaActual.id).subscribe({
-        next: () => {
-          this.miEntrega.set(null);
-          this.mostrarFormularioEntrega.set(true); // Le abre el formulario automáticamente
-        },
-        error: () => alert('Hubo un error al intentar anular la entrega. Inténtalo de nuevo.'),
-      });
-    }
+    this.modalService.open(modalContent, { ariaLabelledBy: 'modal-calificacion', centered: true, backdrop: 'static', size: 'lg' });
+  }
+
+  guardarCalificacion(modal: any): void {
+    const entrega = this.entregaACalificar();
+    if (!entrega || !entrega.id) return;
+
+    this.isSavingCalificacion.set(true);
+
+    const entregaActualizada: IEntrega = {
+      ...entrega,
+      nota: this.notaTemporal(),
+      feedbackProfesor: this.feedbackTemporal(),
+      estado: this.notaTemporal() !== null ? EstadoEntrega.CALIFICADO : entrega.estado,
+    };
+
+    this.entregaService.update(entregaActualizada).subscribe({
+      next: () => {
+        this.isSavingCalificacion.set(false);
+        modal.close();
+
+        const tareaActual = this.tarea();
+        if (tareaActual?.id) {
+          this.cargarDatosProfesor(tareaActual.id);
+        }
+      },
+      error: () => {
+        this.isSavingCalificacion.set(false);
+        alert('Hubo un error al intentar guardar la calificación.');
+      },
+    });
   }
 
   byteSize(base64String: string): string {

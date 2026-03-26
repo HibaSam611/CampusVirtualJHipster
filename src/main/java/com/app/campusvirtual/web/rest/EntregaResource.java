@@ -79,7 +79,7 @@ public class EntregaResource {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER')")
     public ResponseEntity<EntregaDTO> updateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody EntregaDTO entregaDTO
@@ -103,7 +103,7 @@ public class EntregaResource {
     }
 
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER')")
     public ResponseEntity<EntregaDTO> partialUpdateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody EntregaDTO entregaDTO
