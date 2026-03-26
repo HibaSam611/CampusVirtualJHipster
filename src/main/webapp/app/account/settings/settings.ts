@@ -8,12 +8,13 @@ import { Account } from 'app/core/auth/account.model';
 import { AccountService } from 'app/core/auth/account.service';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { FindLanguageFromKeyPipe, TranslateDirective } from 'app/shared/language';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 const initialAccount: Account = {} as Account;
 
 @Component({
   selector: 'jhi-settings',
-  imports: [TranslateDirective, TranslateModule, FindLanguageFromKeyPipe, AlertError, ReactiveFormsModule],
+  imports: [TranslateDirective, TranslateModule, FindLanguageFromKeyPipe, AlertError, ReactiveFormsModule, FaIconComponent],
   templateUrl: './settings.html',
 })
 export default class Settings implements OnInit {
