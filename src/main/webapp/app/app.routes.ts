@@ -17,6 +17,11 @@ const routes: Routes = [
     title: 'MELIT | Calendario',
   },
   {
+    path: 'calificaciones',
+    loadComponent: () => import('./entities/calificaciones/calificaciones'),
+    title: 'Calificaciones',
+  },
+  {
     path: 'admin',
     data: {
       authorities: [Authority.ADMIN],

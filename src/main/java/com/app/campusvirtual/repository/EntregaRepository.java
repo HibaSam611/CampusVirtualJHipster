@@ -44,5 +44,25 @@ public interface EntregaRepository extends JpaRepository<Entrega, Long>, JpaSpec
     @Query("select e from Entrega e where e.alumno.login = :login")
     Page<Entrega> findByAlumnoLogin(@Param("login") String login, Pageable pageable);
 
+    // =========================================================================
+    // NUEVAS CONSULTAS PARA EL MÓDULO DE CALIFICACIONES
+    // =========================================================================
+
+    /**
+     * PARA EL ALUMNO: Obtiene todas las entregas (notas) de un alumno específico dentro de un curso concreto.
+     * Hace los JOIN FETCH para evitar el problema N+1 al mapear a DTO.
+     */
+    @Query(
+        "SELECT e FROM Entrega e LEFT JOIN FETCH e.tarea t LEFT JOIN FETCH e.alumno a WHERE a.login = :login AND t.tema.curso.id = :cursoId"
+    )
+    List<Entrega> findAllByAlumnoLoginAndCursoId(@Param("login") String login, @Param("cursoId") Long cursoId);
+
+    /**
+     * PARA EL PROFESOR: Obtiene todas las entregas (notas) de todos los alumnos dentro de un curso concreto.
+     * Ideal para montar la tabla general de calificaciones del profesor.
+     */
+    @Query("SELECT e FROM Entrega e LEFT JOIN FETCH e.tarea t LEFT JOIN FETCH e.alumno a WHERE t.tema.curso.id = :cursoId")
+    List<Entrega> findAllByCursoId(@Param("cursoId") Long cursoId);
+
     boolean existsByRutaArchivoAndAlumno_Login(String rutaArchivo, String login);
 }
