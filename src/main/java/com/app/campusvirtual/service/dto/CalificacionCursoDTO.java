@@ -10,6 +10,7 @@ public class CalificacionCursoDTO implements Serializable {
     private String nombreCurso;
     private List<CalificacionTareaDTO> tareas = new ArrayList<>();
     private Double notaMedia;
+    private String nombreAlumno;
 
     // Método para calcular la media al vuelo
     public void calcularMedia() {
@@ -59,5 +60,13 @@ public class CalificacionCursoDTO implements Serializable {
 
     public void setNotaMedia(Double notaMedia) {
         this.notaMedia = notaMedia;
+    }
+
+    public String getNombreAlumno() {
+        return nombreAlumno;
+    }
+
+    public void setNombreAlumno(String nombreAlumno) {
+        this.nombreAlumno = nombreAlumno;
     }
 }
