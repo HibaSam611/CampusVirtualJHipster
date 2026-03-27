@@ -76,6 +76,14 @@ import {
   faUserCog,
   faLanguage,
   faSignature,
+  faCircleNotch,
+  faChartLine,
+  faExclamationTriangle,
+  faHourglassHalf,
+  faUserSlash,
+  faFolderPlus,
+  faHistory,
+
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -158,5 +166,12 @@ export const fontAwesomeIcons = [
   faSignature,
   faAward,
   faStar,
+  faCircleNotch,
+  faChartLine,
+  faExclamationTriangle,
+  faHourglassHalf,
+  faUserSlash,
+  faFolderPlus,
+  faHistory,
   // jhipster-needle-add-icon-import
 ];
