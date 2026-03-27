@@ -211,7 +211,7 @@
           @if (misCursosAlumno().length > 0) {
             @for (curso of misCursosAlumno(); track curso.id) {
               <div class="col-md-4">
-                <a [routerLink]="['/curso', curso.id, 'view']" class="card dashboard-card h-100 border-0 shadow-sm text-decoration-none">
+                <a [routerLink]="['/cursos', curso.id, 'view']" class="card dashboard-card h-100 border-0 shadow-sm text-decoration-none">
                   <div class="curso-cover bg-gradient-primary rounded-top-4"></div>
                   <div class="card-body p-4">
                     <h5 class="fw-bold text-dark mb-1">{{ curso.nombre }}</h5>
@@ -321,7 +321,7 @@
                 @for (curso of misCursosProfesor(); track curso.id) {
                   <div class="col-md-6">
                     <a
-                      [routerLink]="['/curso', curso.id, 'view']"
+                      [routerLink]="['/cursos', curso.id, 'view']"
                       class="card dashboard-card h-100 border-0 shadow-sm text-decoration-none"
                     >
                       <div class="curso-cover bg-gradient-info rounded-top-4"></div>
