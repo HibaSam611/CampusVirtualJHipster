@@ -1,112 +1,379 @@
-<div class="home-wrapper">
-  <section class="hero-section">
+<div class="home-wrapper bg-light min-vh-100 pb-5">
+  <section class="hero-compact shadow-sm">
     <video class="hero-video" autoplay muted loop playsinline>
       <source src="content/videos/hero.mp4" type="video/mp4" />
     </video>
     <div class="hero-overlay"></div>
 
-    <div class="hero-content">
-      <p class="hero-eyebrow">Campus Virtual MELIT</p>
-      <h1 class="hero-title">
-        Bienvenido,<br />
-        <span class="hero-name">{{ account()?.login }}</span>
-      </h1>
-      <p class="hero-subtitle">
-        @if (isAdmin()) {
-          Panel de Administración
-        } @else if (isProfesor()) {
-          Gestiona tus cursos y alumnos
-        } @else {
-          Tu espacio de aprendizaje te está esperando
-        }
-      </p>
+    <div class="container h-100 position-relative z-2">
+      <div class="d-flex h-100 align-items-center justify-content-between">
+        <div class="welcome-text text-white">
+          <p class="eyebrow mb-1 opacity-75 text-uppercase tracking-wider small fw-bold">Campus Virtual MELIT</p>
+          <h1 class="display-5 fw-bold mb-0">
+            Hola, <span class="text-info">{{ account()?.firstName || account()?.login }}</span> 👋
+          </h1>
+        </div>
+
+        <div class="user-profile d-none d-md-block text-end">
+          <img
+            src="content/images/avatar-default.webp"
+            alt="Avatar"
+            class="rounded-circle shadow-lg border border-3 border-white object-fit-cover"
+            width="70"
+            height="70"
+          />
+        </div>
+      </div>
     </div>
   </section>
 
-  @if (isAdmin()) {
-    <section class="dashboard-section" id="admin-features">
-      <div class="dashboard-header">
-        <h2>Panel de Administración</h2>
-        <p>Gestiona usuarios y roles de la plataforma</p>
-      </div>
-      <div class="dashboard-grid">
-        <a routerLink="/user-management" class="dashboard-card">
-          <div class="dashboard-icon">👥</div>
-          <h3>Gestión de Usuarios</h3>
-          <p>Crea usuarios y asigna roles de profesor o alumno</p>
-          <span class="dashboard-action">Gestionar →</span>
-        </a>
-        <a routerLink="/cursos/otros-cursos" class="dashboard-card">
-          <div class="dashboard-icon">📚</div>
-          <h3>Todos los Cursos</h3>
-          <p>Supervisa todos los cursos de la plataforma</p>
-          <span class="dashboard-action">Ver cursos →</span>
-        </a>
-      </div>
-    </section>
-  }
+  @if (isLoading()) {
+    <div class="d-flex justify-content-center align-items-center py-5 mt-5 spinner-dash">
+      <fa-icon icon="circle-notch" animation="spin" class="fs-1 text-primary"></fa-icon>
+      <span class="ms-3 fs-5 text-muted fw-bold">Cargando tu espacio...</span>
+    </div>
+  } @else {
+    @if (isAdmin()) {
+      <div class="container mt-5 admin-dashboard">
+        <h4 class="fw-bold text-dark mb-3"><fa-icon icon="chart-line" class="text-primary me-2"></fa-icon> Estado del Sistema</h4>
+        <div class="row g-3 mb-5">
+          <div class="col-md-4">
+            <div class="bg-white p-4 rounded-4 shadow-sm border d-flex align-items-center gap-4 h-100">
+              <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary fs-2">
+                <fa-icon icon="users"></fa-icon>
+              </div>
+              <div>
+                <p class="text-muted mb-0 fw-bold text-uppercase small">Usuarios Totales</p>
+                <h2 class="fw-bold text-dark mb-0">{{ totalUsuarios() }}</h2>
+                <a routerLink="/user-management" class="text-decoration-none small text-primary fw-bold">Gestionar →</a>
+              </div>
+            </div>
+          </div>
 
-  @if (isProfesor()) {
-    <section class="dashboard-section" id="profesor-features">
-      <div class="dashboard-header">
-        <h2>Tu espacio de profesor</h2>
-        <p>Gestiona tus cursos, tareas y alumnos</p>
-      </div>
-      <div class="dashboard-grid">
-        <a routerLink="/cursos/mis-cursos" class="dashboard-card">
-          <div class="dashboard-icon">📚</div>
-          <h3>Mis Cursos</h3>
-          <p>Crea y gestiona tus cursos, temas y materiales</p>
-          <span class="dashboard-action">Ver cursos →</span>
-        </a>
-        <a routerLink="/calificaciones" class="dashboard-card">
-          <div class="dashboard-icon">📝</div>
-          <h3>Calificaciones</h3>
-          <p>Revisa todas las notas de tus alumnos</p>
-          <span class="dashboard-action">Ver notas →</span>
-        </a>
-        <a routerLink="/chats" class="dashboard-card">
-          <div class="dashboard-icon">💬</div>
-          <h3>Chats</h3>
-          <p>Comunícate con tus alumnos por curso</p>
-          <span class="dashboard-action">Abrir chats →</span>
-        </a>
-      </div>
-    </section>
-  }
+          <div class="col-md-4">
+            <div class="bg-white p-4 rounded-4 shadow-sm border d-flex align-items-center gap-4 h-100">
+              <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success fs-2">
+                <fa-icon icon="book"></fa-icon>
+              </div>
+              <div>
+                <p class="text-muted mb-0 fw-bold text-uppercase small">Cursos Activos</p>
+                <h2 class="fw-bold text-dark mb-0">{{ totalCursos() }}</h2>
+                Por esto: <a routerLink="/cursos" class="text-decoration-none small text-success fw-bold">Ver todos →</a>
+              </div>
+            </div>
+          </div>
 
-  @if (isAlumno()) {
-    <section class="dashboard-section" id="alumno-features">
-      <div class="dashboard-header">
-        <h2>Tu espacio de aprendizaje</h2>
-        <p>Accede a tus cursos, tareas y calificaciones</p>
+          <div class="col-md-4">
+            <div class="bg-white p-4 rounded-4 shadow-sm border d-flex align-items-center gap-4 h-100">
+              <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info fs-2">
+                <fa-icon icon="chalkboard-teacher"></fa-icon>
+              </div>
+              <div>
+                <p class="text-muted mb-0 fw-bold text-uppercase small">Total Profesores</p>
+                <h2 class="fw-bold text-dark mb-0">{{ totalProfesores() }}</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-actions mb-5 bg-white p-4 rounded-4 shadow-sm border">
+          <h5 class="fw-bold text-dark mb-4 border-bottom pb-3">
+            <fa-icon icon="plus" class="text-primary me-2"></fa-icon> Acciones Rápidas de Gestión
+          </h5>
+          <div class="d-flex flex-wrap gap-3">
+            <a routerLink="/user-management/new" class="btn btn-primary rounded-pill fw-bold px-4 py-2">
+              <fa-icon icon="user-plus" class="me-2"></fa-icon> Nuevo Usuario
+            </a>
+            <a routerLink="/cursos/new" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
+              <fa-icon icon="folder-plus" class="me-2"></fa-icon> Nuevo Curso
+            </a>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
+              <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
+                <fa-icon icon="history" class="text-warning me-2"></fa-icon> Últimos usuarios registrados
+              </h5>
+
+              @if (recientesUsuarios().length > 0) {
+                <div class="table-responsive">
+                  <table class="table table-striped table-borderless align-middle mb-0 small">
+                    <thead class="table-light text-uppercase fw-bold text-muted" style="font-size: 0.75rem">
+                      <tr>
+                        <th>Login</th>
+                        <th>Fecha Registro</th>
+                        <th>Rol Principal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (user of recientesUsuarios(); track user.id) {
+                        <tr>
+                          <td class="fw-bold text-dark">{{ user.login }}</td>
+                          <td>{{ user.createdDate | date: 'dd/MM/yyyy HH:mm' }}</td>
+                          <td>
+                            @if (user.authorities?.includes('ROLE_ADMIN')) {
+                              <span class="badge bg-danger rounded-pill">Admin</span>
+                            } @else if (user.authorities?.includes('ROLE_PROFESOR')) {
+                              <span class="badge bg-primary rounded-pill">Profesor</span>
+                            } @else if (user.authorities?.includes('ROLE_USER')) {
+                              <span class="badge bg-success rounded-pill">Alumno</span>
+                            } @else {
+                              <span class="badge bg-secondary rounded-pill">Sin Rol</span>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="text-center py-4 text-muted">No hay registros recientes.</div>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
+              <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
+                <fa-icon icon="exclamation-triangle" class="text-danger me-2"></fa-icon> Atención Requerida
+              </h5>
+
+              <div class="d-flex flex-column gap-3">
+                <div
+                  class="alert-box border rounded-3 p-3 bg-gradient-light"
+                  [ngClass]="alertasCursosSinProfe().length > 0 ? 'border-warning bg-warning bg-opacity-10' : 'border-light bg-light'"
+                >
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-bold mb-0" [ngClass]="alertasCursosSinProfe().length > 0 ? 'text-warning' : 'text-muted'">
+                      <fa-icon icon="chalkboard-teacher" class="me-2"></fa-icon> Cursos sin Profesor asignado
+                    </h6>
+                    <span class="badge rounded-pill fs-7" [ngClass]="alertasCursosSinProfe().length > 0 ? 'bg-warning' : 'bg-success'">
+                      {{ alertasCursosSinProfe().length }}
+                    </span>
+                  </div>
+                  @if (alertasCursosSinProfe().length > 0) {
+                    <ul class="list-unstyled mb-0 small text-muted text-opacity-75 ps-4">
+                      @for (curso of alertasCursosSinProfe() | slice: 0 : 3; track curso.id) {
+                        <li>
+                          •
+                          <a [routerLink]="['/cursos', curso.id, 'edit']" class="text-decoration-none text-dark fw-bold">{{
+                            curso.nombre
+                          }}</a>
+                        </li>
+                      }
+                      @if (alertasCursosSinProfe().length > 3) {
+                        <li>y {{ alertasCursosSinProfe().length - 3 }} más...</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="small text-success mb-0 ps-4">Todos los cursos tienen profesor.</p>
+                  }
+                </div>
+
+                <div
+                  class="alert-box border rounded-3 p-3 bg-gradient-light"
+                  [ngClass]="alertasUsuariosSinRol().length > 0 ? 'border-danger bg-danger bg-opacity-10' : 'border-light bg-light'"
+                >
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-bold mb-0" [ngClass]="alertasUsuariosSinRol().length > 0 ? 'text-danger' : 'text-muted'">
+                      <fa-icon icon="user-slash" class="me-2"></fa-icon> Usuarios sin Rol (ROLE_USER, etc.)
+                    </h6>
+                    <span class="badge rounded-pill fs-7" [ngClass]="alertasUsuariosSinRol().length > 0 ? 'bg-danger' : 'bg-success'">
+                      {{ alertasUsuariosSinRol().length }}
+                    </span>
+                  </div>
+                  @if (alertasUsuariosSinRol().length > 0) {
+                    <p class="small text-danger mb-0 ps-4 fw-bold">
+                      Atención: Hay {{ alertasUsuariosSinRol().length }} usuarios que no podrán entrar a la plataforma.
+                    </p>
+                    Por esto: <a routerLink="/admin/user-management" class="small ps-4 fw-bold">Asignar roles →</a>
+                  } @else {
+                    <p class="small text-success mb-0 ps-4">Todos los usuarios tienen rol asignado.</p>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="dashboard-grid">
-        <a routerLink="/cursos/mis-cursos" class="dashboard-card">
-          <div class="dashboard-icon">📚</div>
-          <h3>Mis Cursos</h3>
-          <p>Accede a los cursos en los que estás matriculado</p>
-          <span class="dashboard-action">Ver mis cursos →</span>
-        </a>
-        <a routerLink="/cursos/otros-cursos" class="dashboard-card">
-          <div class="dashboard-icon">🔍</div>
-          <h3>Otros Cursos</h3>
-          <p>Explora y matricúlate en nuevos cursos</p>
-          <span class="dashboard-action">Explorar →</span>
-        </a>
-        <a routerLink="/calificaciones" class="dashboard-card">
-          <div class="dashboard-icon">📊</div>
-          <h3>Calificaciones</h3>
-          <p>Consulta tus notas y feedback de profesores</p>
-          <span class="dashboard-action">Ver notas →</span>
-        </a>
-        <a routerLink="/chats" class="dashboard-card">
-          <div class="dashboard-icon">💬</div>
-          <h3>Chats</h3>
-          <p>Comunícate con tus profesores y compañeros</p>
-          <span class="dashboard-action">Abrir chats →</span>
-        </a>
+      <div class="container mt-5 admin-dashboard"></div>
+    }
+    @if (isAlumno()) {
+      <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+          <h3 class="fw-bold text-dark mb-0"><fa-icon icon="book-open" class="text-primary me-2"></fa-icon> Continuar estudiando</h3>
+          <a routerLink="/cursos/mis-cursos" class="text-decoration-none fw-bold small text-primary">Ver todos →</a>
+        </div>
+
+        <div class="row g-4 mb-5">
+          @if (misCursosAlumno().length > 0) {
+            @for (curso of misCursosAlumno(); track curso.id) {
+              <div class="col-md-4">
+                <a [routerLink]="['/curso', curso.id, 'view']" class="card dashboard-card h-100 border-0 shadow-sm text-decoration-none">
+                  <div class="curso-cover bg-gradient-primary rounded-top-4"></div>
+                  <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-1">{{ curso.nombre }}</h5>
+                    <p class="text-muted small mb-0">{{ curso.descripcion || 'Sin descripción' }}</p>
+                  </div>
+                </a>
+              </div>
+            }
+          } @else {
+            <div class="col-12">
+              <div class="bg-white p-5 rounded-4 shadow-sm text-center border">
+                <img src="content/images/empty-cursos.svg" alt="Sin cursos" height="150" class="mb-3" />
+                <h5 class="fw-bold text-dark">Aún no estás matriculado</h5>
+                <p class="text-muted">Explora el catálogo y apúntate a tu primer curso.</p>
+                <a routerLink="/cursos/otros-cursos" class="btn btn-primary rounded-pill fw-bold px-4">Explorar cursos</a>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
+              <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
+                <fa-icon icon="clock" class="text-warning me-2"></fa-icon> Tareas pendientes
+              </h5>
+
+              @if (tareasPendientes().length > 0) {
+                <div class="list-group list-group-flush">
+                  @for (tarea of tareasPendientes(); track tarea.id) {
+                    <a [routerLink]="['/tarea', tarea.id, 'view']" class="list-group-item list-group-item-action px-0 py-3 border-light">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="mb-1 fw-bold text-dark">{{ tarea.titulo }}</h6>
+                          @if (esRetrasada(tarea.fechaLimite)) {
+                            <small class="text-danger fw-bold">
+                              <fa-icon icon="exclamation-triangle" class="me-1"></fa-icon> Retrasada (Venció el
+                              {{ tarea.fechaLimite | formatMediumDatetime }})
+                            </small>
+                          } @else {
+                            <small class="text-warning fw-bold text-opacity-75">
+                              <fa-icon icon="hourglass-half" class="me-1"></fa-icon> Vence: {{ tarea.fechaLimite | formatMediumDatetime }}
+                            </small>
+                          }
+                        </div>
+                        <fa-icon icon="chevron-right" class="text-muted"></fa-icon>
+                      </div>
+                    </a>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-4">
+                  <img src="content/images/empty-tareas.svg" alt="Sin tareas" height="120" class="mb-3 opacity-75" />
+                  <h6 class="fw-bold text-dark">¡Todo al día!</h6>
+                  <p class="text-muted small mb-0">No tienes tareas pendientes sin entregar.</p>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
+              <div class="d-flex justify-content-between align-items-end border-bottom pb-3 mb-4">
+                <h5 class="fw-bold text-dark mb-0"><fa-icon icon="award" class="text-success me-2"></fa-icon> Últimas notas</h5>
+                <a routerLink="/calificaciones" class="text-decoration-none fw-bold small text-primary">Ver todas →</a>
+              </div>
+
+              @if (ultimasNotas().length > 0) {
+                <div class="list-group list-group-flush">
+                  @for (entrega of ultimasNotas(); track entrega.id) {
+                    <a
+                      [routerLink]="['/tarea', entrega.tarea?.id, 'view']"
+                      class="list-group-item list-group-item-action px-0 py-3 border-light"
+                    >
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="mb-1 fw-bold text-dark">{{ entrega.tarea?.titulo }}</h6>
+                          <small class="text-muted">Corregido el {{ entrega.fechaEntrega | formatMediumDatetime }}</small>
+                        </div>
+                        <span class="badge fs-6 rounded-pill" [ngClass]="entrega.nota! < 5 ? 'bg-danger' : 'bg-success'">
+                          {{ entrega.nota }} / 10
+                        </span>
+                      </div>
+                    </a>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-4">
+                  <img src="content/images/empty-notas.svg" alt="Sin notas" height="120" class="mb-3 opacity-75" />
+                  <h6 class="fw-bold text-dark">Buzón vacío</h6>
+                  <p class="text-muted small mb-0">Aún no has recibido ninguna calificación.</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
       </div>
-    </section>
+    }
+
+    @if (isProfesor()) {
+      <div class="container mt-5">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <h4 class="fw-bold text-dark mb-4"><fa-icon icon="chalkboard-teacher" class="text-primary me-2"></fa-icon> Tus Cursos</h4>
+            <div class="row g-4 mb-5">
+              @if (misCursosProfesor().length > 0) {
+                @for (curso of misCursosProfesor(); track curso.id) {
+                  <div class="col-md-6">
+                    <a
+                      [routerLink]="['/curso', curso.id, 'view']"
+                      class="card dashboard-card h-100 border-0 shadow-sm text-decoration-none"
+                    >
+                      <div class="curso-cover bg-gradient-info rounded-top-4"></div>
+                      <div class="card-body p-4">
+                        <h5 class="fw-bold text-dark mb-1">{{ curso.nombre }}</h5>
+                        <p class="text-muted small mb-0">Gestionar temas y materiales →</p>
+                      </div>
+                    </a>
+                  </div>
+                }
+              } @else {
+                <div class="col-12 text-center py-5 bg-white rounded-4 shadow-sm border">
+                  <p class="text-muted mb-0">Aún no tienes cursos asignados.</p>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
+              <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
+                <fa-icon icon="inbox" class="text-danger me-2"></fa-icon> Pendiente de Calificar
+              </h5>
+
+              @if (entregasParaCorregir().length > 0) {
+                <div class="list-group list-group-flush">
+                  @for (entrega of entregasParaCorregir(); track entrega.id) {
+                    <a
+                      [routerLink]="['/tarea', entrega.tarea?.id, 'view']"
+                      class="list-group-item list-group-item-action px-0 py-3 border-light"
+                    >
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="mb-1 fw-bold text-dark">{{ entrega.alumno?.login }}</h6>
+                          <small class="text-muted d-block text-truncate" style="max-width: 180px">{{ entrega.tarea?.titulo }}</small>
+                        </div>
+                        <span class="badge bg-danger rounded-pill">Corregir</span>
+                      </div>
+                    </a>
+                  }
+                </div>
+              } @else {
+                <div class="text-center py-4">
+                  <img src="content/images/empty-tareas.svg" alt="Todo corregido" height="120" class="mb-3 opacity-75" />
+                  <h6 class="fw-bold text-dark">¡Trabajo hecho!</h6>
+                  <p class="text-muted small mb-0">No tienes entregas pendientes de revisar.</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
   }
 </div>
