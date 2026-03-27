@@ -33,6 +33,7 @@ public class CalificacionService {
 
         CalificacionCursoDTO dto = new CalificacionCursoDTO();
         dto.setCursoId(cursoId);
+        dto.setNombreAlumno(alumnoLogin);
 
         if (!entregas.isEmpty()) {
             dto.setNombreCurso(entregas.get(0).getTarea().getTema().getCurso().getNombre());
@@ -75,7 +76,7 @@ public class CalificacionService {
                 CalificacionCursoDTO cursoDTO = new CalificacionCursoDTO();
                 cursoDTO.setCursoId(cursoId);
                 cursoDTO.setNombreCurso(entry.getValue().get(0).getTarea().getTema().getCurso().getNombre());
-                // Aquí podrías añadir el nombre del alumno al DTO si lo necesitas
+                cursoDTO.setNombreAlumno(entry.getKey());
                 cursoDTO.setTareas(entry.getValue().stream().map(this::mapToTareaDTO).collect(Collectors.toList()));
                 cursoDTO.calcularMedia();
                 return cursoDTO;

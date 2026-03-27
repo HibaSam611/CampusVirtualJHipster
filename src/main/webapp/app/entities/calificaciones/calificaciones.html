@@ -12,7 +12,7 @@
       } @else if (currentView() === 'ALUMNOS') {
         Alumnos: {{ cursoSeleccionado()?.nombre }}
       } @else {
-        Notas: {{ (alumnoDetalle() || notasAlumno())?.nombreAlumno }}
+        Notas: {{ (alumnoDetalle() || notasAlumno())?.nombreAlumno || 'Alumno' }}
       }
     </h3>
   </div>
@@ -44,7 +44,9 @@
         <tbody>
           @for (boletin of listaNotasProfesor(); track $index) {
             <tr>
-              <td class="ps-3 fw-bold">{{ boletin.nombreAlumno || 'Usuario' }}</td>
+              <td class="ps-3 fw-bold">
+                {{ boletin.nombreAlumno || 'Sin identificar' }}
+              </td>
               <td class="text-center">
                 <span class="badge" [class]="boletin.notaMedia >= 5 ? 'bg-success' : 'bg-danger'">
                   {{ boletin.notaMedia | number: '1.1-1' }}
