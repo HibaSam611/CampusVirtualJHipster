@@ -12,8 +12,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import tech.jhipster.web.util.PaginationUtil;
 
 /**
  * Service Implementation for managing {@link com.app.campusvirtual.domain.Curso}.
@@ -66,9 +70,9 @@ public class CursoService {
     }
 
     public Page<CursoDTO> findAllWithEagerRelationships(Pageable pageable) {
-    // cursoRepository devuelve Page<Curso>, y .map() lo convierte a Page<CursoDTO>
-    return cursoRepository.findAllWithEagerRelationships(pageable).map(cursoMapper::toDto);
-}
+        // cursoRepository devuelve Page<Curso>, y .map() lo convierte a Page<CursoDTO>
+        return cursoRepository.findAllWithEagerRelationships(pageable).map(cursoMapper::toDto);
+    }
 
     @Transactional(readOnly = true)
     public Optional<CursoDTO> findOne(Long id) {
@@ -86,7 +90,10 @@ public class CursoService {
             throw new RuntimeException("El profesor del curso no puede matricularse como alumno");
         }
 
-        boolean yaMatriculado = curso.getAlumnoses().stream().anyMatch(user -> user.getId().equals(alumno.getId()));
+        boolean yaMatriculado = curso
+            .getAlumnoses()
+            .stream()
+            .anyMatch(user -> user.getId().equals(alumno.getId()));
         if (yaMatriculado) {
             throw new RuntimeException("Ya estás matriculado en este curso");
         }
@@ -103,6 +110,13 @@ public class CursoService {
         curso.getAlumnoses().add(alumno);
         curso = cursoRepository.save(curso);
         return cursoMapper.toDto(curso);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CursoDTO> findCursosDisponibles(Pageable pageable) {
+        LOG.debug("Request to get cursos disponibles (no matriculados) para el usuario actual");
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new RuntimeException("Usuario no autenticado"));
+        return cursoRepository.findCursosNoMatriculados(login, pageable).map(cursoMapper::toDto);
     }
 
     public void delete(Long id) {

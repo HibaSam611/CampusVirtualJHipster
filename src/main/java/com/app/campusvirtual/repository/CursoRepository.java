@@ -47,4 +47,14 @@ public interface CursoRepository extends CursoRepositoryWithBagRelationships, Jp
     Optional<Curso> findOneWithToOneRelationships(@Param("id") Long id);
 
     Page<Curso> findByProfesorLogin(String login, Pageable pageable);
+
+    @Query(
+        value = "SELECT c FROM Curso c LEFT JOIN FETCH c.profesor WHERE c.id NOT IN " +
+            "(SELECT c2.id FROM Curso c2 JOIN c2.alumnoses a WHERE a.login = :login) " +
+            "AND (c.profesor IS NULL OR c.profesor.login <> :login)",
+        countQuery = "SELECT COUNT(c) FROM Curso c WHERE c.id NOT IN " +
+            "(SELECT c2.id FROM Curso c2 JOIN c2.alumnoses a WHERE a.login = :login) " +
+            "AND (c.profesor IS NULL OR c.profesor.login <> :login)"
+    )
+    Page<Curso> findCursosNoMatriculados(@Param("login") String login, Pageable pageable);
 }

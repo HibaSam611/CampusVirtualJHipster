@@ -32,6 +32,21 @@ export class CursosService {
   readonly cursos = computed(() =>
     (this.cursosResource.hasValue() ? this.cursosResource.value() : []).map(item => this.convertValueFromServer(item)),
   );
+  readonly cursosDisponiblesParams = signal<Record<string, string | number | boolean | readonly (string | number | boolean)[]> | undefined>(
+    undefined,
+  );
+
+  readonly cursosDisponiblesResource = httpResource<RestCurso[]>(() => {
+    const params = this.cursosDisponiblesParams();
+    if (!params) return undefined;
+    return { url: `${this.resourceUrl}/disponibles`, params };
+  });
+
+  readonly cursosDisponibles = computed(() =>
+    (this.cursosDisponiblesResource.hasValue() ? this.cursosDisponiblesResource.value() : []).map(item =>
+      this.convertValueFromServer(item),
+    ),
+  );
   protected readonly applicationConfigService = inject(ApplicationConfigService);
   protected readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/cursos');
 

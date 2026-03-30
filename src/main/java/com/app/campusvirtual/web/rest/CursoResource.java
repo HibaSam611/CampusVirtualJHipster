@@ -73,6 +73,15 @@ public class CursoResource {
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
+    @GetMapping("/disponibles")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<List<CursoDTO>> getCursosDisponibles(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
+        LOG.debug("REST request to get cursos disponibles para el usuario actual");
+        Page<CursoDTO> page = cursoService.findCursosDisponibles(pageable);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
     @GetMapping("/profesor/mis-cursos")
     public ResponseEntity<List<CursoDTO>> getMisCursos(
         CursoCriteria criteria,

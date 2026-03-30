@@ -24,7 +24,6 @@
   <jhi-alert-error />
   <jhi-alert />
 
-  <!-- MENSAJE DE ÉXITO -->
   @if (matriculacionExitosa()) {
     <div class="alerta-exito">
       {{ matriculacionExitosa() }}
@@ -33,7 +32,7 @@
 
   @if (cursos().length === 0) {
     <div class="sin-cursos">
-      <span>😕 No hay cursos disponibles</span>
+      <span> No hay cursos disponibles</span>
     </div>
   } @else {
     <div class="row g-4 mt-3">

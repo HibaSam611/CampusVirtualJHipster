@@ -68,7 +68,7 @@ export class OtrosCursos implements OnInit, OnDestroy {
 
   readonly router = inject(Router);
   protected readonly cursoService = inject(CursoService);
-  readonly isLoading = this.cursoService.cursosResource.isLoading;
+  readonly isLoading = this.cursoService.cursosDisponiblesResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
@@ -76,21 +76,18 @@ export class OtrosCursos implements OnInit, OnDestroy {
   protected readonly accountService = inject(AccountService);
 
   constructor() {
-    // Sincronizar headers (total de items para paginación)
     effect(() => {
-      const headers = this.cursoService.cursosResource.headers();
+      const headers = this.cursoService.cursosDisponiblesResource.headers();
       if (headers) {
         untracked(() => this.fillComponentAttributesFromResponseHeader(headers));
       }
     });
 
-    // Sincronizar lista de cursos
     effect(() => {
-      const data = this.cursoService.cursos();
+      const data = this.cursoService.cursosDisponibles();
       untracked(() => this.cursos.set(this.fillComponentAttributesFromResponseBody([...data])));
     });
 
-    // Reaccionar a cambios en filtros laterales
     effect(() => {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
@@ -100,10 +97,8 @@ export class OtrosCursos implements OnInit, OnDestroy {
       }
     });
 
-    // ✅ CORRECCIÓN BUCLE: Reaccionar al buscador de forma segura
     effect(() => {
-      // Escuchamos la señal del buscador
-      this.cursoService.cursosParams();
+      this.cursoService.cursosDisponiblesParams();
       untracked(() => {
         this.load();
       });
@@ -123,9 +118,9 @@ export class OtrosCursos implements OnInit, OnDestroy {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-    // Limpiamos el buscador al salir para que otras pantallas no hereden el filtro
+    // ✅ CAMBIO 5: limpiar cursosDisponiblesParams al salir
     untracked(() => {
-      this.cursoService.cursosParams.set(undefined);
+      this.cursoService.cursosDisponiblesParams.set(undefined);
     });
   }
 
@@ -136,15 +131,12 @@ export class OtrosCursos implements OnInit, OnDestroy {
   protected queryBackend(): void {
     const pageToLoad: number = this.page();
 
-    // 1. Obtenemos lo que haya en el buscador actualmente
-    // Usamos untracked aquí para que queryBackend no se vuelva una dependencia circular
-    const currentTopbarParams = untracked(() => this.cursoService.cursosParams()) ?? {};
+    const currentTopbarParams = untracked(() => this.cursoService.cursosDisponiblesParams()) ?? {};
 
     const queryObject: any = {
-      ...currentTopbarParams, // Mezclamos el nombre.contains si existe
+      ...currentTopbarParams,
       page: pageToLoad - 1,
       size: this.itemsPerPage(),
-      eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
     };
 
@@ -152,17 +144,13 @@ export class OtrosCursos implements OnInit, OnDestroy {
       queryObject[filterOption.name] = filterOption.values;
     }
 
-    // 2. IMPORTANTE: Solo actualizamos la señal si los valores han cambiado de verdad
-    // para evitar que el resource se refresque infinitamente.
-    const currentParamsJson = JSON.stringify(untracked(() => this.cursoService.cursosParams()));
+    const currentParamsJson = JSON.stringify(untracked(() => this.cursoService.cursosDisponiblesParams()));
     const nextParamsJson = JSON.stringify(queryObject);
 
     if (currentParamsJson !== nextParamsJson) {
-      this.cursoService.cursosParams.set(queryObject);
+      this.cursoService.cursosDisponiblesParams.set(queryObject);
     }
   }
-
-  // --- MÉTODOS DE APOYO Y MATRICULACIÓN (SIN CAMBIOS) ---
 
   matricular(curso: ICurso): void {
     if (curso.esPublico) {
@@ -170,6 +158,7 @@ export class OtrosCursos implements OnInit, OnDestroy {
         next: () => {
           this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
           setTimeout(() => this.matriculacionExitosa.set(''), 4000);
+          this.load();
         },
         error: () => this.errorContrasena.set('Error al matricularse. Inténtalo de nuevo.'),
       });
@@ -189,8 +178,9 @@ export class OtrosCursos implements OnInit, OnDestroy {
         this.modalAbierto.set(false);
         this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
         setTimeout(() => this.matriculacionExitosa.set(''), 4000);
+        this.load();
       },
-      error: () => this.errorContrasena.set('❌ Contraseña incorrecta. Inténtalo de nuevo.'),
+      error: () => this.errorContrasena.set('Contraseña incorrecta. Inténtalo de nuevo.'),
     });
   }
 
