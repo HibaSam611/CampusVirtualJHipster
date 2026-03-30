@@ -21,7 +21,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import tech.jhipster.config.JHipsterProperties;
 
 @Configuration
-@EnableMethodSecurity(securedEnabled = true)
+@EnableMethodSecurity(securedEnabled = true) //activa el procesamiento de anotaciones de seguridad en toda la app
 public class SecurityConfiguration {
 
     private final JHipsterProperties jHipsterProperties;
@@ -75,6 +75,7 @@ public class SecurityConfiguration {
                     .requestMatchers("/management/info").permitAll()
                     .requestMatchers("/management/prometheus").permitAll()
                     .requestMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                    // entrega de archivos: solo usuarios auth... 
                     .requestMatchers(HttpMethod.POST, "/api/entregas/upload").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/entregas/download/**").authenticated()
                     .requestMatchers("/api/**").authenticated()

@@ -57,8 +57,6 @@ public class CursoResource {
         this.cursoMapper = cursoMapper;
     }
 
-    // --- ENDPOINTS ACTUALIZADOS CON SOPORTE PARA FILTROS ---
-
     @GetMapping("/mi-mochila")
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")

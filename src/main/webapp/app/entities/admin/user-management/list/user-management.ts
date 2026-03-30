@@ -22,10 +22,12 @@ import { UserManagementService } from '../service/user-management.service';
 import { IUserManagement } from '../user-management.model';
 import { UpperCasePipe, LowerCasePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 @Component({
   selector: 'jhi-user-mgmt',
   templateUrl: './user-management.html',
   styleUrls: ['./user-management.scss'],
+  standalone: true,
   imports: [
     RouterLink,
     FontAwesomeModule,
@@ -51,9 +53,9 @@ export class UserManagement implements OnInit {
   readonly totalItems = signal(0);
   readonly itemsPerPage = signal(ITEMS_PER_PAGE);
   readonly page = signal(0);
+
   sortState = sortStateSignal({});
   searchTerm = '';
-  usersFullList: any[] = []; // Guarda la copia original para filtrar
 
   private readonly userService = inject(UserManagementService);
   private readonly activatedRoute = inject(ActivatedRoute);
@@ -63,6 +65,18 @@ export class UserManagement implements OnInit {
 
   ngOnInit(): void {
     this.handleNavigation();
+  }
+
+  filterUsers(): void {
+    this.page.set(1);
+    this.loadAll();
+  }
+
+  updateUserRole(user: any, newRole: string): void {
+    user.authorities = [newRole];
+    this.userService.update(user).subscribe(() => {
+      this.loadAll();
+    });
   }
 
   setActive(userManagement: IUserManagement, isActivated: boolean): void {
@@ -76,7 +90,6 @@ export class UserManagement implements OnInit {
   deleteUser(userManagement: IUserManagement): void {
     const modalRef = this.modalService.open(UserManagementDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.userManagement = userManagement;
-    // unsubscribe not needed because closed completes on modal close
     modalRef.closed.subscribe(reason => {
       if (reason === 'deleted') {
         this.loadAll();
@@ -86,19 +99,24 @@ export class UserManagement implements OnInit {
 
   loadAll(): void {
     this.isLoading.set(true);
-    this.userService
-      .query({
-        page: this.page() - 1,
-        size: this.itemsPerPage(),
-        sort: this.sortService.buildSortParam(this.sortState(), 'id'),
-      })
-      .subscribe({
-        next: (res: HttpResponse<IUserManagement[]>) => {
-          this.isLoading.set(false);
-          this.onSuccess(res.body, res.headers);
-        },
-        error: () => this.isLoading.set(false),
-      });
+    const queryObj: any = {
+      page: this.page() - 1,
+      size: this.itemsPerPage(),
+      sort: this.sortService.buildSortParam(this.sortState(), 'id'),
+    };
+
+    // Si hay texto en el buscador, lo enviamos como parámetro 'login' al backend
+    if (this.searchTerm.trim()) {
+      queryObj['query'] = this.searchTerm.trim();
+    }
+
+    this.userService.query(queryObj).subscribe({
+      next: (res: HttpResponse<IUserManagement[]>) => {
+        this.isLoading.set(false);
+        this.onSuccess(res.body, res.headers);
+      },
+      error: () => this.isLoading.set(false),
+    });
   }
 
   transition(sortState?: SortState): void {
@@ -123,24 +141,5 @@ export class UserManagement implements OnInit {
   private onSuccess(users: IUserManagement[] | null, headers: HttpHeaders): void {
     this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
     this.users.set(users);
-    this.usersFullList = users ? [...users] : [];
-  }
-  // Método para filtrar
-  filterUsers(): void {
-    const term = this.searchTerm.toLowerCase().trim();
-    if (!term) {
-      this.users.set([...this.usersFullList]);
-      return;
-    }
-    const filtered = this.usersFullList.filter(u => u.login?.toLowerCase().includes(term) || u.email?.toLowerCase().includes(term));
-    this.users.set(filtered);
-  }
-
-  // Método para cambiar el rol
-  updateUserRole(user: any, newRole: string): void {
-    user.authorities = [newRole]; // Cambiamos el rol en el objeto
-    this.userService.update(user).subscribe(() => {
-      this.loadAll(); // Recargamos para confirmar el cambio
-    });
   }
 }

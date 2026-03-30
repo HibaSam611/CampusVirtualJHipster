@@ -122,6 +122,10 @@ export class Curso implements OnInit {
     this.handleNavigation(page, this.sortState(), this.filters.filterOptions);
   }
 
+  hasAnyAuthority(authorities: string[]): boolean {
+    return this.accountService.hasAnyAuthority(authorities);
+  }
+
   protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
     const page = params.get(PAGE_HEADER);
     this.page.set(+(page ?? 1));
@@ -168,9 +172,5 @@ export class Curso implements OnInit {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
     });
-  }
-
-  hasAnyAuthority(authorities: string[]): boolean {
-    return this.accountService.hasAnyAuthority(authorities);
   }
 }

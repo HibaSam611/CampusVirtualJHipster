@@ -276,6 +276,12 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public Page<AdminUserDTO> getAllManagedUsersByQuery(Pageable pageable, String query) {
+        // Le pasamos el "query" dos veces: una para el login y otra para el email
+        return userRepository.findAllByLoginContainingIgnoreCaseOrEmailContainingIgnoreCase(query, query, pageable).map(AdminUserDTO::new);
+    }
+
+    @Transactional(readOnly = true)
     public Page<UserDTO> getAllPublicUsers(Pageable pageable) {
         return userRepository.findAllByIdNotNullAndActivatedIsTrue(pageable).map(UserDTO::new);
     }
