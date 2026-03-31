@@ -79,6 +79,8 @@ public class SecurityConfiguration {
                     .requestMatchers(HttpMethod.POST, "/api/entregas/upload").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/entregas/download/**").authenticated()
                     .requestMatchers("/api/**").authenticated()
+                    .requestMatchers(("/api/cursos/disponibles")).authenticated() // Cualquier logueado entra
+                    .requestMatchers(("/api/cursos/**")).authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(exceptions ->

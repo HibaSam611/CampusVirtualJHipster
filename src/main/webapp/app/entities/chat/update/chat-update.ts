@@ -6,7 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
-import { finalize, map } from 'rxjs/operators';
+import { finalize, map, take } from 'rxjs/operators';
 
 import { ICurso } from 'app/entities/curso/curso.model';
 import { CursoService } from 'app/entities/curso/service/curso.service';
@@ -16,38 +16,66 @@ import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
 import { IChat } from '../chat.model';
 import { ChatService } from '../service/chat.service';
+import { AccountService } from 'app/core/auth/account.service'; // <-- Importante para el autor
 
 import { ChatFormGroup, ChatFormService } from './chat-form.service';
+import dayjs from 'dayjs/esm';
 
 @Component({
   selector: 'jhi-chat-update',
   templateUrl: './chat-update.html',
+  standalone: true,
   imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
 })
 export class ChatUpdate implements OnInit {
   readonly isSaving = signal(false);
   chat: IChat | null = null;
 
+  editForm!: ChatFormGroup;
   cursosSharedCollection = signal<ICurso[]>([]);
   usersSharedCollection = signal<IUser[]>([]);
 
   protected chatService = inject(ChatService);
   protected chatFormService = inject(ChatFormService);
+
   protected cursoService = inject(CursoService);
   protected userService = inject(UserService);
   protected activatedRoute = inject(ActivatedRoute);
-
-  // eslint-disable-next-line @typescript-eslint/member-ordering
-  editForm: ChatFormGroup = this.chatFormService.createChatFormGroup();
+  protected accountService = inject(AccountService); // <-- Inyectamos el servicio de cuenta
 
   compareCurso = (o1: ICurso | null, o2: ICurso | null): boolean => this.cursoService.compareCurso(o1, o2);
-
   compareUser = (o1: IUser | null, o2: IUser | null): boolean => this.userService.compareUser(o1, o2);
 
   ngOnInit(): void {
+    this.editForm = this.chatFormService.createChatFormGroup();
     this.activatedRoute.data.subscribe(({ chat }) => {
       this.chat = chat;
-      if (chat) {
+
+      if (!chat?.id) {
+        const cursoId = this.activatedRoute.snapshot.queryParams['cursoId'];
+        this.editForm.patchValue({ fechaCreacion: dayjs().toISOString() as any });
+
+        if (cursoId) {
+          this.cursoService.find(cursoId).subscribe((res: any) => {
+            const cursoEncontrado = res.body ?? res;
+            this.editForm.patchValue({ curso: cursoEncontrado });
+          });
+        }
+
+        this.accountService
+          .identity()
+          .pipe(take(1))
+          .subscribe(account => {
+            if (account) {
+              this.userService.query({ 'login.equals': account.login }).subscribe((res: any) => {
+                const usuarios = res.body ?? res;
+                if (usuarios && usuarios.length > 0) {
+                  this.editForm.patchValue({ admin: usuarios[0] });
+                }
+              });
+            }
+          });
+      } else {
         this.updateForm(chat);
       }
 
@@ -81,7 +109,7 @@ export class ChatUpdate implements OnInit {
   }
 
   protected onSaveError(): void {
-    // Api for inheritance.
+    // Manejo de errores
   }
 
   protected onSaveFinalize(): void {
