@@ -87,4 +87,17 @@ export class MaterialService extends MaterialsService {
     }
     return materialCollection;
   }
+
+  uploadFile(file: File, temaId: number, titulo: string): Observable<HttpResponse<IMaterial>> {
+    const formData: FormData = new FormData();
+    formData.append('file', file);
+    formData.append('temaId', temaId.toString());
+    formData.append('titulo', titulo);
+
+    return this.http.post<IMaterial>(`${this.resourceUrl}/upload`, formData, { observe: 'response' });
+  }
+
+  downloadFile(id: number): Observable<Blob> {
+    return this.http.get(`${this.resourceUrl}/download/${id}`, { responseType: 'blob' });
+  }
 }

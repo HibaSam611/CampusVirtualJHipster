@@ -5,23 +5,34 @@ import com.app.campusvirtual.service.MaterialQueryService;
 import com.app.campusvirtual.service.MaterialService;
 import com.app.campusvirtual.service.criteria.MaterialCriteria;
 import com.app.campusvirtual.service.dto.MaterialDTO;
+import com.app.campusvirtual.service.dto.TemaDTO;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.PaginationUtil;
@@ -209,5 +220,69 @@ public class MaterialResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    private final Path fileStorageLocation = Paths.get("uploads/materiales").toAbsolutePath().normalize();
+
+    /**
+     * POST /materials/upload : Sube un archivo físico y crea la entidad Material.
+     */
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('ROLE_PROFESOR')")
+    public ResponseEntity<MaterialDTO> uploadMaterial(
+        @RequestParam("file") MultipartFile file,
+        @RequestParam("temaId") Long temaId,
+        @RequestParam("titulo") String titulo
+    ) throws URISyntaxException {
+        LOG.debug("REST request to upload Material file for Tema : {}", temaId);
+
+        try {
+            Files.createDirectories(this.fileStorageLocation);
+            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+            Path targetLocation = this.fileStorageLocation.resolve(fileName);
+            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
+
+            // Crear el DTO
+            MaterialDTO materialDTO = new MaterialDTO();
+            materialDTO.setTitulo(titulo);
+            materialDTO.setRutaArchivo(fileName);
+
+            TemaDTO temaDTO = new TemaDTO();
+            temaDTO.setId(temaId);
+            materialDTO.setTema(temaDTO);
+
+            MaterialDTO result = materialService.save(materialDTO);
+            return ResponseEntity.created(new URI("/api/materials/" + result.getId())).body(result);
+        } catch (IOException ex) {
+            throw new BadRequestAlertException("No se pudo guardar el archivo", ENTITY_NAME, "fileuploadfail");
+        }
+    }
+
+    /**
+     * GET /materials/download/:id -> Descarga el archivo físico.
+     */
+    @GetMapping("/download/{id}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    public ResponseEntity<Resource> downloadFile(@PathVariable Long id) {
+        Optional<MaterialDTO> materialOpt = materialService.findOne(id);
+        if (materialOpt.isEmpty() || materialOpt.get().getRutaArchivo() == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        try {
+            Path filePath = this.fileStorageLocation.resolve(materialOpt.get().getRutaArchivo()).normalize();
+            Resource resource = new UrlResource(filePath.toUri());
+
+            if (resource.exists()) {
+                return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
+                    .body(resource);
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        } catch (MalformedURLException ex) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 }

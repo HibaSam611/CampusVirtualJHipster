@@ -40,12 +40,75 @@
       }
     </div>
 
+    <div class="materials-section mt-4 px-2">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h3 class="fw-bold text-dark m-0"><fa-icon icon="book-open" class="text-primary me-2"></fa-icon>Material de Apoyo</h3>
+        @if (isProfesorOrAdmin) {
+          <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip" />
+          <button class="btn btn-primary btn-sm shadow-sm" (click)="triggerFileInput()" [disabled]="isUploading">
+            <fa-icon [icon]="isUploading ? 'sync' : 'upload'" [animation]="isUploading ? 'spin' : undefined"></fa-icon>
+            {{ isUploading ? 'Subiendo...' : 'Añadir PDF/Doc' }}
+          </button>
+        }
+      </div>
+
+      <div class="list-group shadow-sm mb-4">
+        @for (material of materiales(); track material.id) {
+          <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 border-bottom p-3">
+            <div class="d-flex align-items-center">
+              <div class="bg-light p-2 rounded-3 me-3">
+                <fa-icon [icon]="material.enlaceExterno ? 'link' : 'file-pdf'" class="fs-4 text-danger"></fa-icon>
+              </div>
+              <div>
+                <h6 class="mb-0 fw-bold">{{ material.titulo }}</h6>
+                <small class="text-muted">{{ material.enlaceExterno ? 'Enlace externo' : 'Documento subido' }}</small>
+              </div>
+            </div>
+            <div class="actions d-flex gap-2">
+              @if (material.enlaceExterno) {
+                <a
+                  [href]="material.enlaceExterno"
+                  target="_blank"
+                  class="btn btn-outline-primary btn-sm rounded-circle shadow-sm"
+                  title="Abrir enlace"
+                >
+                  <fa-icon icon="external-link-alt"></fa-icon>
+                </a>
+              } @else {
+                <button
+                  (click)="downloadMaterial(material)"
+                  class="btn btn-outline-primary btn-sm rounded-circle shadow-sm"
+                  title="Descargar material"
+                >
+                  <fa-icon icon="download"></fa-icon>
+                </button>
+              }
+
+              @if (isProfesorOrAdmin) {
+                <button
+                  (click)="deleteMaterial(material)"
+                  class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm transition-all"
+                  title="Eliminar Material"
+                >
+                  <fa-icon icon="trash-alt"></fa-icon>
+                </button>
+              }
+            </div>
+          </div>
+        } @empty {
+          <div class="text-center p-4 bg-light rounded-4 border border-dashed">
+            <p class="text-muted mb-0">No hay materiales subidos para este tema todavía.</p>
+          </div>
+        }
+      </div>
+    </div>
+
     <jhi-alert-error />
     <jhi-alert />
 
     <div class="tareas-section mt-5 px-2">
       <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-        <h3 class="fw-bold text-dark m-0">📝 Tareas Asignadas</h3>
+        <h3 class="fw-bold text-dark m-0"><fa-icon [icon]="'clipboard-list'" class="text-primary me-2"></fa-icon>Tareas Asignadas</h3>
         @if (isProfesorOrAdmin) {
           <a [routerLink]="['/tarea/new']" [queryParams]="{ temaId: temaRef.id }" class="btn btn-primary shadow-sm fw-semibold">
             <fa-icon icon="plus" /> Añadir Tarea
@@ -72,7 +135,7 @@
                   <div class="position-absolute top-0 end-0 m-2" style="z-index: 2">
                     <button
                       (click)="delete(tarea); $event.stopPropagation()"
-                      class="btn btn-outline-danger border-0 rounded-circle d-flex align-items-center justify-content-center bg-white shadow-sm transition-all"
+                      class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm transition-all"
                       title="Eliminar Tarea"
                       style="width: 32px; height: 32px"
                     >

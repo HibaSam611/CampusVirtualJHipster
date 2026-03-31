@@ -85,6 +85,10 @@ import {
   faHistory,
   faLayerGroup,
   faUserMinus,
+  faExternalLinkAlt,
+  faFilePdf,
+  faLink,
+  faClipboardList,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -176,5 +180,9 @@ export const fontAwesomeIcons = [
   faHistory,
   faLayerGroup,
   faUserMinus,
+  faExternalLinkAlt,
+  faFilePdf,
+  faLink,
+  faClipboardList,
   // jhipster-needle-add-icon-import
 ];

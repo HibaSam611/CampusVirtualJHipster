@@ -1,10 +1,8 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, ElementRef, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
-
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
-
 import { Alert } from 'app/shared/alert/alert';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
@@ -13,7 +11,10 @@ import { ITema } from '../tema.model';
 import { ITarea } from 'app/entities/tarea/tarea.model';
 import { TareaService } from 'app/entities/tarea/service/tarea.service';
 import { AccountService } from 'app/core/auth/account.service';
-import { CursoService } from 'app/entities/curso/service/curso.service'; // <-- Añadimos el servicio de Curso
+import { CursoService } from 'app/entities/curso/service/curso.service';
+// IMPORTAMOS MATERIAL
+import { IMaterial } from 'app/entities/material/material.model';
+import { MaterialService } from 'app/entities/material/service/material.service';
 
 @Component({
   selector: 'jhi-tema-detail',
@@ -25,19 +26,24 @@ export class TemaDetail {
   readonly tema = input<ITema | null>(null);
 
   tareas = signal<ITarea[]>([]);
+  materiales = signal<IMaterial[]>([]); // Nueva señal para materiales
   isProfesorOrAdmin = false;
+  isUploading = false; // Estado de carga
+
+  @ViewChild('fileInput') fileInput!: ElementRef;
 
   protected tareaService = inject(TareaService);
   protected accountService = inject(AccountService);
-  protected cursoService = inject(CursoService); // <-- Lo inyectamos aquí
+  protected cursoService = inject(CursoService);
+  protected materialService = inject(MaterialService); //Inyectamos servicio de material
 
   constructor() {
     effect(() => {
       const temaActual = this.tema();
       if (temaActual?.id) {
         this.loadTareas(temaActual.id);
+        this.loadMateriales(temaActual.id); // Cargamos materiales
 
-        // 🚨 SOLUCIÓN: Pedimos el curso completo usando el ID para poder ver quién es su profesor
         if (temaActual.curso?.id) {
           this.cursoService.find(temaActual.curso.id).subscribe({
             next: cursoCompleto => {
@@ -45,16 +51,10 @@ export class TemaDetail {
                 if (account) {
                   const isAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
                   const isProfe = this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
-
-                  // Ahora sí podemos comparar con el profesor del curso completo
-                  this.isProfesorOrAdmin = isAdmin || (isProfe && cursoCompleto?.profesor?.login === account.login);
+                  this.isProfesorOrAdmin = isAdmin || (isProfe && cursoCompleto.profesor?.login === account.login);
                 }
               });
             },
-          });
-        } else {
-          this.accountService.identity().subscribe(account => {
-            if (account) this.isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
           });
         }
       }
@@ -69,6 +69,72 @@ export class TemaDetail {
     });
   }
 
+  // --- LÓGICA DE MATERIALES ---
+  loadMateriales(temaId: number): void {
+    this.materialService.query({ 'temaId.equals': temaId }).subscribe({
+      next: (res: HttpResponse<IMaterial[]>) => {
+        this.materiales.set(res.body ?? []);
+      },
+    });
+  }
+
+  triggerFileInput(): void {
+    this.fileInput.nativeElement.click();
+  }
+
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    const temaId = this.tema()?.id; // Usamos navegación segura
+
+    if (file && temaId) {
+      this.isUploading = true;
+      const titulo = file.name;
+      this.materialService.uploadFile(file, temaId, titulo).subscribe({
+        next: () => {
+          this.isUploading = false; // Parar el spinner
+          this.loadMateriales(temaId);
+          alert('Material subido correctamente');
+        },
+        error: err => {
+          this.isUploading = false; // Parar el spinner si falla
+          console.error('Error detallado:', err);
+          alert('Error al subir el archivo. Revisa que el backend esté corriendo.');
+        },
+      });
+    }
+  }
+
+  downloadMaterial(material: IMaterial): void {
+    if (!material.id) return;
+    this.materialService.downloadFile(material.id).subscribe(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = material.titulo ?? 'documento';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
+    });
+  }
+
+  deleteMaterial(material: IMaterial): void {
+    if (!material.id) return;
+    if (confirm(`¿Estás seguro de que quieres eliminar el material "${material.titulo}"?`)) {
+      this.materialService.delete(material.id).subscribe({
+        next: () => {
+          const temaActual = this.tema();
+          if (temaActual?.id) {
+            this.loadMateriales(temaActual.id); // Recargamos la lista para que desaparezca
+          }
+        },
+        error() {
+          alert('Hubo un error al intentar eliminar el material.');
+        },
+      });
+    }
+  }
+
   delete(tarea: ITarea): void {
     if (confirm(`¿Estás seguro de que quieres eliminar la tarea "${tarea.titulo}"?`)) {
       this.tareaService.delete(tarea.id).subscribe({
@@ -77,9 +143,6 @@ export class TemaDetail {
           if (temaActual?.id) {
             this.loadTareas(temaActual.id);
           }
-        },
-        error: () => {
-          alert('Hubo un error al intentar eliminar la tarea.');
         },
       });
     }
