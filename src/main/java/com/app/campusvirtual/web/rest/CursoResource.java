@@ -74,7 +74,7 @@ public class CursoResource {
     }
 
     @GetMapping("/disponibles")
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR')")
     public ResponseEntity<List<CursoDTO>> getCursosDisponibles(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
         LOG.debug("REST request to get cursos disponibles para el usuario actual");
         Page<CursoDTO> page = cursoService.findCursosDisponibles(pageable);

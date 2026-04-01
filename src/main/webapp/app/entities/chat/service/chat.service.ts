@@ -9,6 +9,10 @@ import { createRequestOption } from 'app/core/request/request-util';
 import { isPresent } from 'app/core/util/operators';
 import { IChat, NewChat } from '../chat.model';
 
+import { AccountService } from 'app/core/auth/account.service';
+import { UserService } from 'app/entities/user/service/user.service';
+import { take, switchMap } from 'rxjs/operators';
+
 export type PartialUpdateChat = Partial<IChat> & Pick<IChat, 'id'>;
 
 type RestOf<T extends IChat | NewChat> = Omit<T, 'fechaCreacion'> & {
@@ -40,7 +44,8 @@ export class ChatsService {
   );
   protected readonly applicationConfigService = inject(ApplicationConfigService);
   protected readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/chats');
-
+  protected accountService = inject(AccountService);
+  protected userService = inject(UserService);
   protected convertValueFromServer(restChat: RestChat): IChat {
     return {
       ...restChat,

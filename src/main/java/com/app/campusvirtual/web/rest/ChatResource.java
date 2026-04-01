@@ -61,7 +61,7 @@ public class ChatResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<ChatDTO> createChat(@Valid @RequestBody ChatDTO chatDTO) throws URISyntaxException {
         LOG.debug("REST request to save Chat : {}", chatDTO);
         if (chatDTO.getId() != null) {
@@ -84,7 +84,7 @@ public class ChatResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ALUMNO')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<ChatDTO> updateChat(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody ChatDTO chatDTO

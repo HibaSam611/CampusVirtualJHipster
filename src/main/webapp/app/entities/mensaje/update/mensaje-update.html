@@ -1,141 +1,53 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-mensaje-heading" data-cy="MensajeCreateUpdateHeading" jhiTranslate="campusVirtualMelitApp.mensaje.home.createOrEditLabel">
-        Crear o editar Mensaje
-      </h2>
-
-      <div>
-        <jhi-alert-error />
-
-        @if (editForm.controls.id.value !== null) {
-          <div class="mb-3">
-            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
-          </div>
-        }
-
-        @let contenidoRef = editForm.get('contenido')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_contenido" jhiTranslate="campusVirtualMelitApp.mensaje.contenido">Contenido</label>
-          <input type="text" class="form-control" name="contenido" id="field_contenido" data-cy="contenido" formControlName="contenido" />
-          @if (contenidoRef.invalid && (contenidoRef.dirty || contenidoRef.touched)) {
-            <div>
-              @if (editForm.get('contenido')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              @if (editForm.get('contenido')?.errors?.maxlength) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '2000' }"
-                  >Este campo no puede superar más de 2000 caracteres.</small
-                >
-              }
-            </div>
-          }
-        </div>
-
-        @let fechaEnvioRef = editForm.get('fechaEnvio')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_fechaEnvio" jhiTranslate="campusVirtualMelitApp.mensaje.fechaEnvio">Fecha Envio</label>
-          <div class="d-flex">
-            <input
-              id="field_fechaEnvio"
-              data-cy="fechaEnvio"
-              type="datetime-local"
-              class="form-control"
-              name="fechaEnvio"
-              formControlName="fechaEnvio"
-              placeholder="YYYY-MM-DD HH:mm"
-            />
-          </div>
-          @if (fechaEnvioRef.invalid && (fechaEnvioRef.dirty || fechaEnvioRef.touched)) {
-            <div>
-              @if (editForm.get('fechaEnvio')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-              <small
-                class="form-text text-danger"
-                [hidden]="!editForm.get('fechaEnvio')?.errors?.datetimelocal"
-                jhiTranslate="entity.validation.datetimelocal"
-                >Este campo debe ser una fecha y hora.</small
-              >
-            </div>
-          }
-        </div>
-
-        @let leidoRef = editForm.get('leido')!;
-        <div class="mb-3">
-          <label class="form-label" for="field_leido" jhiTranslate="campusVirtualMelitApp.mensaje.leido">Leido</label>
-          <input type="checkbox" class="form-check" name="leido" id="field_leido" data-cy="leido" formControlName="leido" />
-          @if (leidoRef.invalid && (leidoRef.dirty || leidoRef.touched)) {
-            <div>
-              @if (editForm.get('leido')?.errors?.required) {
-                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label" for="field_chat" jhiTranslate="campusVirtualMelitApp.mensaje.chat">Chat</label>
-          <select class="form-control" id="field_chat" data-cy="chat" name="chat" formControlName="chat" [compareWith]="compareChat">
-            @if (!editForm.get('chat')!.value) {
-              <option [ngValue]="null" selected></option>
-            }
-            @for (chatOption of chatsSharedCollection(); track $index) {
-              <option [ngValue]="chatOption">{{ chatOption.id }}</option>
-            }
-          </select>
-        </div>
-        @if (editForm.get(['chat'])!.invalid && (editForm.get(['chat'])!.dirty || editForm.get(['chat'])!.touched)) {
-          <div>
-            @if (editForm.get(['chat'])?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-          </div>
-        }
-
-        <div class="mb-3">
-          <label class="form-label" for="field_creador" jhiTranslate="campusVirtualMelitApp.mensaje.creador">Creador</label>
-          <select
-            class="form-control"
-            id="field_creador"
-            data-cy="creador"
-            name="creador"
-            formControlName="creador"
-            [compareWith]="compareUser"
-          >
-            @if (!editForm.get('creador')!.value) {
-              <option [ngValue]="null" selected></option>
-            }
-            @for (userOption of usersSharedCollection(); track $index) {
-              <option [ngValue]="userOption">{{ userOption.login }}</option>
-            }
-          </select>
-        </div>
-        @if (editForm.get(['creador'])!.invalid && (editForm.get(['creador'])!.dirty || editForm.get(['creador'])!.touched)) {
-          <div>
-            @if (editForm.get(['creador'])?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-          </div>
-        }
+<div class="container py-5 d-flex justify-content-center">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow-sm border-0 rounded-4">
+      <div class="card-header bg-success text-white p-4 border-0 rounded-top-4">
+        <h3 class="mb-0 fw-bold d-flex align-items-center">
+          <fa-icon icon="reply" class="me-3 fs-3"></fa-icon>
+          <span>Responder al Debate</span>
+        </h3>
+        <p class="mb-0 mt-2 text-white-50 small">Tu respuesta será visible para todos los alumnos del curso.</p>
       </div>
 
-      <div>
-        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
-          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
-        </button>
+      <div class="card-body p-4 bg-light rounded-bottom-4">
+        <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+          <jhi-alert-error></jhi-alert-error>
 
-        <button
-          type="submit"
-          id="save-entity"
-          data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
-          class="btn btn-primary"
-        >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
-        </button>
+          <div class="mb-4">
+            <label class="form-label fw-bold text-dark mb-2" for="field_contenido">Escribe tu respuesta</label>
+            <textarea
+              class="form-control rounded-3 shadow-sm border-0"
+              name="contenido"
+              id="field_contenido"
+              formControlName="contenido"
+              rows="6"
+              placeholder="Escribe aquí tus dudas, comentarios o aportaciones..."
+            ></textarea>
+            @if (editForm.get('contenido')!.invalid && (editForm.get('contenido')!.dirty || editForm.get('contenido')!.touched)) {
+              <div>
+                @if (editForm.get('contenido')?.errors?.required) {
+                  <small class="form-text text-danger">La respuesta no puede estar vacía.</small>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="d-flex justify-content-end gap-3 mt-4 border-top pt-4">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" (click)="previousState()">
+              <fa-icon icon="ban"></fa-icon>&nbsp;<span>Cancelar</span>
+            </button>
+
+            <button
+              type="submit"
+              id="save-entity"
+              [disabled]="editForm.invalid || isSaving()"
+              class="btn btn-success rounded-pill px-4 fw-bold shadow-sm"
+            >
+              <fa-icon icon="paper-plane"></fa-icon>&nbsp;<span>Enviar Respuesta</span>
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   </div>
 </div>

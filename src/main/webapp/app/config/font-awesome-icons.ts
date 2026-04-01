@@ -89,6 +89,12 @@ import {
   faFilePdf,
   faLink,
   faClipboardList,
+  faCommentDots,
+  faGhost,
+  faReply,
+  faCommentSlash,
+  faFrown,
+  faPaperPlane,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -184,5 +190,11 @@ export const fontAwesomeIcons = [
   faFilePdf,
   faLink,
   faClipboardList,
+  faCommentDots,
+  faGhost,
+  faReply,
+  faCommentSlash,
+  faFrown,
+  faPaperPlane,
   // jhipster-needle-add-icon-import
 ];

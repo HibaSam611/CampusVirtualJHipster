@@ -21,6 +21,8 @@ export type NewRestMensaje = RestOf<NewMensaje>;
 
 export type PartialUpdateRestMensaje = RestOf<PartialUpdateMensaje>;
 
+export type EntityResponseType = HttpResponse<IMensaje>;
+
 @Injectable()
 export class MensajesService {
   readonly mensajesParams = signal<Record<string, string | number | boolean | readonly (string | number | boolean)[]> | undefined>(
@@ -56,7 +58,10 @@ export class MensajeService extends MensajesService {
   protected readonly http = inject(HttpClient);
 
   create(mensaje: NewMensaje): Observable<IMensaje> {
-    const copy = this.convertValueFromClient(mensaje);
+    const copy = this.convertValueFromClient({
+      ...mensaje,
+      fechaEnvio: dayjs(),
+    });
     return this.http.post<RestMensaje>(this.resourceUrl, copy).pipe(map(res => this.convertResponseFromServer(res)));
   }
 

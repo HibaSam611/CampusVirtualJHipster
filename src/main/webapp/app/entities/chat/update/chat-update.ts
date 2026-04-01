@@ -5,8 +5,8 @@ import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
-import { finalize, map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { finalize, map, switchMap, take } from 'rxjs/operators';
 
 import { ICurso } from 'app/entities/curso/curso.model';
 import { CursoService } from 'app/entities/curso/service/curso.service';
@@ -16,42 +16,78 @@ import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
 import { IChat } from '../chat.model';
 import { ChatService } from '../service/chat.service';
+import { AccountService } from 'app/core/auth/account.service'; // <-- Importante para el autor
 
 import { ChatFormGroup, ChatFormService } from './chat-form.service';
+import dayjs from 'dayjs/esm';
 
 @Component({
   selector: 'jhi-chat-update',
   templateUrl: './chat-update.html',
+  standalone: true,
   imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
 })
 export class ChatUpdate implements OnInit {
   readonly isSaving = signal(false);
   chat: IChat | null = null;
 
+  editForm!: ChatFormGroup;
   cursosSharedCollection = signal<ICurso[]>([]);
   usersSharedCollection = signal<IUser[]>([]);
 
   protected chatService = inject(ChatService);
   protected chatFormService = inject(ChatFormService);
+
   protected cursoService = inject(CursoService);
   protected userService = inject(UserService);
   protected activatedRoute = inject(ActivatedRoute);
-
-  // eslint-disable-next-line @typescript-eslint/member-ordering
-  editForm: ChatFormGroup = this.chatFormService.createChatFormGroup();
+  protected accountService = inject(AccountService); // <-- Inyectamos el servicio de cuenta
 
   compareCurso = (o1: ICurso | null, o2: ICurso | null): boolean => this.cursoService.compareCurso(o1, o2);
-
   compareUser = (o1: IUser | null, o2: IUser | null): boolean => this.userService.compareUser(o1, o2);
 
   ngOnInit(): void {
+    this.editForm = this.chatFormService.createChatFormGroup();
     this.activatedRoute.data.subscribe(({ chat }) => {
       this.chat = chat;
-      if (chat) {
-        this.updateForm(chat);
-      }
 
-      this.loadRelationshipsOptions();
+      if (chat?.id == null) {
+        // 1. Fecha actual
+        this.editForm.patchValue({ fechaCreacion: dayjs().toISOString() as any });
+
+        // 2. Asignar Curso desde la URL
+        const cursoId = this.activatedRoute.snapshot.queryParams['cursoId'];
+        if (cursoId) {
+          this.cursoService.find(cursoId).subscribe((res: any) => {
+            const cursoEncontrado = res.body ?? res;
+            this.editForm.patchValue({ curso: cursoEncontrado });
+          });
+        }
+        // 3. Asignar el creador del debate (usuario actual)
+        this.accountService
+          .identity()
+          .pipe(
+            take(1),
+            switchMap(account => {
+              if (!account?.login) {
+                return of(null);
+              }
+              return this.userService
+                .query({ 'login.equals': account.login })
+                .pipe(map((res: HttpResponse<IUser[]>) => ((res.body ?? []).length > 0 ? res.body![0] : null)));
+            }),
+          )
+          .subscribe((autorReal: IUser | null) => {
+            if (autorReal) {
+              this.editForm.patchValue({ admin: autorReal });
+              this.usersSharedCollection.update(list => this.userService.addUserToCollectionIfMissing<IUser>(list, autorReal));
+            }
+            this.loadRelationshipsOptions();
+          });
+      } else {
+        this.updateForm(chat);
+        this.loadRelationshipsOptions();
+      }
     });
   }
 
@@ -81,7 +117,7 @@ export class ChatUpdate implements OnInit {
   }
 
   protected onSaveError(): void {
-    // Api for inheritance.
+    // Manejo de errores
   }
 
   protected onSaveFinalize(): void {

@@ -4,7 +4,7 @@
   <div class="catalogo-header">
     <div class="cursos-content"></div>
     <div>
-      <h2 class="catalogo-title">📚 Catálogo de Cursos</h2>
+      <h2 class="catalogo-title"><fa-icon icon="book" class="text-primary"></fa-icon> Catálogo de Cursos</h2>
       <p class="catalogo-subtitle">Explora todos los cursos disponibles</p>
     </div>
     <div class="catalogo-actions">
@@ -49,9 +49,9 @@
               >
                 <div class="curso-card-header p-3 pb-0">
                   @if (curso.esPublico) {
-                    <span class="badge-publico">🌐 Público</span>
+                    <span class="badge-publico"><fa-icon icon="globe" class="me-1"></fa-icon> Público</span>
                   } @else {
-                    <span class="badge-privado">🔒 Privado</span>
+                    <span class="badge-privado"><fa-icon icon="lock" class="me-1"></fa-icon> Privado</span>
                   }
                 </div>
 
@@ -61,10 +61,12 @@
 
                   <div class="curso-meta mt-3 pt-3 border-top border-light">
                     <span class="d-block small text-secondary mb-1"
-                      >👤 <strong>Profe:</strong> {{ curso.profesor?.login ?? 'Sin asignar' }}</span
+                      ><fa-icon icon="user" class="me-1"></fa-icon> <strong>Profe:</strong>
+                      {{ curso.profesor?.login ?? 'Sin asignar' }}</span
                     >
                     <span class="d-block small text-secondary"
-                      >📅 <strong>Creado:</strong> {{ curso.fechaCreacion | formatMediumDatetime }}</span
+                      ><fa-icon icon="calendar-alt" class="me-1"></fa-icon> <strong>Creado:</strong>
+                      {{ curso.fechaCreacion | formatMediumDatetime }}</span
                     >
                   </div>
                 </div>
@@ -122,8 +124,8 @@
   <div class="modal-overlay" (click)="cerrarModal()">
     <div class="modal-box" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h5 class="modal-titulo">🔒 Curso Privado</h5>
-        <button class="modal-cerrar" (click)="cerrarModal()">✕</button>
+        <h5 class="modal-titulo"><fa-icon icon="lock" class="me-1"></fa-icon> Curso Privado</h5>
+        <button class="modal-cerrar" (click)="cerrarModal()"><fa-icon icon="times" /></button>
       </div>
       <div class="modal-body">
         <p class="modal-descripcion">

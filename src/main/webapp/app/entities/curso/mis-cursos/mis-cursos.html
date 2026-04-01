@@ -12,7 +12,7 @@
   <div class="catalogo-header mt-4">
     <div class="cursos-content"></div>
     <div>
-      <h2 class="catalogo-title">📚 Mis Cursos</h2>
+      <h2 class="catalogo-title"><fa-icon icon="book" class="text-primary"></fa-icon> Mis Cursos</h2>
       <p class="catalogo-subtitle">Explora todos los cursos en los que te has matriculado</p>
     </div>
     <div class="catalogo-actions">
@@ -34,7 +34,7 @@
 
   @if (cursos().length === 0) {
     <div class="sin-cursos">
-      <span>😕 No hay cursos disponibles</span>
+      <span><fa-icon icon="frown" class="text-primary"></fa-icon> No hay cursos disponibles</span>
     </div>
   } @else {
     <div class="cursos-grid">
@@ -48,9 +48,9 @@
             >
               <div class="curso-card-header">
                 @if (curso.esPublico) {
-                  <span class="badge-publico">🌐 Público</span>
+                  <span class="badge-publico"><fa-icon icon="globe" class="me-1"></fa-icon> Público</span>
                 } @else {
-                  <span class="badge-privado">🔒 Privado</span>
+                  <span class="badge-privado"><fa-icon icon="lock" class="me-1"></fa-icon> Privado</span>
                 }
               </div>
 
@@ -59,7 +59,7 @@
                 <p class="curso-descripcion">{{ curso.descripcion ?? 'Sin descripción' }}</p>
 
                 <div class="curso-meta">
-                  <span>👤 {{ curso.profesor?.login ?? 'Sin profesor' }}</span>
+                  <span><fa-icon icon="user" class="me-1"></fa-icon>{{ curso.profesor?.login ?? 'Sin profesor' }}</span>
                 </div>
               </div>
             </div>

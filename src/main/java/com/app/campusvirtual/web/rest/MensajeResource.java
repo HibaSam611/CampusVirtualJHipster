@@ -1,10 +1,13 @@
 package com.app.campusvirtual.web.rest;
 
+import com.app.campusvirtual.domain.User;
 import com.app.campusvirtual.repository.MensajeRepository;
 import com.app.campusvirtual.service.MensajeQueryService;
 import com.app.campusvirtual.service.MensajeService;
+import com.app.campusvirtual.service.UserService;
 import com.app.campusvirtual.service.criteria.MensajeCriteria;
 import com.app.campusvirtual.service.dto.MensajeDTO;
+import com.app.campusvirtual.service.dto.UserDTO;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -47,10 +50,18 @@ public class MensajeResource {
 
     private final MensajeQueryService mensajeQueryService;
 
-    public MensajeResource(MensajeService mensajeService, MensajeRepository mensajeRepository, MensajeQueryService mensajeQueryService) {
+    private final UserService userService;
+
+    public MensajeResource(
+        MensajeService mensajeService,
+        MensajeRepository mensajeRepository,
+        MensajeQueryService mensajeQueryService,
+        UserService userService
+    ) {
         this.mensajeService = mensajeService;
         this.mensajeRepository = mensajeRepository;
         this.mensajeQueryService = mensajeQueryService;
+        this.userService = userService;
     }
 
     /**
@@ -67,6 +78,10 @@ public class MensajeResource {
         if (mensajeDTO.getId() != null) {
             throw new BadRequestAlertException("A new mensaje cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        User user = userService
+            .getUserWithAuthorities()
+            .orElseThrow(() -> new BadRequestAlertException("Authenticated user not found", ENTITY_NAME, "usernotfound"));
+        mensajeDTO.setCreador(new UserDTO(user));
         mensajeDTO = mensajeService.save(mensajeDTO);
         return ResponseEntity.created(new URI("/api/mensajes/" + mensajeDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, mensajeDTO.getId().toString()))
