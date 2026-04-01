@@ -19,7 +19,11 @@
         <div class="hero-content">
           <div class="d-flex justify-content-between align-items-start mb-3">
             <span class="badge" [class.bg-success]="cursoRef.esPublico" [class.bg-secondary]="!cursoRef.esPublico">
-              {{ cursoRef.esPublico ? '🌐 Público' : '🔒 Privado' }}
+              @if (cursoRef.esPublico) {
+                <fa-icon icon="globe" class="me-1"></fa-icon> Público
+              } @else {
+                <fa-icon icon="lock" class="me-1"></fa-icon> Privado
+              }
             </span>
             <div class="hero-actions d-flex gap-2">
               @if (isProfesorOrAdmin) {
@@ -57,7 +61,7 @@
 
       <div class="temas-section mt-5 px-3">
         <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-          <h3 class="fw-bold text-dark m-0">📚 Temario del Curso</h3>
+          <h3 class="fw-bold text-dark m-0"><fa-icon icon="book" class="text-primary"></fa-icon> Temario del Curso</h3>
           @if (isProfesorOrAdmin) {
             <a [routerLink]="['/tema/new']" [queryParams]="{ cursoId: cursoRef.id }" class="btn btn-primary shadow-sm">
               <fa-icon icon="plus" /> Añadir Tema
@@ -70,7 +74,7 @@
 
         @if (temas().length === 0) {
           <div class="text-center p-5 bg-light rounded-4 border border-dashed">
-            <div class="fs-1 mb-3">📝</div>
+            <div class="fs-1 mb-3"><fa-icon icon="file-alt" class="text-muted"></fa-icon></div>
             <h4 class="text-muted">Aún no hay temas</h4>
           </div>
         } @else {

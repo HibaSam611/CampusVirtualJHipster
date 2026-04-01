@@ -8,13 +8,13 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import esLocale from '@fullcalendar/core/locales/es';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
-
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 @Component({
   selector: 'jhi-calendario',
   templateUrl: './calendario.html',
   styleUrl: './calendario.scss',
   standalone: true,
-  imports: [CommonModule, FullCalendarModule],
+  imports: [CommonModule, FullCalendarModule, FontAwesomeModule],
 })
 export default class Calendario implements OnInit {
   calendarOptions: CalendarOptions = {
