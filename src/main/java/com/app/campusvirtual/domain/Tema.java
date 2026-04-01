@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -39,6 +41,12 @@ public class Tema implements Serializable {
     @NotNull
     @JsonIgnoreProperties(value = { "profesor", "alumnoses" }, allowSetters = true)
     private Curso curso;
+
+    @OneToMany(mappedBy = "tema", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<Material> materiales = new HashSet<>();
+
+    @OneToMany(mappedBy = "tema", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<Tarea> tareas = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -92,6 +100,34 @@ public class Tema implements Serializable {
     public Tema curso(Curso curso) {
         this.setCurso(curso);
         return this;
+    }
+
+    public Set<Material> getMateriales() {
+        return this.materiales;
+    }
+
+    public void setMateriales(Set<Material> materiales) {
+        if (this.materiales != null) {
+            this.materiales.forEach(i -> i.setTema(null));
+        }
+        if (materiales != null) {
+            materiales.forEach(i -> i.setTema(this));
+        }
+        this.materiales = materiales;
+    }
+
+    public Set<Tarea> getTareas() {
+        return this.tareas;
+    }
+
+    public void setTareas(Set<Tarea> tareas) {
+        if (this.tareas != null) {
+            this.tareas.forEach(i -> i.setTema(null));
+        }
+        if (tareas != null) {
+            tareas.forEach(i -> i.setTema(this));
+        }
+        this.tareas = tareas;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

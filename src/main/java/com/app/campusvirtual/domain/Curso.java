@@ -61,6 +61,12 @@ public class Curso implements Serializable {
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     private Set<User> alumnoses = new HashSet<>();
 
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<Tema> temas = new HashSet<>();
+
+    @OneToMany(mappedBy = "curso", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<Chat> chats = new HashSet<>();
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
@@ -175,6 +181,22 @@ public class Curso implements Serializable {
     public Curso removeAlumnos(User user) {
         this.alumnoses.remove(user);
         return this;
+    }
+
+    public Set<Tema> getTemas() {
+        return this.temas;
+    }
+
+    public void setTemas(Set<Tema> temas) {
+        this.temas = temas;
+    }
+
+    public Set<Chat> getChats() {
+        return this.chats;
+    }
+
+    public void setChats(Set<Chat> chats) {
+        this.chats = chats;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

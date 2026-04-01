@@ -6,6 +6,8 @@ import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -43,6 +45,9 @@ public class Tarea implements Serializable {
     @NotNull
     @JsonIgnoreProperties(value = { "curso" }, allowSetters = true)
     private Tema tema;
+
+    @OneToMany(mappedBy = "tarea", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<Entrega> entregas = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -109,6 +114,20 @@ public class Tarea implements Serializable {
     public Tarea tema(Tema tema) {
         this.setTema(tema);
         return this;
+    }
+
+    public Set<Entrega> getEntregas() {
+        return this.entregas;
+    }
+
+    public void setEntregas(Set<Entrega> entregas) {
+        if (this.entregas != null) {
+            this.entregas.forEach(i -> i.setTarea(null));
+        }
+        if (entregas != null) {
+            entregas.forEach(i -> i.setTarea(this));
+        }
+        this.entregas = entregas;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

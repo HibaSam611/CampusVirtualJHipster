@@ -52,6 +52,9 @@ public class Chat implements Serializable {
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     private Set<User> usuarioses = new HashSet<>();
 
+    @OneToMany(mappedBy = "chat", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<Mensaje> mensajes = new HashSet<>();
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
@@ -140,6 +143,14 @@ public class Chat implements Serializable {
     public Chat removeUsuarios(User user) {
         this.usuarioses.remove(user);
         return this;
+    }
+
+    public Set<Mensaje> getMensajes() {
+        return this.mensajes;
+    }
+
+    public void setMensajes(Set<Mensaje> mensajes) {
+        this.mensajes = mensajes;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

@@ -107,7 +107,6 @@ export class CursoService extends CursosService {
       .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
   }
 
-  // ✅ NUEVO: matricular al usuario en un curso (con o sin contraseña)
   matricular(id: number, contrasena?: string): Observable<ICurso> {
     const body = contrasena ? { contrasena } : {};
     return this.http
