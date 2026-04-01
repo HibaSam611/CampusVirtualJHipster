@@ -68,9 +68,7 @@ export class MensajeFormService {
       chat: new FormControl(mensajeRawValue.chat, {
         validators: [Validators.required],
       }),
-      creador: new FormControl(mensajeRawValue.creador, {
-        validators: [Validators.required],
-      }),
+      creador: new FormControl(mensajeRawValue.creador),
     });
   }
 

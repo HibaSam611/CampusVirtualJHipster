@@ -13,10 +13,9 @@ import { ChatService } from 'app/entities/chat/service/chat.service';
 import { UserService } from 'app/entities/user/service/user.service';
 import { IUser } from 'app/entities/user/user.model';
 import { AlertError } from 'app/shared/alert/alert-error';
-import { TranslateDirective } from 'app/shared/language';
 import { IMensaje } from '../mensaje.model';
 import { MensajeService } from '../service/mensaje.service';
-import { AccountService } from 'app/core/auth/account.service'; // <-- Necesario para el autor
+import { AccountService } from 'app/core/auth/account.service';
 
 import { MensajeFormGroup, MensajeFormService } from './mensaje-form.service';
 import dayjs from 'dayjs/esm';
@@ -25,7 +24,7 @@ import dayjs from 'dayjs/esm';
   selector: 'jhi-mensaje-update',
   templateUrl: './mensaje-update.html',
   standalone: true,
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  imports: [TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
 })
 export class MensajeUpdate implements OnInit {
   readonly isSaving = signal(false);
@@ -41,7 +40,7 @@ export class MensajeUpdate implements OnInit {
   protected chatService = inject(ChatService);
   protected userService = inject(UserService);
   protected activatedRoute = inject(ActivatedRoute);
-  protected accountService = inject(AccountService); // <-- Inyectamos cuenta
+  protected accountService = inject(AccountService);
 
   compareChat = (o1: IChat | null, o2: IChat | null): boolean => this.chatService.compareChat(o1, o2);
   compareUser = (o1: IUser | null, o2: IUser | null): boolean => this.userService.compareUser(o1, o2);
@@ -52,7 +51,7 @@ export class MensajeUpdate implements OnInit {
       this.mensaje = mensaje;
 
       // Lógica para nuevas respuestas en el foro
-      if (!mensaje?.id) {
+      if (mensaje?.id == null) {
         const chatId = this.activatedRoute.snapshot.queryParams['chatId'];
         this.editForm.patchValue({ fechaEnvio: dayjs().toISOString() });
 
@@ -67,15 +66,15 @@ export class MensajeUpdate implements OnInit {
           });
         }
 
-        // 3. El usuario logueado es el creador del mensaje
         this.accountService
           .identity()
           .pipe(take(1))
           .subscribe(account => {
-            if (account) {
+            if (account?.login) {
               this.userService.query({ 'login.equals': account.login }).subscribe(res => {
-                if (res.body?.[0]) {
-                  this.editForm.patchValue({ creador: res.body[0] });
+                const usuario = res.body?.[0];
+                if (usuario) {
+                  this.editForm.patchValue({ creador: usuario });
                 }
               });
             }
@@ -135,11 +134,5 @@ export class MensajeUpdate implements OnInit {
       .pipe(map((res: HttpResponse<IChat[]>) => res.body ?? []))
       .pipe(map((chats: IChat[]) => this.chatService.addChatToCollectionIfMissing<IChat>(chats, this.mensaje?.chat)))
       .subscribe((chats: IChat[]) => this.chatsSharedCollection.set(chats));
-
-    this.userService
-      .query()
-      .pipe(map((res: HttpResponse<IUser[]>) => res.body ?? []))
-      .pipe(map((users: IUser[]) => this.userService.addUserToCollectionIfMissing<IUser>(users, this.mensaje?.creador)))
-      .subscribe((users: IUser[]) => this.usersSharedCollection.set(users));
   }
 }

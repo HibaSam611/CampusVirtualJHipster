@@ -94,6 +94,7 @@ import {
   faReply,
   faCommentSlash,
   faFrown,
+  faPaperPlane,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -194,5 +195,6 @@ export const fontAwesomeIcons = [
   faReply,
   faCommentSlash,
   faFrown,
+  faPaperPlane,
   // jhipster-needle-add-icon-import
 ];

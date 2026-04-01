@@ -5,8 +5,8 @@ import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
-import { finalize, map, take } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { finalize, map, switchMap, take } from 'rxjs/operators';
 
 import { ICurso } from 'app/entities/curso/curso.model';
 import { CursoService } from 'app/entities/curso/service/curso.service';
@@ -51,35 +51,43 @@ export class ChatUpdate implements OnInit {
     this.activatedRoute.data.subscribe(({ chat }) => {
       this.chat = chat;
 
-      if (!chat?.id) {
-        const cursoId = this.activatedRoute.snapshot.queryParams['cursoId'];
+      if (chat?.id == null) {
+        // 1. Fecha actual
         this.editForm.patchValue({ fechaCreacion: dayjs().toISOString() as any });
 
+        // 2. Asignar Curso desde la URL
+        const cursoId = this.activatedRoute.snapshot.queryParams['cursoId'];
         if (cursoId) {
           this.cursoService.find(cursoId).subscribe((res: any) => {
             const cursoEncontrado = res.body ?? res;
             this.editForm.patchValue({ curso: cursoEncontrado });
           });
         }
-
+        // 3. Asignar el creador del debate (usuario actual)
         this.accountService
           .identity()
-          .pipe(take(1))
-          .subscribe(account => {
-            if (account) {
-              this.userService.query({ 'login.equals': account.login }).subscribe((res: any) => {
-                const usuarios = res.body ?? res;
-                if (usuarios && usuarios.length > 0) {
-                  this.editForm.patchValue({ admin: usuarios[0] });
-                }
-              });
+          .pipe(
+            take(1),
+            switchMap(account => {
+              if (!account?.login) {
+                return of(null);
+              }
+              return this.userService
+                .query({ 'login.equals': account.login })
+                .pipe(map((res: HttpResponse<IUser[]>) => ((res.body ?? []).length > 0 ? res.body![0] : null)));
+            }),
+          )
+          .subscribe((autorReal: IUser | null) => {
+            if (autorReal) {
+              this.editForm.patchValue({ admin: autorReal });
+              this.usersSharedCollection.update(list => this.userService.addUserToCollectionIfMissing<IUser>(list, autorReal));
             }
+            this.loadRelationshipsOptions();
           });
       } else {
         this.updateForm(chat);
+        this.loadRelationshipsOptions();
       }
-
-      this.loadRelationshipsOptions();
     });
   }
 

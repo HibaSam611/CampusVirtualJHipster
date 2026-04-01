@@ -21,7 +21,7 @@
       "nombre": "Nombre",
       "fechaCreacion": "Fecha Creacion",
       "curso": "Curso",
-      "admin": "Admin",
+      "admin": "Creador",
       "usuarios": "Usuarios"
     }
   }
