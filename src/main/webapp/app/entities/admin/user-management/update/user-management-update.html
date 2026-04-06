@@ -1,148 +1,179 @@
-<div class="d-flex justify-content-center">
-  <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="myUserLabel" data-cy="UserManagementCreateUpdateHeading" jhiTranslate="userManagement.home.createOrEditLabel">
-        Crear o editar un usuario
-      </h2>
-
-      <jhi-alert-error />
-
-      <div class="mb-3" [hidden]="!editForm.value.id">
-        <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-        <input type="text" id="field_id" class="form-control" name="id" formControlName="id" readonly />
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" for="field_login" jhiTranslate="userManagement.login">Login</label>
-        <input type="text" id="field_login" class="form-control" name="login" formControlName="login" data-cy="login" />
-
-        @let loginRef = editForm.get('login')!;
-        @if (loginRef.invalid && (loginRef.dirty || loginRef.touched)) {
-          <div>
-            @if (loginRef?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-
-            @if (loginRef?.errors?.maxlength) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }"
-                >Este campo no puede superar más de 50 caracteres.</small
-              >
-            }
-
-            @if (loginRef?.errors?.pattern) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.patternLogin"
-                >This field can only contain letters, digits and e-mail addresses.</small
-              >
-            }
-          </div>
-        }
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" for="field_firstName" jhiTranslate="userManagement.firstName">Nombre</label>
-        <input type="text" id="field_firstName" class="form-control" name="firstName" formControlName="firstName" data-cy="firstName" />
-
-        @let firstNameRef = editForm.get('firstName')!;
-        @if (firstNameRef.invalid && (firstNameRef.dirty || firstNameRef.touched)) {
-          <div>
-            @if (firstNameRef?.errors?.maxlength) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }"
-                >Este campo no puede superar más de 50 caracteres.</small
-              >
-            }
-          </div>
-        }
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" for="field_lastName" jhiTranslate="userManagement.lastName">Apellidos</label>
-        <input type="text" id="field_lastName" class="form-control" name="lastName" formControlName="lastName" data-cy="lastName" />
-
-        @let lastNameRef = editForm.get('lastName')!;
-        @if (lastNameRef.invalid && (lastNameRef.dirty || lastNameRef.touched)) {
-          <div>
-            @if (lastNameRef?.errors?.maxlength) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }"
-                >Este campo no puede superar más de 50 caracteres.</small
-              >
-            }
-          </div>
-        }
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label" for="field_email" jhiTranslate="userManagement.email">Email</label>
-        <input type="email" id="field_email" class="form-control" name="email" formControlName="email" data-cy="email" />
-
-        @let emailRef = editForm.get('email')!;
-        @if (emailRef.invalid && (emailRef.dirty || emailRef.touched)) {
-          <div>
-            @if (emailRef?.errors?.required) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
-            }
-
-            @if (emailRef?.errors?.maxlength) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '100' }"
-                >Este campo no puede superar más de 100 caracteres.</small
-              >
-            }
-
-            @if (emailRef?.errors?.minlength) {
-              <small class="form-text text-danger" jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '5' }"
-                >Este campo requiere al menos 5 caracteres.</small
-              >
-            }
-
-            @if (emailRef?.errors?.email) {
-              <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.invalid"
-                >Su correo electrónico no es válido.</small
-              >
-            }
-          </div>
-        }
-      </div>
-
-      <div class="form-check">
-        <label class="form-check-label" for="activated">
-          <input
-            class="form-check-input"
-            [attr.disabled]="editForm.value.id === undefined ? 'disabled' : null"
-            type="checkbox"
-            id="activated"
-            name="activated"
-            formControlName="activated"
-            data-cy="activated"
-          />
-          <span jhiTranslate="userManagement.activated">Activado</span>
-        </label>
-      </div>
-
-      @if (languages && languages.length > 0) {
-        <div class="mb-3">
-          <label class="form-label" for="langKey" jhiTranslate="userManagement.langKey">Idioma</label>
-          <select class="form-control" id="langKey" name="langKey" formControlName="langKey" data-cy="langKey">
-            @for (language of languages; track $index) {
-              <option [value]="language">{{ language | findLanguageFromKey }}</option>
-            }
-          </select>
-        </div>
-      }
-
-      <div class="mb-3">
-        <label class="form-label" for="field_authority" jhiTranslate="userManagement.profiles">Perfiles</label>
-        <select class="form-control" id="field_authority" multiple name="authority" formControlName="authorities">
-          @for (authority of authorities(); track $index) {
-            <option [value]="authority">{{ authority }}</option>
+<div class="container py-4 d-flex justify-content-center">
+  <div class="col-md-10 col-lg-8">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <!-- Cabecera estilo "Curso" (Azul sólido) -->
+      <div class="bg-primary text-white p-4 pb-4">
+        <h2 class="mb-1 fw-bold d-flex align-items-center text-white">
+          <fa-icon icon="user-plus" class="me-3 fs-3"></fa-icon>
+          @if (editForm.value.id !== null) {
+            <span jhiTranslate="userManagement.home.createOrEditLabel">Editar Usuario</span>
+          } @else {
+            <span>Crear o editar Usuario</span>
           }
-        </select>
+        </h2>
+        <p class="mb-0 text-white-50 mt-1">Configura los detalles principales y el nivel de acceso del miembro.</p>
       </div>
-      <button type="button" class="btn btn-secondary" (click)="previousState()" data-cy="entityCreateCancelButton">
-        <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
-      </button>
 
-      <button type="submit" [disabled]="editForm.invalid || isSaving()" class="btn btn-primary" data-cy="entityCreateSaveButton">
-        <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
-      </button>
-    </form>
+      <!-- Cuerpo del Formulario -->
+      <div class="card-body p-4 p-md-5 bg-white">
+        <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+          <jhi-alert-error></jhi-alert-error>
+
+          <!-- Fila 1: Login y Email -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="login">
+                <fa-icon icon="id-badge" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="userManagement.login">Login</span>
+              </label>
+              <input
+                type="text"
+                class="form-control p-2 border-light-subtle shadow-none"
+                name="login"
+                formControlName="login"
+                placeholder="Ej: jsmith"
+              />
+              @if (editForm.get('login')!.invalid && (editForm.get('login')!.dirty || editForm.get('login')!.touched)) {
+                <div>
+                  @if (editForm.get('login')?.errors?.required) {
+                    <small class="form-text text-danger" jhiTranslate="entity.validation.required">Obligatorio.</small>
+                  }
+                  @if (editForm.get('login')?.errors?.pattern) {
+                    <small class="form-text text-danger" jhiTranslate="entity.validation.patternLogin">Formato inválido.</small>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="email">
+                <fa-icon icon="envelope" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="userManagement.email">Email</span>
+              </label>
+              <input
+                type="email"
+                class="form-control p-2 border-light-subtle shadow-none"
+                name="email"
+                formControlName="email"
+                placeholder="correo@ejemplo.com"
+              />
+              @if (editForm.get('email')!.invalid && (editForm.get('email')!.dirty || editForm.get('email')!.touched)) {
+                <div>
+                  @if (editForm.get('email')?.errors?.required) {
+                    <small class="form-text text-danger" jhiTranslate="entity.validation.required">Obligatorio.</small>
+                  }
+                  @if (editForm.get('email')?.errors?.email) {
+                    <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.invalid">Email no válido.</small>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Fila 2: Nombre y Apellidos -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="firstName">
+                <fa-icon icon="signature" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="userManagement.firstName">Nombre</span>
+              </label>
+              <input
+                type="text"
+                class="form-control p-2 border-light-subtle shadow-none"
+                name="firstName"
+                formControlName="firstName"
+                placeholder="Ej: Juan"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="lastName">
+                <fa-icon icon="signature" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="userManagement.lastName">Apellidos</span>
+              </label>
+              <input
+                type="text"
+                class="form-control p-2 border-light-subtle shadow-none"
+                name="lastName"
+                formControlName="lastName"
+                placeholder="Ej: Pérez"
+              />
+            </div>
+          </div>
+
+          <!-- Fila 3: Idioma y Estado -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="langKey">
+                <fa-icon icon="language" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="userManagement.langKey">Idioma</span>
+              </label>
+              <select class="form-select p-2 border-light-subtle shadow-none" name="langKey" formControlName="langKey">
+                @for (language of languages; track $index) {
+                  <option [value]="language">{{ language }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Botón doble estilo Curso -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="activated">
+                <fa-icon icon="power-off" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="userManagement.activated">Estado</span>
+              </label>
+              <div class="d-flex w-100 border rounded border-light-subtle overflow-hidden">
+                <button
+                  type="button"
+                  class="btn w-50 rounded-0 fw-bold border-0"
+                  [ngClass]="editForm.get('activated')?.value ? 'btn-success text-white' : 'bg-white text-muted'"
+                  (click)="editForm.get('activated')?.setValue(true)"
+                >
+                  <fa-icon icon="check"></fa-icon> Activo
+                </button>
+                <button
+                  type="button"
+                  class="btn w-50 rounded-0 fw-bold border-0 border-start"
+                  [ngClass]="!editForm.get('activated')?.value ? 'bg-white text-danger' : 'bg-white text-muted'"
+                  (click)="editForm.get('activated')?.setValue(false)"
+                >
+                  <fa-icon icon="lock"></fa-icon> Bloqueado
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila 4: Perfiles -->
+          <div class="row g-4 mb-5">
+            <div class="col-md-12">
+              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="authorities">
+                <fa-icon icon="users-cog" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="userManagement.profiles">Perfiles (Roles)</span>
+              </label>
+              <select
+                class="form-select p-2 border-light-subtle shadow-none"
+                multiple
+                name="authority"
+                formControlName="authorities"
+                style="height: 120px"
+              >
+                @for (authority of authorities(); track $index) {
+                  <option [value]="authority">{{ authority }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Botones Finales -->
+          <div class="d-flex justify-content-end gap-3 mt-4 pt-4 border-top">
+            <button type="button" class="btn btn-outline-secondary px-4 fw-bold shadow-none" (click)="previousState()">
+              <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+            </button>
+
+            <button type="submit" [disabled]="editForm.invalid || isSaving()" class="btn btn-primary px-4 fw-bold shadow-sm">
+              <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </div>

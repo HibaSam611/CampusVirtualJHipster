@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
+import { NgClass } from '@angular/common';
 
 import { LANGUAGES } from 'app/config/language.constants';
 import { AlertError } from 'app/shared/alert/alert-error';
@@ -11,7 +12,9 @@ import { FindLanguageFromKeyPipe, TranslateDirective } from 'app/shared/language
 import { AuthorityService } from '../../authority/service/authority.service';
 import { UserManagementService } from '../service/user-management.service';
 import { IUserManagement } from '../user-management.model';
-
+import { faUserPlus, faBan, faSave } from '@fortawesome/free-solid-svg-icons';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faIdBadge, faEnvelope, faSignature, faLanguage, faUsersCog, faPowerOff, faCheck, faLock } from '@fortawesome/free-solid-svg-icons';
 const userTemplate = {} as IUserManagement;
 
 const newUser: IUserManagement = {
@@ -22,7 +25,7 @@ const newUser: IUserManagement = {
 @Component({
   selector: 'jhi-user-management-update',
   templateUrl: './user-management-update.html',
-  imports: [FindLanguageFromKeyPipe, TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  imports: [FindLanguageFromKeyPipe, TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, NgClass],
 })
 export class UserManagementUpdate implements OnInit {
   languages = LANGUAGES;
@@ -58,6 +61,19 @@ export class UserManagementUpdate implements OnInit {
 
   constructor() {
     this.authorityService.authoritiesParams.set({});
+    inject(FaIconLibrary).addIcons(
+      faUserPlus,
+      faIdBadge,
+      faEnvelope,
+      faSignature,
+      faLanguage,
+      faUsersCog,
+      faPowerOff,
+      faCheck,
+      faLock,
+      faBan,
+      faSave,
+    );
   }
 
   ngOnInit(): void {
