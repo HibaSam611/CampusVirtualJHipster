@@ -4,13 +4,7 @@
       <span class="input-group-text bg-white border-end-0">
         <fa-icon icon="search" class="text-muted"></fa-icon>
       </span>
-      <input
-        type="text"
-        class="form-control border-start-0 ps-0"
-        [(ngModel)]="textoBusqueda"
-        (ngModelChange)="buscar()"
-        placeholder="Buscar curso por nombre..."
-      />
+      <input type="text" [placeholder]="'curso.home.search' | translate" class="form-control..." />
       @if (textoBusqueda) {
         <button class="btn btn-outline-secondary border-start-0" type="button" (click)="limpiar()">
           <fa-icon icon="times"></fa-icon>

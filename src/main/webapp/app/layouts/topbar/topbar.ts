@@ -4,11 +4,13 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { CursoService } from 'app/entities/curso/service/curso.service';
+import { TranslateModule } from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'jhi-topbar',
   standalone: true,
-  imports: [FormsModule, FontAwesomeModule],
+  imports: [FormsModule, FontAwesomeModule, TranslateModule, CommonModule],
   templateUrl: './topbar.html',
   styleUrls: ['./topbar.scss'],
 })

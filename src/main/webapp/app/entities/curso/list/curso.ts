@@ -24,11 +24,13 @@ import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
 import { AccountService } from 'app/core/auth/account.service';
 import TopbarComponent from 'app/layouts/topbar/topbar';
+import { CommonModule } from '@angular/common';
 @Component({
   selector: 'jhi-curso',
   templateUrl: './curso.html',
   imports: [
     RouterLink,
+    CommonModule,
     FormsModule,
     FontAwesomeModule,
     AlertError,
