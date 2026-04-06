@@ -5,29 +5,52 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { LoginService } from 'app/login/login.service';
 import { AccountService } from 'app/core/auth/account.service';
 import { Account } from 'app/core/auth/account.model';
-
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LANGUAGES } from 'app/config/language.constants';
+import FindLanguageFromKeyPipe from '../../shared/language/find-language-from-key.pipe';
+import { NgbDropdown, NgbDropdownMenu, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import { StateStorageService } from 'app/core/auth/state-storage.service';
 @Component({
   selector: 'jhi-sidebar',
   standalone: true,
-  imports: [RouterModule, CommonModule, FontAwesomeModule],
+  imports: [
+    RouterModule,
+    CommonModule,
+    FontAwesomeModule,
+    TranslateModule,
+    FindLanguageFromKeyPipe,
+    NgbDropdownModule,
+    NgbDropdown,
+    NgbDropdownMenu,
+  ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
 })
 export default class SidebarComponent implements OnInit {
-  // 1. CAMPOS PÚBLICOS (Arriba del todo para contentar a ESLint)
   account: Account | null = null;
   isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
   isProfileMenuOpen = false;
+  languages = LANGUAGES;
+  currentLanguage = '';
 
   // 2. CAMPOS PRIVADOS (Debajo de los públicos y con "readonly" para SonarQube)
   private readonly loginService = inject(LoginService);
   private readonly router = inject(Router);
   private readonly accountService = inject(AccountService);
+  private translateService = inject(TranslateService);
+  private stateStorageService = inject(StateStorageService);
 
   ngOnInit(): void {
+    this.currentLanguage = this.translateService.getCurrentLang();
     this.accountService.identity().subscribe((account: Account | null) => {
       this.account = account;
     });
+  }
+
+  changeLanguage(languageKey: string): void {
+    this.stateStorageService.storeLocale(languageKey);
+    this.translateService.use(languageKey);
+    this.currentLanguage = languageKey;
   }
 
   toggleSidebar(): void {
