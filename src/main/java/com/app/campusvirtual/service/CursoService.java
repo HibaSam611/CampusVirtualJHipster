@@ -113,10 +113,13 @@ public class CursoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<CursoDTO> findCursosDisponibles(Pageable pageable) {
-        LOG.debug("Request to get cursos disponibles (no matriculados) para el usuario actual");
+    public Page<CursoDTO> findCursosDisponibles(Pageable pageable, String searchTerm) {
+        LOG.debug("Request to get cursos disponibles con filtro de búsqueda");
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new RuntimeException("Usuario no autenticado"));
-        return cursoRepository.findCursosNoMatriculados(login, pageable).map(cursoMapper::toDto);
+
+        String terminoSeguro = (searchTerm == null || searchTerm.trim().isEmpty()) ? "" : searchTerm;
+
+        return cursoRepository.findCursosNoMatriculados(login, terminoSeguro, pageable).map(cursoMapper::toDto);
     }
 
     public void delete(Long id) {
