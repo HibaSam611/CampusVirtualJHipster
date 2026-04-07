@@ -1,10 +1,11 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, UpperCasePipe, LowerCasePipe, NgClass } from '@angular/common';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
 import { TranslateModule } from '@ngx-translate/core';
 import { combineLatest } from 'rxjs';
@@ -20,8 +21,7 @@ import { SortByDirective, SortDirective, SortService, SortState, sortStateSignal
 import { UserManagementDeleteDialog } from '../delete/user-management-delete-dialog';
 import { UserManagementService } from '../service/user-management.service';
 import { IUserManagement } from '../user-management.model';
-import { UpperCasePipe, LowerCasePipe, NgClass } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { UserManagementDetail } from '../detail/user-management-detail';
 
 @Component({
   selector: 'jhi-user-mgmt',
@@ -87,6 +87,11 @@ export class UserManagement implements OnInit {
     return item.id!;
   }
 
+  viewUser(user: IUserManagement): void {
+    const modalRef = this.modalService.open(UserManagementDetail, { size: 'xl', backdrop: 'static' });
+    modalRef.componentInstance.userManagement = user;
+  }
+
   deleteUser(userManagement: IUserManagement): void {
     const modalRef = this.modalService.open(UserManagementDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.userManagement = userManagement;
@@ -105,7 +110,6 @@ export class UserManagement implements OnInit {
       sort: this.sortService.buildSortParam(this.sortState(), 'id'),
     };
 
-    // Si hay texto en el buscador, lo enviamos como parámetro 'login' al backend
     if (this.searchTerm.trim()) {
       queryObj['query'] = this.searchTerm.trim();
     }

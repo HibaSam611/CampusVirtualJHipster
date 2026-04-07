@@ -126,8 +126,8 @@
                 <td class="text-end">
                   <div class="action-buttons">
                     <button
-                      type="submit"
-                      [routerLink]="['./', userManagement.login, 'view']"
+                      type="button"
+                      (click)="viewUser(userManagement)"
                       class="btn-action view"
                       ngbTooltip="'entity.action.view' | translate"
                     >

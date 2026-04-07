@@ -1,88 +1,142 @@
-<div class="admin-container">
-  <div class="admin-header">
-    <div class="header-titles">
-      <h2 class="admin-title">Perfil de Usuario</h2>
-      <p class="admin-subtitle">Detalles completos y auditoría de la cuenta</p>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="btn btn-outline-secondary btn-glass" (click)="previousState()">
-        <fa-icon icon="arrow-left" />
-        <span class="ms-2" jhiTranslate="entity.action.back">Volver</span>
-      </button>
-    </div>
-  </div>
-
-  @if (userManagement()) {
-    <div class="profile-card">
-      <div class="profile-card-header">
-        <div class="avatar-huge">{{ userManagement()!.login.charAt(0).toUpperCase() }}</div>
-        <div class="profile-title-area">
-          <h3 class="profile-username">@ {{ userManagement()!.login }}</h3>
-          <div class="profile-badges">
-            @if (userManagement()!.activated) {
-              <span class="status-badge badge-active"><span class="dot"></span> Activado</span>
-            } @else {
-              <span class="status-badge badge-inactive"><span class="dot"></span> Inactivo</span>
-            }
+<div class="modal-body p-0">
+  <div class="admin-container m-0 w-100" style="min-height: auto; border-radius: 20px; background: white">
+    @if (userManagement) {
+      <div class="p-4">
+        <div class="d-flex align-items-center mb-4">
+          <div
+            class="avatar-huge me-3"
+            style="
+              width: 80px;
+              height: 80px;
+              border-radius: 50%;
+              background-color: #e7f1ff;
+              color: #007bff;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              font-weight: 800;
+              font-size: 2rem;
+              border: 3px solid white;
+              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            "
+          >
+            {{ userManagement.login.charAt(0).toUpperCase() }}
+          </div>
+          <div class="profile-title-area">
+            <h3 class="profile-username mb-1" style="font-size: 1.8rem; font-weight: 800; margin: 0; color: #2d3436">
+              @ {{ userManagement.login }}
+            </h3>
+            <div class="profile-badges">
+              @if (userManagement.activated) {
+                <span
+                  class="status-badge badge-active"
+                  style="
+                    color: #28a745;
+                    background: rgba(40, 167, 69, 0.1);
+                    padding: 0.2rem 0.8rem;
+                    border-radius: 20px;
+                    font-size: 0.85rem;
+                    font-weight: 600;
+                  "
+                >
+                  <span
+                    class="dot"
+                    style="display: inline-block; width: 8px; height: 8px; background: #28a745; border-radius: 50%; margin-right: 5px"
+                  ></span>
+                  Activado
+                </span>
+              } @else {
+                <span
+                  class="status-badge badge-inactive"
+                  style="
+                    color: #dc3545;
+                    background: rgba(220, 53, 69, 0.1);
+                    padding: 0.2rem 0.8rem;
+                    border-radius: 20px;
+                    font-size: 0.85rem;
+                    font-weight: 600;
+                  "
+                >
+                  <span
+                    class="dot"
+                    style="display: inline-block; width: 8px; height: 8px; background: #dc3545; border-radius: 50%; margin-right: 5px"
+                  ></span>
+                  Inactivo
+                </span>
+              }
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="profile-card-body">
         <div class="info-grid">
           <div class="info-group">
             <label>Nombre</label>
-            <p>{{ userManagement()!.firstName }}</p>
+            <p>{{ userManagement.firstName }}</p>
           </div>
           <div class="info-group">
             <label>Apellidos</label>
-            <p>{{ userManagement()!.lastName }}</p>
+            <p>{{ userManagement.lastName }}</p>
           </div>
           <div class="info-group">
             <label>Email</label>
-            <p class="text-primary fw-semibold">{{ userManagement()!.email }}</p>
+            <p class="text-primary fw-semibold">{{ userManagement.email }}</p>
           </div>
           <div class="info-group">
             <label>Idioma Preferido</label>
             <p>
-              <span class="lang-badge">{{ userManagement()!.langKey | uppercase }}</span>
+              <span class="lang-badge" style="background: #f1f3f5; padding: 0.2rem 0.6rem; border-radius: 6px; font-weight: 700">
+                {{ userManagement.langKey | uppercase }}
+              </span>
             </p>
           </div>
 
           <div class="info-group full-width">
             <label>Perfiles Asignados</label>
-            <div class="roles-container mt-1">
-              @for (authority of userManagement()!.authorities; track $index) {
-                <span class="role-badge" [ngClass]="authority | lowercase">{{ authority.replace('ROLE_', '') }}</span>
+            <div class="roles-container mt-1 d-flex gap-2">
+              @for (authority of userManagement.authorities; track $index) {
+                <span
+                  class="role-badge"
+                  [ngClass]="authority | lowercase"
+                  style="padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.75rem; font-weight: 700; background: #eee"
+                >
+                  {{ authority.replace('ROLE_', '') }}
+                </span>
               }
             </div>
           </div>
 
-          <hr class="grid-divider full-width" />
+          <hr class="grid-divider full-width my-4" style="border-top: 1px solid #eee; opacity: 1" />
 
-          <div class="info-group audit-data">
-            <label>Creado por</label>
-            <p><fa-icon icon="user-plus" class="me-2 text-muted"></fa-icon> {{ userManagement()!.createdBy }}</p>
+          <div class="info-group audit-data d-flex justify-content-between border-bottom py-2">
+            <label style="margin: 0; color: #636e72">Creado por</label>
+            <p style="margin: 0; font-weight: 500">{{ userManagement.createdBy }}</p>
           </div>
-          <div class="info-group audit-data">
-            <label>Fecha de creación</label>
-            <p>
-              <fa-icon icon="calendar-plus" class="me-2 text-muted"></fa-icon>
-              {{ userManagement()!.createdDate | date: 'dd/MM/yyyy HH:mm' }}
-            </p>
+          <div class="info-group audit-data d-flex justify-content-between border-bottom py-2">
+            <label style="margin: 0; color: #636e72">Fecha de creación</label>
+            <p style="margin: 0; font-weight: 500">{{ userManagement.createdDate | date: 'dd/MM/yyyy HH:mm' }}</p>
           </div>
-          <div class="info-group audit-data">
-            <label>Modificado por</label>
-            <p><fa-icon icon="user-edit" class="me-2 text-muted"></fa-icon> {{ userManagement()!.lastModifiedBy }}</p>
+          <div class="info-group audit-data d-flex justify-content-between border-bottom py-2">
+            <label style="margin: 0; color: #636e72">Modificado por</label>
+            <p style="margin: 0; font-weight: 500">{{ userManagement.lastModifiedBy }}</p>
           </div>
-          <div class="info-group audit-data">
-            <label>Última modificación</label>
-            <p>
-              <fa-icon icon="history" class="me-2 text-muted"></fa-icon> {{ userManagement()!.lastModifiedDate | date: 'dd/MM/yyyy HH:mm' }}
-            </p>
+          <div class="info-group audit-data d-flex justify-content-between py-2">
+            <label style="margin: 0; color: #636e72">Última modificación</label>
+            <p style="margin: 0; font-weight: 500">{{ userManagement.lastModifiedDate | date: 'dd/MM/yyyy HH:mm' }}</p>
           </div>
         </div>
+
+        <div class="d-flex justify-content-end mt-4">
+          <button
+            type="button"
+            class="btn btn-outline-secondary shadow-none px-4"
+            (click)="cancel()"
+            style="border-radius: 12px; font-weight: 600"
+          >
+            <fa-icon icon="times" class="me-2" />
+            <span>Cerrar</span>
+          </button>
+        </div>
       </div>
-    </div>
-  }
+    }
+  </div>
 </div>
