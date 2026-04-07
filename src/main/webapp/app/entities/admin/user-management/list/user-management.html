@@ -4,7 +4,7 @@
       <h2 id="page-heading" data-cy="UserManagementHeading" class="admin-title">
         <span jhiTranslate="userManagement.home.title">Gestión de Usuarios</span>
       </h2>
-      <p class="admin-subtitle">Administra los roles, accesos y datos de la comunidad Melit.</p>
+      <p class="admin-subtitle" jhiTranslate="userManagement.home.subtitle">Administra los roles, accesos y datos de la comunidad Melit.</p>
     </div>
 
     <div class="header-actions">
@@ -25,7 +25,7 @@
       <input
         type="text"
         class="form-control search-input"
-        placeholder="Buscar por login o email..."
+        [placeholder]="'userManagement.home.search' | translate"
         [(ngModel)]="searchTerm"
         (input)="filterUsers()"
       />
@@ -41,15 +41,19 @@
         <table class="table melit-table" aria-describedby="user-management-page-heading">
           <thead>
             <tr jhiSort [(sortState)]="sortState" (sortChange)="transition($event)">
-              <th scope="col" jhiSortBy="login"><span>Login</span> <fa-icon icon="sort" class="sort-icon" /></th>
-              <th scope="col" jhiSortBy="email"><span>Email</span> <fa-icon icon="sort" class="sort-icon" /></th>
-              <th scope="col" class="text-center"><span>Estado</span></th>
-              <th scope="col" jhiSortBy="langKey" class="text-center"><span>Idioma</span></th>
-              <th scope="col"><span>Perfiles</span></th>
-              <th scope="col" jhiSortBy="createdDate" class="d-none d-lg-table-cell">
-                <span>Creado</span> <fa-icon icon="sort" class="sort-icon" />
+              <th scope="col" jhiSortBy="login">
+                <span jhiTranslate="userManagement.login">Login</span> <fa-icon icon="sort" class="sort-icon" />
               </th>
-              <th scope="col" class="text-end"><span>Acciones</span></th>
+              <th scope="col" jhiSortBy="email">
+                <span jhiTranslate="userManagement.email">Email</span> <fa-icon icon="sort" class="sort-icon" />
+              </th>
+              <th scope="col" class="text-center"><span jhiTranslate="userManagement.status">Estado</span></th>
+              <th scope="col" jhiSortBy="langKey" class="text-center"><span jhiTranslate="userManagement.langKey">Idioma</span></th>
+              <th scope="col"><span jhiTranslate="userManagement.profiles">Perfiles</span></th>
+              <th scope="col" jhiSortBy="createdDate" class="d-none d-lg-table-cell">
+                <span jhiTranslate="userManagement.createdDate">Creado</span> <fa-icon icon="sort" class="sort-icon" />
+              </th>
+              <th scope="col" class="text-end"><span jhiTranslate="userManagement.actions">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
@@ -65,7 +69,7 @@
                 <td class="text-center">
                   @if (!userManagement.activated) {
                     <button class="status-badge badge-inactive" (click)="setActive(userManagement, true)">
-                      <span class="dot"></span> Inactivo
+                      <span class="dot"></span> <span jhiTranslate="userManagement.deactivated">Inactivo</span>
                     </button>
                   } @else {
                     <button
@@ -73,7 +77,7 @@
                       (click)="setActive(userManagement, false)"
                       [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
                     >
-                      <span class="dot"></span> Activo
+                      <span class="dot"></span> <span jhiTranslate="userManagement.activated">Activo</span>
                     </button>
                   }
                 </td>
@@ -93,11 +97,27 @@
                       (change)="updateUserRole(userManagement, $any($event.target).value)"
                       [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
                     >
-                      <option value="ROLE_ADMIN" [selected]="userManagement.authorities?.includes('ROLE_ADMIN') || false">ADMIN</option>
-                      <option value="ROLE_PROFESOR" [selected]="userManagement.authorities?.includes('ROLE_PROFESOR') || false">
+                      <option
+                        value="ROLE_ADMIN"
+                        [selected]="userManagement.authorities?.includes('ROLE_ADMIN') || false"
+                        jhiTranslate="userManagement.roleAdmin"
+                      >
+                        ADMIN
+                      </option>
+                      <option
+                        value="ROLE_PROFESOR"
+                        [selected]="userManagement.authorities?.includes('ROLE_PROFESOR') || false"
+                        jhiTranslate="userManagement.roleProfesor"
+                      >
                         PROFESOR
                       </option>
-                      <option value="ROLE_USER" [selected]="userManagement.authorities?.includes('ROLE_USER') || false">ALUMNO</option>
+                      <option
+                        value="ROLE_USER"
+                        [selected]="userManagement.authorities?.includes('ROLE_USER') || false"
+                        jhiTranslate="userManagement.roleAlumno"
+                      >
+                        ALUMNO
+                      </option>
                     </select>
                   </div>
                 </td>
@@ -109,7 +129,7 @@
                       type="submit"
                       [routerLink]="['./', userManagement.login, 'view']"
                       class="btn-action view"
-                      ngbTooltip="Ver detalles"
+                      ngbTooltip="'entity.action.view' | translate"
                     >
                       <fa-icon icon="eye" />
                     </button>
@@ -118,7 +138,7 @@
                       [routerLink]="['./', userManagement.login, 'edit']"
                       queryParamsHandling="merge"
                       class="btn-action edit"
-                      ngbTooltip="Editar"
+                      ngbTooltip="'entity.action.edit' | translate"
                     >
                       <fa-icon icon="pencil-alt" />
                     </button>
@@ -127,7 +147,7 @@
                       (click)="deleteUser(userManagement)"
                       class="btn-action delete"
                       [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
-                      ngbTooltip="Eliminar"
+                      ngbTooltip="'entity.action.delete' | translate"
                     >
                       <fa-icon icon="trash-alt" />
                     </button>

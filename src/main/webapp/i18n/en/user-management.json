@@ -1,34 +1,23 @@
 {
   "userManagement": {
     "home": {
-      "title": "Users",
+      "title": "User Management",
+      "subtitle": "Manage roles, access, and data for the Melit community.",
       "refreshListLabel": "Refresh list",
-      "createLabel": "Create a new user",
-      "createOrEditLabel": "Create or edit a user",
-      "notFound": "No user found"
+      "createLabel": "New User",
+      "search": "Search by login or email..."
     },
-    "created": "A new user is created with identifier {{ param }}",
-    "updated": "A user is updated with identifier {{ param }}",
-    "deleted": "A user is deleted with identifier {{ param }}",
-    "delete": {
-      "question": "Are you sure you want to delete user {{ login }}?"
-    },
-    "detail": {
-      "title": "User"
-    },
-    "id": "ID",
     "login": "Login",
-    "firstName": "First name",
-    "lastName": "Last name",
     "email": "Email",
-    "imageUrl": "Image",
-    "activated": "Activated",
-    "deactivated": "Deactivated",
-    "profiles": "Profiles",
+    "status": "Status",
     "langKey": "Language",
-    "createdBy": "Created by",
-    "createdDate": "Created date",
-    "lastModifiedBy": "Modified by",
-    "lastModifiedDate": "Modified date"
+    "profiles": "Profiles",
+    "actions": "Actions",
+    "createdDate": "Created",
+    "activated": "Active",
+    "deactivated": "Inactive",
+    "roleAdmin": "ADMIN",
+    "roleProfesor": "TEACHER",
+    "roleAlumno": "STUDENT"
   }
 }
