@@ -1,8 +1,9 @@
 import { DatePipe, UpperCasePipe, LowerCasePipe, NgClass } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { TranslateDirective } from 'app/shared/language';
 import { IUserManagement } from '../user-management.model';
@@ -11,20 +12,15 @@ import { IUserManagement } from '../user-management.model';
   selector: 'jhi-user-mgmt-detail',
   templateUrl: './user-management-detail.html',
   styleUrls: ['./user-management-detail.scss'],
-  imports: [
-    FontAwesomeModule,
-    DatePipe,
-    TranslateDirective,
-    TranslateModule,
-    UpperCasePipe, // <-- Necesario para el idioma
-    LowerCasePipe, // <-- Necesario para los roles
-    NgClass, // <-- Necesario para los colores de los roles
-  ],
+  standalone: true,
+  imports: [FontAwesomeModule, DatePipe, TranslateDirective, TranslateModule, UpperCasePipe, LowerCasePipe, NgClass],
 })
 export class UserManagementDetail {
-  readonly userManagement = input<IUserManagement | null>(null);
+  @Input() userManagement: IUserManagement | null = null;
 
-  previousState(): void {
-    globalThis.history.back();
+  private readonly activeModal = inject(NgbActiveModal);
+
+  cancel(): void {
+    this.activeModal.dismiss();
   }
 }

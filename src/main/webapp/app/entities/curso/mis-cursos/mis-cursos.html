@@ -21,7 +21,7 @@
         Refrescar
       </button>
       @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-        <button class="btn-crear" [routerLink]="['/cursos/new']">
+        <button class="btn-crear" (click)="openNuevoCursoModal()">
           <fa-icon icon="plus" />
           Crear Curso
         </button>

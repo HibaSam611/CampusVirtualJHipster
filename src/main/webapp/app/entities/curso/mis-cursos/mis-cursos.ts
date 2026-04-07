@@ -1,14 +1,13 @@
-/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/member-ordering */
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
-import { HttpHeaders, HttpResponse } from '@angular/common/http';
+import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked, ChangeDetectorRef } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription, combineLatest, filter, tap } from 'rxjs';
@@ -27,6 +26,9 @@ import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
 import { AccountService } from 'app/core/auth/account.service';
 import TopbarComponent from 'app/layouts/topbar/topbar';
+
+// 1. IMPORTAMOS EL MODAL DE CURSO
+import { CursoUpdate } from '../update/curso-update';
 
 @Component({
   selector: 'jhi-mis-cursos',
@@ -72,7 +74,6 @@ export class MisCursos implements OnInit {
   protected readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
-    // Efecto para cambios en filtros de JHipster
     effect(() => {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
@@ -82,11 +83,10 @@ export class MisCursos implements OnInit {
       }
     });
 
-    // NUEVO: Efecto que reacciona a la búsqueda "en vivo" del Topbar [cite: 313, 314, 318]
     effect(() => {
-      const params = this.cursoService.cursosParams(); // Escuchamos la señal del servicio
+      const params = this.cursoService.cursosParams();
       untracked(() => {
-        this.page.set(1); // Al buscar, volvemos a la primera página [cite: 317]
+        this.page.set(1);
         this.load();
       });
     });
@@ -113,12 +113,44 @@ export class MisCursos implements OnInit {
     }
   }
 
+  /**
+   * 2. MÉTODO PARA CREAR CURSO (MODAL)
+   */
+  openNuevoCursoModal(): void {
+    const modalRef = this.modalService.open(CursoUpdate, {
+      size: 'lg',
+      backdrop: 'static',
+      centered: true,
+    });
+
+    modalRef.componentInstance.curso = null;
+
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        this.load();
+      }
+    });
+  }
+
+  /**
+   * 3. MÉTODO PARA EDITAR CURSO (MODAL)
+   */
+  openEditarCursoModal(curso: ICurso): void {
+    const modalRef = this.modalService.open(CursoUpdate, { size: 'lg', backdrop: 'static', centered: true });
+    modalRef.componentInstance.curso = curso; // Pasamos el objeto curso para edición
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        this.load();
+      }
+    });
+  }
+
   cargarMiMochila(): void {
     this.isLoading.set(true);
-    const topbarParams = this.cursoService.cursosParams() ?? {}; // Obtenemos búsqueda del Topbar [cite: 331]
+    const topbarParams = this.cursoService.cursosParams() ?? {};
 
     const queryObject: any = {
-      ...topbarParams, // Integramos el filtro de nombre aquí [cite: 338, 339]
+      ...topbarParams,
       page: this.page() - 1,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(this.sortState()),
@@ -158,10 +190,10 @@ export class MisCursos implements OnInit {
 
   protected queryBackend(): void {
     this.isLoading.set(true);
-    const topbarParams = this.cursoService.cursosParams() ?? {}; // Obtenemos búsqueda del Topbar [cite: 331]
+    const topbarParams = this.cursoService.cursosParams() ?? {};
 
     const queryObject: any = {
-      ...topbarParams, // Integramos el filtro de nombre aquí [cite: 338, 339]
+      ...topbarParams,
       page: this.page() - 1,
       size: this.itemsPerPage(),
       eagerload: true,

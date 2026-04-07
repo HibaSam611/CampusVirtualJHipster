@@ -75,18 +75,17 @@
             </div>
           </div>
         </div>
-
         <div class="quick-actions mb-5 bg-white p-4 rounded-4 shadow-sm border">
           <h5 class="fw-bold text-dark mb-4 border-bottom pb-3">
             <fa-icon icon="plus" class="text-primary me-2"></fa-icon> Acciones Rápidas de Gestión
           </h5>
           <div class="d-flex flex-wrap gap-3">
-            <a routerLink="/user-management/new" class="btn btn-primary rounded-pill fw-bold px-4 py-2">
+            <button (click)="openUpdateModal()" class="btn btn-primary rounded-pill fw-bold px-4 py-2 border-0">
               <fa-icon icon="user-plus" class="me-2"></fa-icon> Nuevo Usuario
-            </a>
-            <a routerLink="/cursos/new" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
+            </button>
+            <button (click)="openNuevoCursoModal()" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
               <fa-icon icon="folder-plus" class="me-2"></fa-icon> Nuevo Curso
-            </a>
+            </button>
           </div>
         </div>
 
