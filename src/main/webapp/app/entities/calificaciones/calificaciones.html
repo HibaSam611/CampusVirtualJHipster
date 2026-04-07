@@ -8,11 +8,19 @@
     }
     <h3 class="mb-0 fw-bold">
       @if (currentView() === 'CURSOS') {
-        Cursos
+        <span jhiTranslate="global.calificaciones.title.cursos">Cursos</span>
       } @else if (currentView() === 'ALUMNOS') {
-        Alumnos: {{ cursoSeleccionado()?.nombre }}
+        <span jhiTranslate="global.calificaciones.title.alumnos" [translateValues]="{ curso: cursoSeleccionado()?.nombre }"
+          >Alumnos: {{ cursoSeleccionado()?.nombre }}</span
+        >
       } @else {
-        Notas: {{ (alumnoDetalle() || notasAlumno())?.nombreAlumno || 'Alumno' }}
+        <span
+          jhiTranslate="global.calificaciones.title.notas"
+          [translateValues]="{
+            alumno: (alumnoDetalle() || notasAlumno())?.nombreAlumno || ('global.calificaciones.studentFallback' | translate),
+          }"
+          >Notas: {{ (alumnoDetalle() || notasAlumno())?.nombreAlumno }}</span
+        >
       }
     </h3>
   </div>
@@ -36,8 +44,8 @@
       <table class="table align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th class="ps-3">Nombre</th>
-            <th class="text-center">Media</th>
+            <th class="ps-3" jhiTranslate="global.calificaciones.table.name">Nombre</th>
+            <th class="text-center" jhiTranslate="global.calificaciones.table.average">Media</th>
             <th></th>
           </tr>
         </thead>
@@ -45,7 +53,7 @@
           @for (boletin of listaNotasProfesor(); track $index) {
             <tr>
               <td class="ps-3 fw-bold">
-                {{ boletin.nombreAlumno || 'Sin identificar' }}
+                {{ boletin.nombreAlumno || ('global.calificaciones.unidentified' | translate) }}
               </td>
               <td class="text-center">
                 <span class="badge" [class]="boletin.notaMedia >= 5 ? 'bg-success' : 'bg-danger'">
@@ -53,7 +61,9 @@
                 </span>
               </td>
               <td class="text-end pe-3">
-                <button (click)="verDetalleAlumno(boletin)" class="btn btn-sm btn-primary">Ver</button>
+                <button (click)="verDetalleAlumno(boletin)" class="btn btn-sm btn-primary">
+                  <span jhiTranslate="global.calificaciones.table.action">Ver</span>
+                </button>
               </td>
             </tr>
           }
@@ -66,7 +76,7 @@
     @let data = alumnoDetalle() || notasAlumno();
 
     <div class="alert alert-primary d-flex justify-content-between align-items-center mb-4 border-0 shadow-sm">
-      <span class="fw-bold text-uppercase small">Nota Media Final</span>
+      <span class="fw-bold text-uppercase small" jhiTranslate="global.calificaciones.finalAverage">Nota Media Final</span>
       <h2 class="mb-0 fw-black">{{ data?.notaMedia | number: '1.1-1' }}</h2>
     </div>
 
@@ -74,8 +84,8 @@
       <table class="table align-middle mb-0">
         <thead class="table-light">
           <tr>
-            <th class="ps-3">Tarea</th>
-            <th class="text-end pe-3">Nota</th>
+            <th class="ps-3" jhiTranslate="global.calificaciones.table.task">Tarea</th>
+            <th class="text-end pe-3" jhiTranslate="global.calificaciones.table.grade">Nota</th>
           </tr>
         </thead>
         <tbody>
@@ -86,7 +96,7 @@
                 <small class="text-muted">{{ t.estado }}</small>
               </td>
               <td class="text-end pe-3 fw-bold fs-5">
-                {{ t.nota !== null ? (t.nota | number: '1.1-1') : '--' }}
+                {{ t.nota !== null ? (t.nota | number: '1.1-1') : ('global.calificaciones.noGrade' | translate) }}
               </td>
             </tr>
           }
@@ -95,16 +105,3 @@
     </div>
   }
 </div>
-
-<style>
-  .fw-black {
-    font-weight: 900;
-  }
-  .list-group-item {
-    border-left: 0;
-    border-right: 0;
-  }
-  .list-group-item:first-child {
-    border-top: 0;
-  }
-</style>

@@ -1,0 +1,16 @@
+{
+  "campusVirtualMelitApp": {
+    "calendario": {
+      "title": "Mi Calendario",
+      "subtitle": "Consulta las fechas límite de tus tareas",
+      "errorLoading": "Error al cargar las tareas del calendario",
+      "taskDefault": "Tarea",
+      "views": {
+        "month": "Mes",
+        "week": "Semana",
+        "day": "Día",
+        "today": "Hoy"
+      }
+    }
+  }
+}

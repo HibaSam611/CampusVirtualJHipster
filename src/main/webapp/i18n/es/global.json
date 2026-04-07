@@ -37,7 +37,42 @@
         "database": "Base de datos",
         "jhipster-needle-menu-add-admin-element": "JHipster will add additional menu entries here (do not translate!)"
       },
-      "language": "Idioma"
+      "language": "Idioma",
+
+      "coursesManagement": "Gestión de Cursos",
+      "myCourses": "Mis Cursos",
+      "courseCatalog": "Catálogo Cursos",
+      "grades": "Calificaciones",
+      "calendar": "Calendario",
+      "chats": "Chats",
+      "profile": {
+        "myProfile": "Mi Perfil",
+        "logout": "Cerrar sesión",
+        "login": "Iniciar Sesión"
+      }
+    },
+    "roles": {
+      "admin": "Administrador",
+      "teacher": "Profesor",
+      "student": "Alumno"
+    },
+    "calificaciones": {
+      "title": {
+        "cursos": "Cursos",
+        "alumnos": "Alumnos: {{ curso }}",
+        "notas": "Notas: {{ alumno }}"
+      },
+      "studentFallback": "Alumno",
+      "unidentified": "Sin identificar",
+      "table": {
+        "name": "Nombre",
+        "average": "Media",
+        "action": "Ver",
+        "task": "Tarea",
+        "grade": "Nota"
+      },
+      "finalAverage": "Nota Media Final",
+      "noGrade": "--"
     },
     "form": {
       "username.label": "Usuario",

@@ -13,8 +13,7 @@ const routes: Routes = [
   },
   {
     path: 'calendario',
-    loadComponent: () => import('./calendario/calendario'),
-    title: 'MELIT | Calendario',
+    loadComponent: () => import('./calendario/calendario').then(m => m.Calendario),
   },
   {
     path: 'calificaciones',

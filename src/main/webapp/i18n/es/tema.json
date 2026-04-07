@@ -21,6 +21,47 @@
       "titulo": "Titulo",
       "orden": "Orden",
       "curso": "Curso"
-    }
+    },
+    "detail": {
+      "title": "Tema"
+    },
+    "detailView": {
+      "breadcrumb": {
+        "inicio": "Inicio"
+      },
+      "hero": {
+        "temaLabel": "TEMA {{orden}}",
+        "edit": "Editar Tema",
+        "curso": "Pertenece al curso:"
+      },
+      "material": {
+        "title": "Material de Apoyo",
+        "uploading": "Subiendo...",
+        "add": "Añadir PDF/Doc",
+        "externalLink": "Enlace externo",
+        "uploadedDoc": "Documento subido",
+        "openLink": "Abrir enlace",
+        "download": "Descargar material",
+        "deleteTitle": "Eliminar Material",
+        "empty": "No hay materiales subidos para este tema todavía."
+      },
+      "tarea": {
+        "title": "Tareas Asignadas",
+        "add": "Añadir Tarea",
+        "emptyTitle": "No hay tareas creadas",
+        "emptyDesc": "Aún no has asignado ningún ejercicio para este tema.",
+        "deleteTitle": "Eliminar Tarea",
+        "noDate": "Sin fecha límite",
+        "noDesc": "Sin descripción detallada."
+      },
+      "alerts": {
+        "uploadSuccess": "Material subido correctamente",
+        "uploadError": "Error al subir el archivo. Revisa que el backend esté corriendo.",
+        "deleteMaterialConfirm": "¿Estás seguro de que quieres eliminar el material \"{{titulo}}\"?",
+        "deleteMaterialError": "Hubo un error al intentar eliminar el material.",
+        "deleteTareaConfirm": "¿Estás seguro de que quieres eliminar la tarea \"{{titulo}}\"?"
+      }
+    },
+    "id": "ID"
   }
 }

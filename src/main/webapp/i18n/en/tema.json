@@ -21,6 +21,47 @@
       "titulo": "Titulo",
       "orden": "Orden",
       "curso": "Curso"
-    }
+    },
+    "detail": {
+      "title": "Topic"
+    },
+    "detailView": {
+      "breadcrumb": {
+        "inicio": "Home"
+      },
+      "hero": {
+        "temaLabel": "TOPIC {{orden}}",
+        "edit": "Edit Topic",
+        "curso": "Belongs to course:"
+      },
+      "material": {
+        "title": "Support Material",
+        "uploading": "Uploading...",
+        "add": "Add PDF/Doc",
+        "externalLink": "External link",
+        "uploadedDoc": "Uploaded document",
+        "openLink": "Open link",
+        "download": "Download material",
+        "deleteTitle": "Delete Material",
+        "empty": "No materials uploaded for this topic yet."
+      },
+      "tarea": {
+        "title": "Assigned Tasks",
+        "add": "Add Task",
+        "emptyTitle": "No tasks created",
+        "emptyDesc": "You haven't assigned any exercises for this topic yet.",
+        "deleteTitle": "Delete Task",
+        "noDate": "No deadline",
+        "noDesc": "No detailed description available."
+      },
+      "alerts": {
+        "uploadSuccess": "Material uploaded successfully",
+        "uploadError": "Error uploading file. Check if the backend is running.",
+        "deleteMaterialConfirm": "Are you sure you want to delete the material \"{{titulo}}\"?",
+        "deleteMaterialError": "There was an error trying to delete the material.",
+        "deleteTareaConfirm": "Are you sure you want to delete the task \"{{titulo}}\"?"
+      }
+    },
+    "id": "ID"
   }
 }

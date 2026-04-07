@@ -5,8 +5,10 @@
   >
     @if (!editForm.get('rutaArchivo')?.value) {
       <fa-icon icon="file-alt" class="fs-1 text-primary mb-3"></fa-icon>
-      <h4 class="fw-bold text-dark">Sube tu trabajo aquí</h4>
-      <p class="text-muted small mb-4">Selecciona tu archivo PDF, ZIP o documento.</p>
+      <h4 class="fw-bold text-dark" jhiTranslate="campusVirtualMelitApp.entrega.update.uploadTitle">Sube tu trabajo aquí</h4>
+      <p class="text-muted small mb-4" jhiTranslate="campusVirtualMelitApp.entrega.update.uploadDesc">
+        Selecciona tu archivo PDF, ZIP o documento.
+      </p>
 
       <div class="d-flex justify-content-center">
         <div class="input-group" style="max-width: 400px">
@@ -17,16 +19,17 @@
       @if (isUploading()) {
         <div class="mt-4 text-primary fw-bold">
           <fa-icon icon="spinner" class="me-2 fs-5 fa-spin"></fa-icon>
-          <span>Subiendo al servidor...</span>
+          <span jhiTranslate="campusVirtualMelitApp.entrega.update.uploading">Subiendo al servidor...</span>
         </div>
       }
     } @else {
       <fa-icon icon="check-circle" class="fs-1 text-success mb-3"></fa-icon>
-      <h4 class="fw-bold text-success mb-4">¡Archivo listo para entregar!</h4>
+      <h4 class="fw-bold text-success mb-4" jhiTranslate="campusVirtualMelitApp.entrega.update.fileReady">¡Archivo listo para entregar!</h4>
 
       <div class="mt-3">
         <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-4" (click)="eliminarArchivo()">
-          <fa-icon icon="times" class="me-1"></fa-icon> Quitar y subir otro
+          <fa-icon icon="times" class="me-1"></fa-icon>
+          <span jhiTranslate="campusVirtualMelitApp.entrega.update.changeFile">Quitar y subir otro</span>
         </button>
       </div>
     }
@@ -39,7 +42,7 @@
       (click)="cancelarUpload()"
       [disabled]="isSaving() || isUploading()"
     >
-      <fa-icon icon="ban"></fa-icon>&nbsp;<span>Cancelar</span>
+      <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
     </button>
 
     <button
@@ -47,7 +50,7 @@
       [disabled]="!editForm.get('rutaArchivo')?.value || isSaving() || isUploading()"
       class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm"
     >
-      <fa-icon icon="check"></fa-icon>&nbsp;<span>Entregar Tarea</span>
+      <fa-icon icon="check"></fa-icon>&nbsp;<span jhiTranslate="campusVirtualMelitApp.entrega.update.submit">Entregar Tarea</span>
     </button>
   </div>
 </form>
