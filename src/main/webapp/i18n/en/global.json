@@ -1,20 +1,20 @@
 {
   "global": {
     "title": "MELIT Virtual Campus",
-    "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/?locale=en\">upgrade your browser</a> to improve your experience.",
+    "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/\">upgrade your browser</a> to improve your experience.",
     "menu": {
       "home": "Home",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {
         "main": "Entities",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",
-        "curso": "Curso",
-        "tema": "Tema",
+        "curso": "Course",
+        "tema": "Topic",
         "material": "Material",
-        "tarea": "Tarea",
-        "entrega": "Entrega",
+        "tarea": "Task",
+        "entrega": "Submission",
         "chat": "Chat",
-        "mensaje": "Mensaje"
+        "mensaje": "Message"
       },
       "account": {
         "main": "Account",
@@ -38,7 +38,6 @@
         "jhipster-needle-menu-add-admin-element": "JHipster will add additional menu entries here (do not translate!)"
       },
       "language": "Language",
-
       "coursesManagement": "Course Management",
       "myCourses": "My Courses",
       "courseCatalog": "Course Catalog",
@@ -47,7 +46,7 @@
       "chats": "Chats",
       "profile": {
         "myProfile": "My Profile",
-        "logout": "Log out",
+        "logout": "Sign out",
         "login": "Sign in"
       }
     },
@@ -94,7 +93,7 @@
           "suffix": ", you can try the default accounts:<br/>- Administrator (login=\"admin\" and password=\"admin\") <br/>- User (login=\"user\" and password=\"user\")."
         },
         "register": {
-          "noaccount": "You don't have an account yet?",
+          "noaccount": "Don't have an account yet?",
           "link": "Register a new account"
         }
       },
@@ -104,20 +103,20 @@
       "validate": {
         "newpassword": {
           "required": "Your password is required.",
-          "minlength": "Your password is required to be at least 4 characters.",
-          "maxlength": "Your password cannot be longer than 50 characters.",
+          "minlength": "Your password is required to be at least 4 characters",
+          "maxlength": "Your password cannot be longer than 50 characters",
           "strength": "Password strength:"
         },
         "confirmpassword": {
           "required": "Your confirmation password is required.",
-          "minlength": "Your confirmation password is required to be at least 4 characters.",
-          "maxlength": "Your confirmation password cannot be longer than 50 characters."
+          "minlength": "Your confirmation password is required to be at least 4 characters",
+          "maxlength": "Your confirmation password cannot be longer than 50 characters"
         },
         "email": {
           "required": "Your email is required.",
           "invalid": "Your email is invalid.",
-          "minlength": "Your email is required to be at least 5 characters.",
-          "maxlength": "Your email cannot be longer than 50 characters."
+          "minlength": "Your email is required to be at least 5 characters",
+          "maxlength": "Your email cannot be longer than 50 characters"
         }
       }
     },
@@ -151,13 +150,13 @@
     },
     "validation": {
       "required": "This field is required.",
-      "minlength": "This field is required to be at least {{ min }} characters.",
-      "maxlength": "This field cannot be longer than {{ max }} characters.",
-      "min": "This field should be at least {{ min }}.",
-      "max": "This field cannot be more than {{ max }}.",
-      "minbytes": "This field should be at least {{ min }} bytes.",
-      "maxbytes": "This field cannot be more than {{ max }} bytes.",
-      "pattern": "This field should follow pattern for {{ pattern }}.",
+      "minlength": "This field is required to be at least {{min}} characters.",
+      "maxlength": "This field cannot be longer than {{max}} characters.",
+      "min": "This field should be at least {{min}}.",
+      "max": "This field cannot be more than {{max}}.",
+      "minbytes": "This field should be at least {{min}} bytes.",
+      "maxbytes": "This field cannot be more than {{max}} bytes.",
+      "pattern": "This field should follow pattern for {{pattern}}.",
       "number": "This field should be a number.",
       "datetimelocal": "This field should be a date and time.",
       "patternLogin": "This field can only contain letters, digits and e-mail addresses."
@@ -172,18 +171,18 @@
     "internalServerError": "Internal server error",
     "server.not.reachable": "Server not reachable",
     "url.not.found": "Not found",
-    "NotNull": "Field {{ fieldName }} cannot be empty!",
-    "Size": "Field {{ fieldName }} does not meet min/max size requirements!",
+    "NotNull": "Field {{fieldName}} cannot be empty!",
+    "Size": "Field {{fieldName}} does not meet min/max size requirements!",
     "userexists": "Login name already used!",
     "emailexists": "Email is already in use!",
-    "idexists": "A new {{ entityName }} cannot already have an ID",
+    "idexists": "A new {{entityName}} cannot already have an ID",
     "idnull": "Invalid ID",
     "idinvalid": "Invalid ID",
-    "idnotfound": "ID cannot be found",
+    "idnotfound": "Entity not found",
     "file": {
       "could.not.extract": "Could not extract file",
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
     }
   },
-  "footer": "This is your footer"
+  "footer": "Footer"
 }
