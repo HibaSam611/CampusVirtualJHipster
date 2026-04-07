@@ -22,6 +22,7 @@ import { UserManagementDeleteDialog } from '../delete/user-management-delete-dia
 import { UserManagementService } from '../service/user-management.service';
 import { IUserManagement } from '../user-management.model';
 import { UserManagementDetail } from '../detail/user-management-detail';
+import { UserManagementUpdate } from '../update/user-management-update';
 
 @Component({
   selector: 'jhi-user-mgmt',
@@ -88,8 +89,18 @@ export class UserManagement implements OnInit {
   }
 
   viewUser(user: IUserManagement): void {
-    const modalRef = this.modalService.open(UserManagementDetail, { size: 'xl', backdrop: 'static' });
+    const modalRef = this.modalService.open(UserManagementDetail, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.userManagement = user;
+  }
+
+  editUser(user: IUserManagement): void {
+    const modalRef = this.modalService.open(UserManagementUpdate, { size: 'lg', backdrop: 'static' });
+    modalRef.componentInstance.userManagement = user; // Esto inyecta el @Input()
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        this.loadAll(); // Recarga la lista tras guardar
+      }
+    });
   }
 
   deleteUser(userManagement: IUserManagement): void {

@@ -135,8 +135,7 @@
                     </button>
                     <button
                       type="submit"
-                      [routerLink]="['./', userManagement.login, 'edit']"
-                      queryParamsHandling="merge"
+                      (click)="editUser(userManagement)"
                       class="btn-action edit"
                       ngbTooltip="'entity.action.edit' | translate"
                     >
