@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/member-ordering */
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -5,6 +6,7 @@ import { HttpResponse } from '@angular/common/http';
 
 import { TranslateModule } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap'; // Importado para los modales
 import dayjs from 'dayjs/esm';
 
 import { AccountService } from 'app/core/auth/account.service';
@@ -20,6 +22,9 @@ import { ITarea } from 'app/entities/tarea/tarea.model';
 import { IEntrega } from 'app/entities/entrega/entrega.model';
 import { UserManagementService } from 'app/entities/admin/user-management/service/user-management.service';
 
+// Importamos el componente del modal para poder abrirlo
+import { UserManagementUpdate } from 'app/entities/admin/user-management/update/user-management-update';
+
 @Component({
   selector: 'jhi-home',
   templateUrl: './home.html',
@@ -31,12 +36,14 @@ export default class Home implements OnInit {
   public readonly account = inject(AccountService).account;
 
   private readonly router = inject(Router);
+  private readonly modalService = inject(NgbModal); // Inyectado
   private readonly accountService = inject(AccountService);
   private readonly cursoService = inject(CursoService);
   private readonly tareaService = inject(TareaService);
   private readonly entregaService = inject(EntregaService);
   private readonly temaService = inject(TemaService);
   private readonly userManagementService = inject(UserManagementService);
+
   readonly isLoading = signal(true);
 
   readonly misCursosAlumno = signal<ICurso[]>([]);
@@ -52,6 +59,7 @@ export default class Home implements OnInit {
   readonly alertasCursosSinProfe = signal<ICurso[]>([]);
   readonly recientesUsuarios = signal<any[]>([]);
   readonly alertasUsuariosSinRol = signal<any[]>([]);
+
   ngOnInit(): void {
     this.accountService.identity().subscribe(account => {
       if (!account) {
@@ -59,6 +67,24 @@ export default class Home implements OnInit {
         return;
       }
       this.cargarDatosDashboard();
+    });
+  }
+
+  /**
+   * Abre el modal de creación de usuario directamente desde las acciones rápidas
+   */
+  openUpdateModal(): void {
+    const modalRef = this.modalService.open(UserManagementUpdate, {
+      size: 'lg',
+      backdrop: 'static',
+      centered: true,
+    });
+
+    // Al cerrar el modal, si se guardó, refrescamos los contadores de Admin
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        this.cargarDatosAdmin();
+      }
     });
   }
 
@@ -84,13 +110,9 @@ export default class Home implements OnInit {
     this.userManagementService.query({ page: 0, size: 1000, sort: ['id,desc'] } as any).subscribe((res: HttpResponse<any[]>) => {
       const usuarios = res.body ?? [];
       this.totalUsuarios.set(usuarios.length);
-
       this.totalProfesores.set(usuarios.filter(u => u.authorities?.includes('ROLE_PROFESOR')).length);
-
       this.recientesUsuarios.set(usuarios.sort((a, b) => (b.id as number) - (a.id as number)).slice(0, 5));
-
       this.alertasUsuariosSinRol.set(usuarios.filter(u => !u.authorities || u.authorities.length === 0));
-
       this.isLoading.set(false);
     });
   }
