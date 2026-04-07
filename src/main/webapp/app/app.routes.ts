@@ -9,16 +9,17 @@ const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./home/home'),
-    title: 'MELIT | Inicio',
+    title: 'global.menu.home',
   },
   {
     path: 'calendario',
     loadComponent: () => import('./calendario/calendario').then(m => m.Calendario),
+    title: 'campusVirtualMelitApp.calendario.title',
   },
   {
     path: 'calificaciones',
     loadComponent: () => import('./entities/calificaciones/calificaciones'),
-    title: 'Calificaciones',
+    title: 'global.calificaciones.title.cursos',
   },
   {
     path: 'admin',
