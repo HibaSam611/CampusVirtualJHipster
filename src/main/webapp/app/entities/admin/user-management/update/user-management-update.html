@@ -1,179 +1,176 @@
-<div class="container py-4 d-flex justify-content-center">
-  <div class="col-md-10 col-lg-8">
-    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
-      <!-- Cabecera estilo "Curso" (Azul sólido) -->
-      <div class="bg-primary text-white p-4 pb-4">
-        <h2 class="mb-1 fw-bold d-flex align-items-center text-white">
-          <fa-icon icon="user-plus" class="me-3 fs-3"></fa-icon>
-          @if (editForm.value.id !== null) {
-            <span jhiTranslate="userManagement.home.createOrEditLabel">Editar Usuario</span>
-          } @else {
-            <span>Crear o editar Usuario</span>
-          }
-        </h2>
-        <p class="mb-0 text-white-50 mt-1">Configura los detalles principales y el nivel de acceso del miembro.</p>
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
+<div class="modal-body p-0">
+  <div class="admin-container m-0 w-100" style="min-height: auto; border-radius: 20px; background: white">
+    <div class="p-4">
+      <div class="d-flex align-items-center mb-4">
+        <div
+          class="avatar-huge me-3"
+          style="
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #e7f1ff;
+            color: #007bff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+          "
+        >
+          <fa-icon [icon]="editForm.value.id ? 'pencil-alt' : 'user-plus'"></fa-icon>
+        </div>
+        <div>
+          <h3 class="mb-0" style="font-size: 1.6rem; font-weight: 800; color: #2d3436">
+            @if (editForm.value.id) {
+              <span>Editar Usuario</span>
+            } @else {
+              <span>Nuevo Usuario</span>
+            }
+          </h3>
+          <p class="text-muted mb-0 small">Configura los accesos y detalles del miembro de la comunidad.</p>
+        </div>
       </div>
 
-      <!-- Cuerpo del Formulario -->
-      <div class="card-body p-4 p-md-5 bg-white">
-        <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-          <jhi-alert-error></jhi-alert-error>
+      <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+        <jhi-alert-error></jhi-alert-error>
 
-          <!-- Fila 1: Login y Email -->
-          <div class="row g-4 mb-4">
-            <div class="col-md-6">
-              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="login">
-                <fa-icon icon="id-badge" class="text-primary me-2"></fa-icon>
-                <span jhiTranslate="userManagement.login">Login</span>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <fa-icon icon="id-badge" class="me-1 text-primary"></fa-icon> Login
               </label>
               <input
                 type="text"
-                class="form-control p-2 border-light-subtle shadow-none"
+                class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none"
                 name="login"
                 formControlName="login"
-                placeholder="Ej: jsmith"
+                placeholder="jsmith"
               />
               @if (editForm.get('login')!.invalid && (editForm.get('login')!.dirty || editForm.get('login')!.touched)) {
-                <div>
+                <div class="text-danger mt-1 small">
                   @if (editForm.get('login')?.errors?.required) {
-                    <small class="form-text text-danger" jhiTranslate="entity.validation.required">Obligatorio.</small>
-                  }
-                  @if (editForm.get('login')?.errors?.pattern) {
-                    <small class="form-text text-danger" jhiTranslate="entity.validation.patternLogin">Formato inválido.</small>
+                    <span>Obligatorio.</span>
                   }
                 </div>
               }
             </div>
+          </div>
 
-            <div class="col-md-6">
-              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="email">
-                <fa-icon icon="envelope" class="text-primary me-2"></fa-icon>
-                <span jhiTranslate="userManagement.email">Email</span>
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <fa-icon icon="envelope" class="me-1 text-primary"></fa-icon> Email
               </label>
               <input
                 type="email"
-                class="form-control p-2 border-light-subtle shadow-none"
+                class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none text-primary"
                 name="email"
                 formControlName="email"
                 placeholder="correo@ejemplo.com"
               />
-              @if (editForm.get('email')!.invalid && (editForm.get('email')!.dirty || editForm.get('email')!.touched)) {
-                <div>
-                  @if (editForm.get('email')?.errors?.required) {
-                    <small class="form-text text-danger" jhiTranslate="entity.validation.required">Obligatorio.</small>
-                  }
-                  @if (editForm.get('email')?.errors?.email) {
-                    <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.invalid">Email no válido.</small>
-                  }
-                </div>
-              }
             </div>
           </div>
 
-          <!-- Fila 2: Nombre y Apellidos -->
-          <div class="row g-4 mb-4">
-            <div class="col-md-6">
-              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="firstName">
-                <fa-icon icon="signature" class="text-primary me-2"></fa-icon>
-                <span jhiTranslate="userManagement.firstName">Nombre</span>
-              </label>
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Nombre</label>
               <input
                 type="text"
-                class="form-control p-2 border-light-subtle shadow-none"
+                class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none"
                 name="firstName"
                 formControlName="firstName"
-                placeholder="Ej: Juan"
-              />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="lastName">
-                <fa-icon icon="signature" class="text-primary me-2"></fa-icon>
-                <span jhiTranslate="userManagement.lastName">Apellidos</span>
-              </label>
-              <input
-                type="text"
-                class="form-control p-2 border-light-subtle shadow-none"
-                name="lastName"
-                formControlName="lastName"
-                placeholder="Ej: Pérez"
               />
             </div>
           </div>
 
-          <!-- Fila 3: Idioma y Estado -->
-          <div class="row g-4 mb-4">
-            <div class="col-md-6">
-              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="langKey">
-                <fa-icon icon="language" class="text-primary me-2"></fa-icon>
-                <span jhiTranslate="userManagement.langKey">Idioma</span>
-              </label>
-              <select class="form-select p-2 border-light-subtle shadow-none" name="langKey" formControlName="langKey">
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Apellidos</label>
+              <input
+                type="text"
+                class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none"
+                name="lastName"
+                formControlName="lastName"
+              />
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Idioma</label>
+              <select class="form-select border-0 bg-transparent p-0 fw-semibold shadow-none" name="langKey" formControlName="langKey">
                 @for (language of languages; track $index) {
-                  <option [value]="language">{{ language }}</option>
+                  <option [value]="language">{{ language | uppercase }}</option>
                 }
               </select>
             </div>
+          </div>
 
-            <!-- Botón doble estilo Curso -->
-            <div class="col-md-6">
-              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="activated">
-                <fa-icon icon="power-off" class="text-primary me-2"></fa-icon>
-                <span jhiTranslate="userManagement.activated">Estado</span>
-              </label>
-              <div class="d-flex w-100 border rounded border-light-subtle overflow-hidden">
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-2 bg-light-subtle h-100 d-flex flex-column justify-content-center">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2 px-2">Estado de cuenta</label>
+              <div class="d-flex gap-2 px-2">
                 <button
                   type="button"
-                  class="btn w-50 rounded-0 fw-bold border-0"
-                  [ngClass]="editForm.get('activated')?.value ? 'btn-success text-white' : 'bg-white text-muted'"
+                  class="btn btn-sm flex-grow-1 rounded-pill fw-bold border-0"
+                  [ngClass]="editForm.get('activated')?.value ? 'btn-success text-white' : 'btn-light text-muted'"
                   (click)="editForm.get('activated')?.setValue(true)"
                 >
-                  <fa-icon icon="check"></fa-icon> Activo
+                  Activo
                 </button>
                 <button
                   type="button"
-                  class="btn w-50 rounded-0 fw-bold border-0 border-start"
-                  [ngClass]="!editForm.get('activated')?.value ? 'bg-white text-danger' : 'bg-white text-muted'"
+                  class="btn btn-sm flex-grow-1 rounded-pill fw-bold border-0"
+                  [ngClass]="!editForm.get('activated')?.value ? 'btn-danger text-white' : 'btn-light text-muted'"
                   (click)="editForm.get('activated')?.setValue(false)"
                 >
-                  <fa-icon icon="lock"></fa-icon> Bloqueado
+                  Bloqueado
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Fila 4: Perfiles -->
-          <div class="row g-4 mb-5">
-            <div class="col-md-12">
-              <label class="form-label fw-bold text-secondary d-flex align-items-center mb-2" for="authorities">
-                <fa-icon icon="users-cog" class="text-primary me-2"></fa-icon>
-                <span jhiTranslate="userManagement.profiles">Perfiles (Roles)</span>
-              </label>
+          <div class="col-12">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Perfil Asignado</label>
               <select
-                class="form-select p-2 border-light-subtle shadow-none"
-                multiple
+                class="form-select border-0 bg-transparent p-0 fw-semibold shadow-none"
                 name="authority"
                 formControlName="authorities"
-                style="height: 120px"
               >
+                <option value="" disabled>Seleccione un perfil...</option>
                 @for (authority of authorities(); track $index) {
-                  <option [value]="authority">{{ authority }}</option>
+                  <option [value]="authority">{{ authority.replace('ROLE_', '') }}</option>
                 }
               </select>
             </div>
           </div>
+        </div>
 
-          <!-- Botones Finales -->
-          <div class="d-flex justify-content-end gap-3 mt-4 pt-4 border-top">
-            <button type="button" class="btn btn-outline-secondary px-4 fw-bold shadow-none" (click)="previousState()">
-              <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
-            </button>
-
-            <button type="submit" [disabled]="editForm.invalid || isSaving()" class="btn btn-primary px-4 fw-bold shadow-sm">
-              <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
-            </button>
-          </div>
-        </form>
-      </div>
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3">
+          <button
+            type="button"
+            class="btn btn-outline-secondary shadow-none px-4"
+            (click)="cancel()"
+            style="border-radius: 12px; font-weight: 600"
+          >
+            <span>Cancelar</span>
+          </button>
+          <button
+            type="submit"
+            [disabled]="editForm.invalid || isSaving()"
+            class="btn btn-primary shadow-none px-4"
+            style="border-radius: 12px; font-weight: 600"
+          >
+            <fa-icon icon="save" class="me-2"></fa-icon>
+            <span>Guardar Usuario</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

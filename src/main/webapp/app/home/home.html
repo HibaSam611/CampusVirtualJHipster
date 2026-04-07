@@ -84,7 +84,6 @@
             </div>
           </div>
         </div>
-
         <div class="quick-actions mb-5 bg-white p-4 rounded-4 shadow-sm border">
           <h5 class="fw-bold text-dark mb-4 border-bottom pb-3">
             <fa-icon icon="plus" class="text-primary me-2"></fa-icon>
@@ -99,6 +98,12 @@
               <fa-icon icon="folder-plus" class="me-2"></fa-icon>
               <span jhiTranslate="home.dashboard.admin.newCourse">Nuevo Curso</span>
             </a>
+            <button (click)="openUpdateModal()" class="btn btn-primary rounded-pill fw-bold px-4 py-2 border-0">
+              <fa-icon icon="user-plus" class="me-2"></fa-icon> Nuevo Usuario
+            </button>
+            <button (click)="openNuevoCursoModal()" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
+              <fa-icon icon="folder-plus" class="me-2"></fa-icon> Nuevo Curso
+            </button>
           </div>
         </div>
 
