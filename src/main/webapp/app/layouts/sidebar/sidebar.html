@@ -23,19 +23,19 @@
         class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
       >
         <fa-icon icon="home" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-        <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.home">Inicio</span>
+        <span class="nav-text ms-3 fw-medium">{{ 'global.menu.home' | translate }}</span>
       </a>
     </li>
 
     @if (hasAnyAuthority(['ROLE_ADMIN'])) {
-      <li class="nav-item" [title]="'userManagement.home.title' | translate">
+      <li class="nav-item" [title]="'global.menu.admin.userManagement' | translate">
         <a
           routerLink="/user-management"
           routerLinkActive="active"
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="users" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium" jhiTranslate="userManagement.home.title">Usuarios</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.admin.userManagement' | translate }}</span>
         </a>
       </li>
       <li class="nav-item" [title]="'global.menu.coursesManagement' | translate">
@@ -45,7 +45,7 @@
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.coursesManagement">Gestión de Cursos</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.coursesManagement' | translate }}</span>
         </a>
       </li>
     }
@@ -58,7 +58,7 @@
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.myCourses">Mis Cursos</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.myCourses' | translate }}</span>
         </a>
       </li>
       <li class="nav-item" [title]="'global.menu.courseCatalog' | translate">
@@ -68,7 +68,7 @@
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="search" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.courseCatalog">Catálogo Cursos</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.courseCatalog' | translate }}</span>
         </a>
       </li>
       <li class="nav-item" [title]="'global.menu.grades' | translate">
@@ -78,19 +78,19 @@
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="chart-bar" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.grades">Calificaciones</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.grades' | translate }}</span>
         </a>
       </li>
       <li class="nav-item" [title]="'global.menu.calendar' | translate">
         <a routerLink="/calendario" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
           <fa-icon icon="calendar-alt" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.calendar">Calendario</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.calendar' | translate }}</span>
         </a>
       </li>
       <li class="nav-item" [title]="'global.menu.chats' | translate">
         <a routerLink="/chats" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
           <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.chats">Chats</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.chats' | translate }}</span>
         </a>
       </li>
     }
@@ -145,17 +145,17 @@
             class="dropdown-item py-2 px-3 text-dark text-decoration-none d-block fw-medium"
             (click)="isProfileMenuOpen = false"
           >
-            <fa-icon icon="user" class="me-2 text-secondary"></fa-icon> <span jhiTranslate="global.menu.profile.myProfile">Mi Perfil</span>
+            <fa-icon icon="user" class="me-2 text-secondary"></fa-icon> <span>{{ 'global.menu.profile.myProfile' | translate }}</span>
           </a>
           <div class="dropdown-divider my-0 border-light"></div>
           <button (click)="logout()" class="dropdown-item py-2 px-3 text-danger border-0 bg-transparent w-100 text-start fw-medium">
-            <fa-icon icon="power-off" class="me-2"></fa-icon> <span jhiTranslate="global.menu.profile.logout">Cerrar sesión</span>
+            <fa-icon icon="power-off" class="me-2"></fa-icon> <span>{{ 'global.menu.profile.logout' | translate }}</span>
           </button>
         </div>
       }
     } @else {
       <a routerLink="/login" class="btn btn-primary w-100 fw-bold rounded-3 text-decoration-none py-2 text-center d-block">
-        <span jhiTranslate="global.menu.profile.login">Iniciar Sesión</span>
+        <span>{{ 'global.menu.profile.login' | translate }}</span>
       </a>
     }
   </div>
