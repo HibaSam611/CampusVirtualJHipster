@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 /* eslint-disable prettier/prettier */
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { CursoService } from 'app/entities/curso/service/curso.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'jhi-topbar',
@@ -14,27 +16,37 @@ import { CommonModule } from '@angular/common';
   templateUrl: './topbar.html',
   styleUrls: ['./topbar.scss'],
 })
-export default class TopbarComponent {
-  private cursoService = inject(CursoService);
+export default class TopbarComponent implements OnInit, OnDestroy {
+  private readonly cursoService = inject(CursoService);
 
-  // Variable vinculada al input de búsqueda
   textoBusqueda = '';
+  searchSubject = new Subject<string>();
+  private searchSubscription?: Subscription;
 
-  /**
-   * Este método se ejecuta en cada cambio del input.
-   * Actualiza la señal en el servicio, lo que dispara el effect en MisCursos.
-   */
-  buscar(): void {
-    this.cursoService.cursosParams.set({
-      'nombre.contains': this.textoBusqueda,
+  ngOnInit(): void {
+    this.searchSubscription = this.searchSubject.pipe(debounceTime(300), distinctUntilChanged()).subscribe((term: string) => {
+      const params: any = {};
+
+      if (term) {
+        params['nombre.contains'] = term;
+        params['searchTerm'] = term;
+      }
+
+      this.cursoService.cursosParams.set(params);
+      this.cursoService.cursosDisponiblesParams.set(params);
     });
   }
 
-  /**
-   * Limpia el buscador y restablece los resultados
-   */
+  ngOnDestroy(): void {
+    this.searchSubscription?.unsubscribe();
+  }
+
+  onSearchChange(term: string): void {
+    this.searchSubject.next(term);
+  }
+
   limpiar(): void {
     this.textoBusqueda = '';
-    this.cursoService.cursosParams.set({});
+    this.searchSubject.next('');
   }
 }

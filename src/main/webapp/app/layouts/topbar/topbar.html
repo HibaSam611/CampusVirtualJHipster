@@ -4,9 +4,15 @@
       <span class="input-group-text bg-white border-end-0">
         <fa-icon icon="search" class="text-muted"></fa-icon>
       </span>
-      <input type="text" [placeholder]="'curso.home.search' | translate" class="form-control..." />
+      <input
+        type="text"
+        [placeholder]="'curso.home.search' | translate"
+        class="form-control border-start-0 shadow-none"
+        [(ngModel)]="textoBusqueda"
+        (ngModelChange)="onSearchChange($event)"
+      />
       @if (textoBusqueda) {
-        <button class="btn btn-outline-secondary border-start-0" type="button" (click)="limpiar()">
+        <button class="btn btn-outline-secondary bg-white border-start-0" type="button" (click)="limpiar()">
           <fa-icon icon="times"></fa-icon>
         </button>
       }

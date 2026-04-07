@@ -75,9 +75,12 @@ public class CursoResource {
 
     @GetMapping("/disponibles")
     @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR')")
-    public ResponseEntity<List<CursoDTO>> getCursosDisponibles(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
-        LOG.debug("REST request to get cursos disponibles para el usuario actual");
-        Page<CursoDTO> page = cursoService.findCursosDisponibles(pageable);
+    public ResponseEntity<List<CursoDTO>> getCursosDisponibles(
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable,
+        @RequestParam(value = "searchTerm", required = false) String searchTerm
+    ) {
+        LOG.debug("🔍 ATENCIÓN - Buscando cursos con la palabra: '{}'", searchTerm);
+        Page<CursoDTO> page = cursoService.findCursosDisponibles(pageable, searchTerm);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
