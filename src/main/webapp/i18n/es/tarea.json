@@ -4,22 +4,22 @@
       "home": {
         "title": "Tareas",
         "refreshListLabel": "Refrescar lista",
-        "createLabel": "Crear nuevo Tarea",
+        "createLabel": "Crear nueva Tarea",
         "createOrEditLabel": "Crear o editar Tarea",
-        "notFound": "Ningún Tareas encontrado"
+        "notFound": "No se encontraron Tareas"
       },
-      "created": "Un nuevo Tarea ha sido creado con el identificador {{ param }}",
-      "updated": "Un Tarea ha sido actualizado con el identificador {{ param }}",
-      "deleted": "Un Tarea ha sido eliminado con el identificador {{ param }}",
+      "created": "Una nueva Tarea ha sido creada con el identificador {{ param }}",
+      "updated": "Una Tarea ha sido actualizada con el identificador {{ param }}",
+      "deleted": "Una Tarea ha sido eliminada con el identificador {{ param }}",
       "delete": {
-        "question": "¿Seguro que quiere eliminar Tarea {{ id }}?"
+        "question": "¿Esto seguro que desea eliminar Tarea {{ id }}?"
       },
       "detail": {
         "title": "Tarea"
       },
       "id": "ID",
       "titulo": "Titulo",
-      "enunciado": "Enunciado",
+      "enunciado": "Instrucciones de la tarea",
       "fechaLimite": "Fecha Limite",
       "tema": "Tema"
     }
