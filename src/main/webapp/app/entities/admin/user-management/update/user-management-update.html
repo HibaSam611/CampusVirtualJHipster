@@ -53,7 +53,7 @@
               @if (editForm.get('login')!.invalid && (editForm.get('login')!.dirty || editForm.get('login')!.touched)) {
                 <div class="text-danger mt-1 small">
                   @if (editForm.get('login')?.errors?.required) {
-                    <span jhiTranslate="entity.validation.required">Obligatorio.</span>
+                    <span>Obligatorio.</span>
                   }
                 </div>
               }
@@ -136,14 +136,13 @@
 
           <div class="col-12">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Perfiles Asignados</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Perfil Asignado</label>
               <select
                 class="form-select border-0 bg-transparent p-0 fw-semibold shadow-none"
-                multiple
                 name="authority"
                 formControlName="authorities"
-                style="min-height: 80px"
               >
+                <option value="" disabled>Seleccione un perfil...</option>
                 @for (authority of authorities(); track $index) {
                   <option [value]="authority">{{ authority.replace('ROLE_', '') }}</option>
                 }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-type-arguments */
 /* eslint-disable @typescript-eslint/member-ordering */
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { Component, OnInit, computed, inject, signal, Input } from '@angular/core';
@@ -76,7 +77,7 @@ export class UserManagementUpdate implements OnInit {
     }),
     activated: new FormControl(true, { nonNullable: true }),
     langKey: new FormControl('es', { nonNullable: true }),
-    authorities: new FormControl<string[]>([], { nonNullable: true }),
+    authorities: new FormControl<any>('', { nonNullable: true }), // Cambiado a string (any) para selección única
   });
 
   private readonly activeModal = inject(NgbActiveModal);
@@ -104,9 +105,12 @@ export class UserManagementUpdate implements OnInit {
   }
 
   ngOnInit(): void {
-    // Si recibimos un usuario, reseteamos el formulario con sus datos
+    // Si recibimos un usuario, reseteamos el formulario cargando solo el primer rol
     if (this.userManagement) {
-      this.editForm.reset(this.userManagement);
+      this.editForm.reset({
+        ...this.userManagement,
+        authorities: this.userManagement.authorities?.[0] as any,
+      });
     } else {
       this.editForm.reset(newUser);
     }
@@ -118,7 +122,13 @@ export class UserManagementUpdate implements OnInit {
 
   save(): void {
     this.isSaving.set(true);
-    const user = this.editForm.getRawValue();
+    const formData = this.editForm.getRawValue();
+    // Convertimos el rol único en un array para cumplir con el modelo del backend
+    const user: IUserManagement = {
+      ...formData,
+      authorities: formData.authorities ? [formData.authorities as unknown as string] : [],
+    };
+
     if (user.id === null || user.id === undefined) {
       this.userService.create(user).subscribe({
         next: () => this.onSaveSuccess(),
