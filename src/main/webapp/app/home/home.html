@@ -90,19 +90,11 @@
             <span jhiTranslate="home.dashboard.admin.quickActions">Acciones Rápidas de Gestión</span>
           </h5>
           <div class="d-flex flex-wrap gap-3">
-            <a routerLink="/user-management/new" class="btn btn-primary rounded-pill fw-bold px-4 py-2">
-              <fa-icon icon="user-plus" class="me-2"></fa-icon>
-              <span jhiTranslate="home.dashboard.admin.newUser">Nuevo Usuario</span>
-            </a>
-            <a routerLink="/cursos/new" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
-              <fa-icon icon="folder-plus" class="me-2"></fa-icon>
-              <span jhiTranslate="home.dashboard.admin.newCourse">Nuevo Curso</span>
-            </a>
             <button (click)="openUpdateModal()" class="btn btn-primary rounded-pill fw-bold px-4 py-2 border-0">
-              <fa-icon icon="user-plus" class="me-2"></fa-icon> Nuevo Usuario
+              <fa-icon icon="user-plus" class="me-2"></fa-icon><span jhiTranslate="home.dashboard.admin.newUser">Nuevo Usuario</span>
             </button>
             <button (click)="openNuevoCursoModal()" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
-              <fa-icon icon="folder-plus" class="me-2"></fa-icon> Nuevo Curso
+              <fa-icon icon="folder-plus" class="me-2"></fa-icon> <span jhiTranslate="home.dashboard.admin.newCourse">Nuevo Curso</span>
             </button>
           </div>
         </div>
