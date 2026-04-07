@@ -5,11 +5,53 @@
       "subtitle": "Explora todos los cursos disponibles",
       "search": "Buscar curso por nombre...",
       "refreshListLabel": "Refrescar",
-      "createLabel": "Crear Curso"
+      "createLabel": "Crear Curso",
+      "notFound": "No hay cursos disponibles"
     },
     "publico": "Público",
     "privado": "Privado",
     "profesor": "Profe",
-    "creado": "Creado"
+    "creado": "Creado",
+    "sinDescripcion": "Sin descripción",
+    "sinAsignar": "Sin profesor",
+    "matricularse": "Matricularse",
+    "misCursos": {
+      "breadcrumbInicio": "Inicio",
+      "breadcrumbMisCursos": "Mis Cursos",
+      "title": "Mis Cursos",
+      "subtitle": "Explora todos los cursos en los que te has matriculado"
+    },
+    "modal": {
+      "titulo": "Curso Privado",
+      "descripcion": "Introduce la contraseña para acceder a",
+      "placeholder": "Contraseña...",
+      "confirmar": "Confirmar"
+    },
+    "mensajes": {
+      "matriculaExito": "✅ Te has matriculado en \"{{ curso }}\" correctamente",
+      "errorMatricula": "Error al matricularse. Inténtalo de nuevo.",
+      "errorContrasena": "Contraseña incorrecta. Inténtalo de nuevo."
+    },
+    "detail": {
+      "breadcrumbCursos": "Cursos",
+      "action": {
+        "edit": "Editar Curso"
+      },
+      "noDescription": "Sin descripción disponible.",
+      "alumnos": "Alumnos:",
+      "matriculados": "{{ count }} matriculados",
+      "temario": {
+        "title": "Temario del Curso",
+        "add": "Añadir Tema",
+        "empty": "Aún no hay temas",
+        "temaNumber": "Tema {{ number }}"
+      },
+      "foro": {
+        "title": "Foro de Discusión",
+        "openDebate": "Abrir Debate",
+        "startedBy": "Iniciado por",
+        "empty": "Aún no hay debates abiertos. ¡Sé el primero en preguntar!"
+      }
+    }
   }
 }

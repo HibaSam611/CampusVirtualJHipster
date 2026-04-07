@@ -2,9 +2,13 @@
   <nav aria-label="breadcrumb" class="mb-4 mt-3 px-3">
     <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
       <li class="breadcrumb-item">
-        <a routerLink="/" class="text-decoration-none text-primary fw-semibold"> <fa-icon icon="home"></fa-icon> Inicio </a>
+        <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
+          <fa-icon icon="home"></fa-icon> <span jhiTranslate="curso.misCursos.breadcrumbInicio">Inicio</span>
+        </a>
       </li>
-      <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">Mis Cursos</li>
+      <li class="breadcrumb-item active fw-bold text-dark" aria-current="page" jhiTranslate="curso.misCursos.breadcrumbMisCursos">
+        Mis Cursos
+      </li>
     </ol>
   </nav>
   <jhi-topbar></jhi-topbar>
@@ -12,18 +16,20 @@
   <div class="catalogo-header mt-4">
     <div class="cursos-content"></div>
     <div>
-      <h2 class="catalogo-title"><fa-icon icon="book" class="text-primary"></fa-icon> Mis Cursos</h2>
-      <p class="catalogo-subtitle">Explora todos los cursos en los que te has matriculado</p>
+      <h2 class="catalogo-title">
+        <fa-icon icon="book" class="text-primary"></fa-icon> <span jhiTranslate="curso.misCursos.title">Mis Cursos</span>
+      </h2>
+      <p class="catalogo-subtitle" jhiTranslate="curso.misCursos.subtitle">Explora todos los cursos en los que te has matriculado</p>
     </div>
     <div class="catalogo-actions">
       <button class="btn-refrescar" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        Refrescar
+        <span jhiTranslate="curso.home.refreshListLabel">Refrescar</span>
       </button>
       @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
         <button class="btn-crear" [routerLink]="['/cursos/new']">
           <fa-icon icon="plus" />
-          Crear Curso
+          <span jhiTranslate="curso.home.createLabel">Crear Curso</span>
         </button>
       }
     </div>
@@ -34,7 +40,10 @@
 
   @if (cursos().length === 0) {
     <div class="sin-cursos">
-      <span><fa-icon icon="frown" class="text-primary"></fa-icon> No hay cursos disponibles</span>
+      <span
+        ><fa-icon icon="frown" class="text-primary"></fa-icon>
+        <span jhiTranslate="curso.home.notFound">No hay cursos disponibles</span></span
+      >
     </div>
   } @else {
     <div class="cursos-grid">
@@ -48,25 +57,31 @@
             >
               <div class="curso-card-header">
                 @if (curso.esPublico) {
-                  <span class="badge-publico"><fa-icon icon="globe" class="me-1"></fa-icon> Público</span>
+                  <span class="badge-publico"
+                    ><fa-icon icon="globe" class="me-1"></fa-icon> <span jhiTranslate="curso.publico">Público</span></span
+                  >
                 } @else {
-                  <span class="badge-privado"><fa-icon icon="lock" class="me-1"></fa-icon> Privado</span>
+                  <span class="badge-privado"
+                    ><fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.privado">Privado</span></span
+                  >
                 }
               </div>
 
               <div class="curso-card-body">
                 <h5 class="curso-nombre">{{ curso.nombre }}</h5>
-                <p class="curso-descripcion">{{ curso.descripcion ?? 'Sin descripción' }}</p>
+                <p class="curso-descripcion">{{ curso.descripcion || ('curso.sinDescripcion' | translate) }}</p>
 
                 <div class="curso-meta">
-                  <span><fa-icon icon="user" class="me-1"></fa-icon>{{ curso.profesor?.login ?? 'Sin profesor' }}</span>
+                  <span><fa-icon icon="user" class="me-1"></fa-icon>{{ curso.profesor?.login || ('curso.sinAsignar' | translate) }}</span>
                 </div>
               </div>
             </div>
 
             @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
               <div class="curso-card-footer d-flex justify-content-end border-top-0 pt-0 pb-3 px-3">
-                <button (click)="delete(curso)" class="btn-eliminar"><fa-icon icon="times" /> Eliminar</button>
+                <button (click)="delete(curso)" class="btn-eliminar">
+                  <fa-icon icon="times" /> <span jhiTranslate="entity.action.delete">Eliminar</span>
+                </button>
               </div>
             }
           </div>

@@ -14,6 +14,70 @@
       "follow": "contacto @jhipster en Twitter"
     },
     "like": "Si te gusta JHipster, danos una estrella en",
-    "github": "GitHub"
+    "github": "GitHub",
+    "dashboard": {
+      "greeting": "Hola,",
+      "loading": "Cargando tu espacio...",
+      "campus": "Campus Virtual MELIT",
+      "admin": {
+        "title": "Estado del Sistema",
+        "totalUsers": "Usuarios Totales",
+        "manage": "Gestionar →",
+        "activeCourses": "Cursos Activos",
+        "viewAll": "Ver todos →",
+        "totalTeachers": "Total Profesores",
+        "quickActions": "Acciones Rápidas de Gestión",
+        "newUser": "Nuevo Usuario",
+        "newCourse": "Nuevo Curso",
+        "recentUsers": "Últimos usuarios registrados",
+        "table": {
+          "login": "Login",
+          "date": "Fecha Registro",
+          "role": "Rol Principal"
+        },
+        "roles": {
+          "admin": "Admin",
+          "teacher": "Profesor",
+          "student": "Alumno",
+          "none": "Sin Rol"
+        },
+        "noRecentUsers": "No hay registros recientes.",
+        "attention": "Atención Requerida",
+        "coursesNoTeacher": "Cursos sin Profesor asignado",
+        "andMore": "y {{count}} más...",
+        "allCoursesOk": "Todos los cursos tienen profesor.",
+        "usersNoRole": "Usuarios sin Rol (ROLE_USER, etc.)",
+        "usersNoRoleWarning": "Atención: Hay {{count}} usuarios que no podrán entrar a la plataforma.",
+        "assignRoles": "Asignar roles →",
+        "allUsersOk": "Todos los usuarios tienen rol asignado."
+      },
+      "student": {
+        "title": "Continuar estudiando",
+        "viewAll": "Ver todos →",
+        "noDescription": "Sin descripción",
+        "notEnrolled": "Aún no estás matriculado",
+        "explorePrompt": "Explora el catálogo y apúntate a tu primer curso.",
+        "exploreBtn": "Explorar cursos",
+        "pendingTasks": "Tareas pendientes",
+        "overdue": "Retrasada (Venció el {{date}})",
+        "due": "Vence: {{date}}",
+        "allDone": "¡Todo al día!",
+        "noPending": "No tienes tareas pendientes sin entregar.",
+        "latestGrades": "Últimas notas",
+        "viewAllGrades": "Ver todas →",
+        "gradedOn": "Corregido el {{date}}",
+        "emptyInbox": "Buzón vacío",
+        "noGrades": "Aún no has recibido ninguna calificación."
+      },
+      "teacher": {
+        "title": "Tus Cursos",
+        "manageCourse": "Gestionar temas y materiales →",
+        "noCourses": "Aún no tienes cursos asignados.",
+        "pendingGrading": "Pendiente de Calificar",
+        "gradeBtn": "Corregir",
+        "allGraded": "¡Trabajo hecho!",
+        "noPendingGrading": "No tienes entregas pendientes de revisar."
+      }
+    }
   }
 }

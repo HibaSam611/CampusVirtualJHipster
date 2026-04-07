@@ -5,11 +5,53 @@
       "subtitle": "Explore all available courses",
       "search": "Search course by name...",
       "refreshListLabel": "Refresh",
-      "createLabel": "Create Course"
+      "createLabel": "Create Course",
+      "notFound": "No courses available"
     },
     "publico": "Public",
     "privado": "Private",
     "profesor": "Teacher",
-    "creado": "Created"
+    "creado": "Created",
+    "sinDescripcion": "No description available",
+    "sinAsignar": "Unassigned",
+    "matricularse": "Enroll",
+    "misCursos": {
+      "breadcrumbInicio": "Home",
+      "breadcrumbMisCursos": "My Courses",
+      "title": "My Courses",
+      "subtitle": "Explore all the courses you are enrolled in"
+    },
+    "modal": {
+      "titulo": "Private Course",
+      "descripcion": "Enter the password to access",
+      "placeholder": "Password...",
+      "confirmar": "Confirm"
+    },
+    "mensajes": {
+      "matriculaExito": "✅ Successfully enrolled in \"{{ curso }}\"",
+      "errorMatricula": "Enrollment failed. Please try again.",
+      "errorContrasena": "Incorrect password. Please try again."
+    },
+    "detail": {
+      "breadcrumbCursos": "Courses",
+      "action": {
+        "edit": "Edit Course"
+      },
+      "noDescription": "No description available.",
+      "alumnos": "Students:",
+      "matriculados": "{{ count }} enrolled",
+      "temario": {
+        "title": "Course Syllabus",
+        "add": "Add Topic",
+        "empty": "No topics yet",
+        "temaNumber": "Topic {{ number }}"
+      },
+      "foro": {
+        "title": "Discussion Forum",
+        "openDebate": "Open Debate",
+        "startedBy": "Started by",
+        "empty": "No open debates yet. Be the first to ask!"
+      }
+    }
   }
 }

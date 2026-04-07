@@ -9,7 +9,7 @@ import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/rou
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription, combineLatest, filter, tap } from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEM_DELETED_EVENT, SORT } from 'app/config/navigation.constants';
@@ -68,6 +68,7 @@ export class OtrosCursos implements OnInit, OnDestroy {
 
   readonly router = inject(Router);
   protected readonly cursoService = inject(CursoService);
+  protected readonly translateService = inject(TranslateService);
   readonly isLoading = this.cursoService.cursosDisponiblesResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
@@ -156,11 +157,11 @@ export class OtrosCursos implements OnInit, OnDestroy {
     if (curso.esPublico) {
       this.cursoService.matricular(curso.id).subscribe({
         next: () => {
-          this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
+          this.matriculacionExitosa.set(this.translateService.instant('curso.mensajes.matriculaExito', { curso: curso.nombre }));
           setTimeout(() => this.matriculacionExitosa.set(''), 4000);
           this.load();
         },
-        error: () => this.errorContrasena.set('Error al matricularse. Inténtalo de nuevo.'),
+        error: () => this.errorContrasena.set(this.translateService.instant('curso.mensajes.errorMatricula')),
       });
     } else {
       this.cursoSeleccionado.set(curso);
@@ -176,11 +177,11 @@ export class OtrosCursos implements OnInit, OnDestroy {
     this.cursoService.matricular(curso.id, this.contrasenaInput()).subscribe({
       next: () => {
         this.modalAbierto.set(false);
-        this.matriculacionExitosa.set(`✅ Te has matriculado en "${curso.nombre}" correctamente`);
+        this.matriculacionExitosa.set(this.translateService.instant('curso.mensajes.matriculaExito', { curso: curso.nombre }));
         setTimeout(() => this.matriculacionExitosa.set(''), 4000);
         this.load();
       },
-      error: () => this.errorContrasena.set('Contraseña incorrecta. Inténtalo de nuevo.'),
+      error: () => this.errorContrasena.set(this.translateService.instant('curso.mensajes.errorContrasena')),
     });
   }
 
