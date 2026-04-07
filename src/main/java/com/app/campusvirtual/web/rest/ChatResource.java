@@ -1,10 +1,13 @@
 package com.app.campusvirtual.web.rest;
 
+import com.app.campusvirtual.domain.User;
 import com.app.campusvirtual.repository.ChatRepository;
 import com.app.campusvirtual.service.ChatQueryService;
 import com.app.campusvirtual.service.ChatService;
+import com.app.campusvirtual.service.UserService;
 import com.app.campusvirtual.service.criteria.ChatCriteria;
 import com.app.campusvirtual.service.dto.ChatDTO;
+import com.app.campusvirtual.service.dto.UserDTO;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -47,10 +50,18 @@ public class ChatResource {
 
     private final ChatQueryService chatQueryService;
 
-    public ChatResource(ChatService chatService, ChatRepository chatRepository, ChatQueryService chatQueryService) {
+    private final UserService userService;
+
+    public ChatResource(
+        ChatService chatService,
+        ChatRepository chatRepository,
+        ChatQueryService chatQueryService,
+        UserService userService
+    ) {
         this.chatService = chatService;
         this.chatRepository = chatRepository;
         this.chatQueryService = chatQueryService;
+        this.userService = userService;
     }
 
     /**
@@ -61,12 +72,19 @@ public class ChatResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<ChatDTO> createChat(@Valid @RequestBody ChatDTO chatDTO) throws URISyntaxException {
         LOG.debug("REST request to save Chat : {}", chatDTO);
         if (chatDTO.getId() != null) {
             throw new BadRequestAlertException("A new chat cannot already have an ID", ENTITY_NAME, "idexists");
         }
+
+        User user = userService
+            .getUserWithAuthorities()
+            .orElseThrow(() -> new BadRequestAlertException("Authenticated user not found", ENTITY_NAME, "usernotfound"));
+
+        chatDTO.setAdmin(new UserDTO(user)); // Forzamos al creador real
+
         chatDTO = chatService.save(chatDTO);
         return ResponseEntity.created(new URI("/api/chats/" + chatDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, chatDTO.getId().toString()))
@@ -84,7 +102,7 @@ public class ChatResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<ChatDTO> updateChat(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody ChatDTO chatDTO
@@ -119,7 +137,7 @@ public class ChatResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<ChatDTO> partialUpdateChat(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody ChatDTO chatDTO
@@ -184,7 +202,7 @@ public class ChatResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the chatDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<ChatDTO> getChat(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Chat : {}", id);
         Optional<ChatDTO> chatDTO = chatService.findOne(id);
@@ -198,7 +216,7 @@ public class ChatResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteChat(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Chat : {}", id);
         chatService.delete(id);

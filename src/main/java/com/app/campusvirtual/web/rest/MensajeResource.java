@@ -72,7 +72,7 @@ public class MensajeResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<MensajeDTO> createMensaje(@Valid @RequestBody MensajeDTO mensajeDTO) throws URISyntaxException {
         LOG.debug("REST request to save Mensaje : {}", mensajeDTO);
         if (mensajeDTO.getId() != null) {
@@ -99,7 +99,7 @@ public class MensajeResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<MensajeDTO> updateMensaje(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody MensajeDTO mensajeDTO
@@ -134,7 +134,7 @@ public class MensajeResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<MensajeDTO> partialUpdateMensaje(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody MensajeDTO mensajeDTO
@@ -167,7 +167,7 @@ public class MensajeResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Mensajes in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<MensajeDTO>> getAllMensajes(
         MensajeCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -186,7 +186,7 @@ public class MensajeResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> countMensajes(MensajeCriteria criteria) {
         LOG.debug("REST request to count Mensajes by criteria: {}", criteria);
         return ResponseEntity.ok().body(mensajeQueryService.countByCriteria(criteria));
@@ -199,7 +199,7 @@ public class MensajeResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the mensajeDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<MensajeDTO> getMensaje(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Mensaje : {}", id);
         Optional<MensajeDTO> mensajeDTO = mensajeService.findOne(id);
@@ -213,7 +213,7 @@ public class MensajeResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteMensaje(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Mensaje : {}", id);
         mensajeService.delete(id);
