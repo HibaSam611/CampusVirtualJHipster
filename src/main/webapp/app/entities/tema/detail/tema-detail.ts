@@ -2,7 +2,7 @@ import { Component, effect, inject, input, signal, ElementRef, ViewChild } from 
 import { RouterLink } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Alert } from 'app/shared/alert/alert';
 import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
@@ -36,6 +36,7 @@ export class TemaDetail {
   protected accountService = inject(AccountService);
   protected cursoService = inject(CursoService);
   protected materialService = inject(MaterialService); //Inyectamos servicio de material
+  protected translateService = inject(TranslateService); // Inyectamos traductor
 
   constructor() {
     effect(() => {
@@ -93,12 +94,12 @@ export class TemaDetail {
         next: () => {
           this.isUploading = false; // Parar el spinner
           this.loadMateriales(temaId);
-          alert('Material subido correctamente');
+          alert(this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.uploadSuccess'));
         },
         error: err => {
           this.isUploading = false; // Parar el spinner si falla
           console.error('Error detallado:', err);
-          alert('Error al subir el archivo. Revisa que el backend esté corriendo.');
+          alert(this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.uploadError'));
         },
       });
     }
@@ -120,7 +121,11 @@ export class TemaDetail {
 
   deleteMaterial(material: IMaterial): void {
     if (!material.id) return;
-    if (confirm(`¿Estás seguro de que quieres eliminar el material "${material.titulo}"?`)) {
+    const confirmMsg = this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteMaterialConfirm', {
+      titulo: material.titulo,
+    });
+
+    if (confirm(confirmMsg)) {
       this.materialService.delete(material.id).subscribe({
         next: () => {
           const temaActual = this.tema();
@@ -128,15 +133,19 @@ export class TemaDetail {
             this.loadMateriales(temaActual.id); // Recargamos la lista para que desaparezca
           }
         },
-        error() {
-          alert('Hubo un error al intentar eliminar el material.');
+        error: () => {
+          alert(this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteMaterialError'));
         },
       });
     }
   }
 
   delete(tarea: ITarea): void {
-    if (confirm(`¿Estás seguro de que quieres eliminar la tarea "${tarea.titulo}"?`)) {
+    const confirmMsg = this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteTareaConfirm', {
+      titulo: tarea.titulo,
+    });
+
+    if (confirm(confirmMsg)) {
       this.tareaService.delete(tarea.id).subscribe({
         next: () => {
           const temaActual = this.tema();

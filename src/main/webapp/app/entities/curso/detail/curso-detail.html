@@ -4,10 +4,18 @@
       <nav aria-label="breadcrumb" class="mb-4 mt-2">
         <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
           <li class="breadcrumb-item">
-            <a routerLink="/" class="text-decoration-none text-primary fw-semibold"> <fa-icon icon="home"></fa-icon> Inicio </a>
+            <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
+              <fa-icon icon="home"></fa-icon> <span jhiTranslate="curso.misCursos.breadcrumbInicio">Inicio</span>
+            </a>
           </li>
           <li class="breadcrumb-item">
-            <a routerLink="/cursos/mis-cursos" class="text-decoration-none text-primary fw-semibold"> Cursos </a>
+            <a
+              routerLink="/cursos/mis-cursos"
+              class="text-decoration-none text-primary fw-semibold"
+              jhiTranslate="curso.detail.breadcrumbCursos"
+            >
+              Cursos
+            </a>
           </li>
           <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">
             {{ cursoRef.nombre }}
@@ -20,30 +28,33 @@
           <div class="d-flex justify-content-between align-items-start mb-3">
             <span class="badge" [class.bg-success]="cursoRef.esPublico" [class.bg-secondary]="!cursoRef.esPublico">
               @if (cursoRef.esPublico) {
-                <fa-icon icon="globe" class="me-1"></fa-icon> Público
+                <fa-icon icon="globe" class="me-1"></fa-icon> <span jhiTranslate="curso.publico">Público</span>
               } @else {
-                <fa-icon icon="lock" class="me-1"></fa-icon> Privado
+                <fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.privado">Privado</span>
               }
             </span>
             <div class="hero-actions d-flex gap-2">
               @if (isProfesorOrAdmin) {
                 <a [routerLink]="['/cursos/mis-cursos', cursoRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
-                  <fa-icon icon="pencil-alt" /> Editar Curso
+                  <fa-icon icon="pencil-alt" /> <span jhiTranslate="curso.detail.action.edit">Editar Curso</span>
                 </a>
               }
             </div>
           </div>
           <h1 class="curso-title text-white mb-2">{{ cursoRef.nombre }}</h1>
-          <p class="curso-desc text-white-50 fs-5 mb-4">{{ cursoRef.descripcion || 'Sin descripción disponible.' }}</p>
+          <p class="curso-desc text-white-50 fs-5 mb-4">{{ cursoRef.descripcion || ('curso.detail.noDescription' | translate) }}</p>
 
           <div class="curso-stats d-flex flex-wrap gap-4 text-white">
             <div class="stat-item d-flex align-items-center gap-2">
               <fa-icon icon="user-tie" class="fs-4" />
-              <span><strong>Profesor:</strong> {{ cursoRef.profesor?.login ?? 'Sin asignar' }}</span>
+              <span
+                ><strong jhiTranslate="curso.profesor">Profesor:</strong>
+                {{ cursoRef.profesor?.login || ('curso.sinAsignar' | translate) }}</span
+              >
             </div>
             <div class="stat-item d-flex align-items-center gap-2">
               <fa-icon icon="calendar-alt" class="fs-4" />
-              <span><strong>Creado:</strong> {{ cursoRef.fechaCreacion | formatMediumDatetime }}</span>
+              <span><strong jhiTranslate="curso.creado">Creado:</strong> {{ cursoRef.fechaCreacion | formatMediumDatetime }}</span>
             </div>
             <div
               class="stat-item d-flex align-items-center gap-2 p-2 rounded transition-all"
@@ -53,7 +64,12 @@
               (click)="isProfesorOrAdmin ? openAlumnosModal(alumnosModal) : null"
             >
               <fa-icon icon="users" class="fs-4" />
-              <span> <strong>Alumnos:</strong> {{ cursoRef.alumnoses?.length || 0 }} matriculados </span>
+              <span>
+                <strong jhiTranslate="curso.detail.alumnos">Alumnos:</strong>
+                <span jhiTranslate="curso.detail.matriculados" [translateValues]="{ count: cursoRef.alumnoses?.length || 0 }"
+                  >matriculados</span
+                >
+              </span>
             </div>
           </div>
         </div>
@@ -61,10 +77,12 @@
 
       <div class="temas-section mt-5 px-3">
         <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-          <h3 class="fw-bold text-dark m-0"><fa-icon icon="book" class="text-primary"></fa-icon> Temario del Curso</h3>
+          <h3 class="fw-bold text-dark m-0">
+            <fa-icon icon="book" class="text-primary"></fa-icon> <span jhiTranslate="curso.detail.temario.title">Temario del Curso</span>
+          </h3>
           @if (isProfesorOrAdmin) {
             <a [routerLink]="['/tema/new']" [queryParams]="{ cursoId: cursoRef.id }" class="btn btn-primary shadow-sm">
-              <fa-icon icon="plus" /> Añadir Tema
+              <fa-icon icon="plus" /> <span jhiTranslate="curso.detail.temario.add">Añadir Tema</span>
             </a>
           }
         </div>
@@ -75,7 +93,7 @@
         @if (temas().length === 0) {
           <div class="text-center p-5 bg-light rounded-4 border border-dashed">
             <div class="fs-1 mb-3"><fa-icon icon="file-alt" class="text-muted"></fa-icon></div>
-            <h4 class="text-muted">Aún no hay temas</h4>
+            <h4 class="text-muted" jhiTranslate="curso.detail.temario.empty">Aún no hay temas</h4>
           </div>
         } @else {
           <div class="temas-list d-flex flex-column gap-3">
@@ -86,7 +104,13 @@
                 style="cursor: pointer; text-decoration: none; color: inherit"
               >
                 <div class="tema-info">
-                  <div class="text-primary fw-bold mb-1 small text-uppercase tracking-wide">Tema {{ tema.orden }}</div>
+                  <div
+                    class="text-primary fw-bold mb-1 small text-uppercase tracking-wide"
+                    jhiTranslate="curso.detail.temario.temaNumber"
+                    [translateValues]="{ number: tema.orden }"
+                  >
+                    Tema {{ tema.orden }}
+                  </div>
                   <h5 class="m-0 text-dark fw-semibold">{{ tema.titulo }}</h5>
                 </div>
                 <fa-icon icon="chevron-right" class="text-muted opacity-50 fs-5"></fa-icon>
@@ -98,13 +122,16 @@
 
       <div class="foro-section mt-5 px-3">
         <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-          <h3 class="fw-bold text-dark m-0"><fa-icon icon="comments" class="text-primary me-2"></fa-icon> Foro de Discusión</h3>
+          <h3 class="fw-bold text-dark m-0">
+            <fa-icon icon="comments" class="text-primary me-2"></fa-icon>
+            <span jhiTranslate="curso.detail.foro.title">Foro de Discusión</span>
+          </h3>
           <a
             [routerLink]="['/chat/new']"
             [queryParams]="{ cursoId: cursoRef.id }"
             class="btn btn-outline-primary btn-sm rounded-pill shadow-sm fw-bold"
           >
-            <fa-icon icon="plus" class="me-1"></fa-icon> Abrir Debate
+            <fa-icon icon="plus" class="me-1"></fa-icon> <span jhiTranslate="curso.detail.foro.openDebate">Abrir Debate</span>
           </a>
         </div>
 
@@ -123,7 +150,8 @@
                   <div class="flex-grow-1">
                     <h5 class="mb-1 fw-bold text-dark">{{ hilo.nombre }}</h5>
                     <p class="mb-0 text-muted small">
-                      Iniciado por <strong>{{ hilo.admin?.login }}</strong> • {{ hilo.fechaCreacion | formatMediumDatetime }}
+                      <span jhiTranslate="curso.detail.foro.startedBy">Iniciado por</span> <strong>{{ hilo.admin?.login }}</strong> •
+                      {{ hilo.fechaCreacion | formatMediumDatetime }}
                     </p>
                   </div>
                   <fa-icon icon="chevron-right" class="text-muted"></fa-icon>
@@ -133,7 +161,9 @@
           } @empty {
             <div class="text-center p-5 bg-light rounded-4 border border-dashed">
               <fa-icon icon="ghost" class="fs-1 text-muted mb-2"></fa-icon>
-              <p class="text-muted mb-0">Aún no hay debates abiertos. ¡Sé el primero en preguntar!</p>
+              <p class="text-muted mb-0" jhiTranslate="curso.detail.foro.empty">
+                Aún no hay debates abiertos. ¡Sé el primero en preguntar!
+              </p>
             </div>
           }
         </div>

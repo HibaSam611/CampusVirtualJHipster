@@ -8,9 +8,12 @@
     <div class="container h-100 position-relative z-2">
       <div class="d-flex h-100 align-items-center justify-content-between">
         <div class="welcome-text text-white">
-          <p class="eyebrow mb-1 opacity-75 text-uppercase tracking-wider small fw-bold">Campus Virtual MELIT</p>
+          <p class="eyebrow mb-1 opacity-75 text-uppercase tracking-wider small fw-bold" jhiTranslate="home.dashboard.campus">
+            Campus Virtual MELIT
+          </p>
           <h1 class="display-5 fw-bold mb-0">
-            Hola, <span class="text-info">{{ account()?.firstName || account()?.login }}</span> 👋
+            <span jhiTranslate="home.dashboard.greeting">Hola,</span>
+            <span class="text-info">{{ account()?.firstName || account()?.login }}</span> 👋
           </h1>
         </div>
 
@@ -30,46 +33,52 @@
   @if (isLoading()) {
     <div class="d-flex justify-content-center align-items-center py-5 mt-5 spinner-dash">
       <fa-icon icon="circle-notch" animation="spin" class="fs-1 text-primary"></fa-icon>
-      <span class="ms-3 fs-5 text-muted fw-bold">Cargando tu espacio...</span>
+      <span class="ms-3 fs-5 text-muted fw-bold" jhiTranslate="home.dashboard.loading">Cargando tu espacio...</span>
     </div>
   } @else {
     @if (isAdmin()) {
       <div class="container mt-5 admin-dashboard">
-        <h4 class="fw-bold text-dark mb-3"><fa-icon icon="chart-line" class="text-primary me-2"></fa-icon> Estado del Sistema</h4>
+        <h4 class="fw-bold text-dark mb-3">
+          <fa-icon icon="chart-line" class="text-primary me-2"></fa-icon>
+          <span jhiTranslate="home.dashboard.admin.title">Estado del Sistema</span>
+        </h4>
         <div class="row g-3 mb-5">
           <div class="col-md-4">
             <div class="bg-white p-4 rounded-4 shadow-sm border d-flex align-items-center gap-4 h-100">
-              <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary fs-2">
-                <fa-icon icon="users"></fa-icon>
-              </div>
+              <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary fs-2"><fa-icon icon="users"></fa-icon></div>
               <div>
-                <p class="text-muted mb-0 fw-bold text-uppercase small">Usuarios Totales</p>
+                <p class="text-muted mb-0 fw-bold text-uppercase small" jhiTranslate="home.dashboard.admin.totalUsers">Usuarios Totales</p>
                 <h2 class="fw-bold text-dark mb-0">{{ totalUsuarios() }}</h2>
-                <a routerLink="/user-management" class="text-decoration-none small text-primary fw-bold">Gestionar →</a>
+                <a
+                  routerLink="/user-management"
+                  class="text-decoration-none small text-primary fw-bold"
+                  jhiTranslate="home.dashboard.admin.manage"
+                  >Gestionar →</a
+                >
               </div>
             </div>
           </div>
 
           <div class="col-md-4">
             <div class="bg-white p-4 rounded-4 shadow-sm border d-flex align-items-center gap-4 h-100">
-              <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success fs-2">
-                <fa-icon icon="book"></fa-icon>
-              </div>
+              <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success fs-2"><fa-icon icon="book"></fa-icon></div>
               <div>
-                <p class="text-muted mb-0 fw-bold text-uppercase small">Cursos Activos</p>
+                <p class="text-muted mb-0 fw-bold text-uppercase small" jhiTranslate="home.dashboard.admin.activeCourses">Cursos Activos</p>
                 <h2 class="fw-bold text-dark mb-0">{{ totalCursos() }}</h2>
-                Por esto: <a routerLink="/cursos" class="text-decoration-none small text-success fw-bold">Ver todos →</a>
+                <a routerLink="/cursos" class="text-decoration-none small text-success fw-bold" jhiTranslate="home.dashboard.admin.viewAll"
+                  >Ver todos →</a
+                >
               </div>
             </div>
           </div>
 
           <div class="col-md-4">
             <div class="bg-white p-4 rounded-4 shadow-sm border d-flex align-items-center gap-4 h-100">
-              <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info fs-2">
-                <fa-icon icon="chalkboard-teacher"></fa-icon>
-              </div>
+              <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info fs-2"><fa-icon icon="chalkboard-teacher"></fa-icon></div>
               <div>
-                <p class="text-muted mb-0 fw-bold text-uppercase small">Total Profesores</p>
+                <p class="text-muted mb-0 fw-bold text-uppercase small" jhiTranslate="home.dashboard.admin.totalTeachers">
+                  Total Profesores
+                </p>
                 <h2 class="fw-bold text-dark mb-0">{{ totalProfesores() }}</h2>
               </div>
             </div>
@@ -77,9 +86,18 @@
         </div>
         <div class="quick-actions mb-5 bg-white p-4 rounded-4 shadow-sm border">
           <h5 class="fw-bold text-dark mb-4 border-bottom pb-3">
-            <fa-icon icon="plus" class="text-primary me-2"></fa-icon> Acciones Rápidas de Gestión
+            <fa-icon icon="plus" class="text-primary me-2"></fa-icon>
+            <span jhiTranslate="home.dashboard.admin.quickActions">Acciones Rápidas de Gestión</span>
           </h5>
           <div class="d-flex flex-wrap gap-3">
+            <a routerLink="/user-management/new" class="btn btn-primary rounded-pill fw-bold px-4 py-2">
+              <fa-icon icon="user-plus" class="me-2"></fa-icon>
+              <span jhiTranslate="home.dashboard.admin.newUser">Nuevo Usuario</span>
+            </a>
+            <a routerLink="/cursos/new" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
+              <fa-icon icon="folder-plus" class="me-2"></fa-icon>
+              <span jhiTranslate="home.dashboard.admin.newCourse">Nuevo Curso</span>
+            </a>
             <button (click)="openUpdateModal()" class="btn btn-primary rounded-pill fw-bold px-4 py-2 border-0">
               <fa-icon icon="user-plus" class="me-2"></fa-icon> Nuevo Usuario
             </button>
@@ -93,7 +111,8 @@
           <div class="col-lg-6">
             <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
               <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
-                <fa-icon icon="history" class="text-warning me-2"></fa-icon> Últimos usuarios registrados
+                <fa-icon icon="history" class="text-warning me-2"></fa-icon>
+                <span jhiTranslate="home.dashboard.admin.recentUsers">Últimos usuarios registrados</span>
               </h5>
 
               @if (recientesUsuarios().length > 0) {
@@ -101,9 +120,9 @@
                   <table class="table table-striped table-borderless align-middle mb-0 small">
                     <thead class="table-light text-uppercase fw-bold text-muted" style="font-size: 0.75rem">
                       <tr>
-                        <th>Login</th>
-                        <th>Fecha Registro</th>
-                        <th>Rol Principal</th>
+                        <th jhiTranslate="home.dashboard.admin.table.login">Login</th>
+                        <th jhiTranslate="home.dashboard.admin.table.date">Fecha Registro</th>
+                        <th jhiTranslate="home.dashboard.admin.table.role">Rol Principal</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -113,13 +132,13 @@
                           <td>{{ user.createdDate | date: 'dd/MM/yyyy HH:mm' }}</td>
                           <td>
                             @if (user.authorities?.includes('ROLE_ADMIN')) {
-                              <span class="badge bg-danger rounded-pill">Admin</span>
+                              <span class="badge bg-danger rounded-pill" jhiTranslate="home.dashboard.admin.roles.admin">Admin</span>
                             } @else if (user.authorities?.includes('ROLE_PROFESOR')) {
-                              <span class="badge bg-primary rounded-pill">Profesor</span>
+                              <span class="badge bg-primary rounded-pill" jhiTranslate="home.dashboard.admin.roles.teacher">Profesor</span>
                             } @else if (user.authorities?.includes('ROLE_USER')) {
-                              <span class="badge bg-success rounded-pill">Alumno</span>
+                              <span class="badge bg-success rounded-pill" jhiTranslate="home.dashboard.admin.roles.student">Alumno</span>
                             } @else {
-                              <span class="badge bg-secondary rounded-pill">Sin Rol</span>
+                              <span class="badge bg-secondary rounded-pill" jhiTranslate="home.dashboard.admin.roles.none">Sin Rol</span>
                             }
                           </td>
                         </tr>
@@ -128,7 +147,7 @@
                   </table>
                 </div>
               } @else {
-                <div class="text-center py-4 text-muted">No hay registros recientes.</div>
+                <div class="text-center py-4 text-muted" jhiTranslate="home.dashboard.admin.noRecentUsers">No hay registros recientes.</div>
               }
             </div>
           </div>
@@ -136,7 +155,8 @@
           <div class="col-lg-6">
             <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
               <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
-                <fa-icon icon="exclamation-triangle" class="text-danger me-2"></fa-icon> Atención Requerida
+                <fa-icon icon="exclamation-triangle" class="text-danger me-2"></fa-icon>
+                <span jhiTranslate="home.dashboard.admin.attention">Atención Requerida</span>
               </h5>
 
               <div class="d-flex flex-column gap-3">
@@ -146,11 +166,12 @@
                 >
                   <div class="d-flex justify-content-between align-items-start mb-2">
                     <h6 class="fw-bold mb-0" [ngClass]="alertasCursosSinProfe().length > 0 ? 'text-warning' : 'text-muted'">
-                      <fa-icon icon="chalkboard-teacher" class="me-2"></fa-icon> Cursos sin Profesor asignado
+                      <fa-icon icon="chalkboard-teacher" class="me-2"></fa-icon>
+                      <span jhiTranslate="home.dashboard.admin.coursesNoTeacher">Cursos sin Profesor asignado</span>
                     </h6>
-                    <span class="badge rounded-pill fs-7" [ngClass]="alertasCursosSinProfe().length > 0 ? 'bg-warning' : 'bg-success'">
-                      {{ alertasCursosSinProfe().length }}
-                    </span>
+                    <span class="badge rounded-pill fs-7" [ngClass]="alertasCursosSinProfe().length > 0 ? 'bg-warning' : 'bg-success'">{{
+                      alertasCursosSinProfe().length
+                    }}</span>
                   </div>
                   @if (alertasCursosSinProfe().length > 0) {
                     <ul class="list-unstyled mb-0 small text-muted text-opacity-75 ps-4">
@@ -163,11 +184,15 @@
                         </li>
                       }
                       @if (alertasCursosSinProfe().length > 3) {
-                        <li>y {{ alertasCursosSinProfe().length - 3 }} más...</li>
+                        <li jhiTranslate="home.dashboard.admin.andMore" [translateValues]="{ count: alertasCursosSinProfe().length - 3 }">
+                          y más...
+                        </li>
                       }
                     </ul>
                   } @else {
-                    <p class="small text-success mb-0 ps-4">Todos los cursos tienen profesor.</p>
+                    <p class="small text-success mb-0 ps-4" jhiTranslate="home.dashboard.admin.allCoursesOk">
+                      Todos los cursos tienen profesor.
+                    </p>
                   }
                 </div>
 
@@ -177,19 +202,28 @@
                 >
                   <div class="d-flex justify-content-between align-items-start mb-2">
                     <h6 class="fw-bold mb-0" [ngClass]="alertasUsuariosSinRol().length > 0 ? 'text-danger' : 'text-muted'">
-                      <fa-icon icon="user-slash" class="me-2"></fa-icon> Usuarios sin Rol (ROLE_USER, etc.)
+                      <fa-icon icon="user-slash" class="me-2"></fa-icon>
+                      <span jhiTranslate="home.dashboard.admin.usersNoRole">Usuarios sin Rol (ROLE_USER, etc.)</span>
                     </h6>
-                    <span class="badge rounded-pill fs-7" [ngClass]="alertasUsuariosSinRol().length > 0 ? 'bg-danger' : 'bg-success'">
-                      {{ alertasUsuariosSinRol().length }}
-                    </span>
+                    <span class="badge rounded-pill fs-7" [ngClass]="alertasUsuariosSinRol().length > 0 ? 'bg-danger' : 'bg-success'">{{
+                      alertasUsuariosSinRol().length
+                    }}</span>
                   </div>
                   @if (alertasUsuariosSinRol().length > 0) {
-                    <p class="small text-danger mb-0 ps-4 fw-bold">
-                      Atención: Hay {{ alertasUsuariosSinRol().length }} usuarios que no podrán entrar a la plataforma.
+                    <p
+                      class="small text-danger mb-0 ps-4 fw-bold"
+                      jhiTranslate="home.dashboard.admin.usersNoRoleWarning"
+                      [translateValues]="{ count: alertasUsuariosSinRol().length }"
+                    >
+                      Atención: Hay usuarios que no podrán entrar a la plataforma.
                     </p>
-                    Por esto: <a routerLink="/admin/user-management" class="small ps-4 fw-bold">Asignar roles →</a>
+                    <a routerLink="/user-management" class="small ps-4 fw-bold" jhiTranslate="home.dashboard.admin.assignRoles"
+                      >Asignar roles →</a
+                    >
                   } @else {
-                    <p class="small text-success mb-0 ps-4">Todos los usuarios tienen rol asignado.</p>
+                    <p class="small text-success mb-0 ps-4" jhiTranslate="home.dashboard.admin.allUsersOk">
+                      Todos los usuarios tienen rol asignado.
+                    </p>
                   }
                 </div>
               </div>
@@ -197,13 +231,21 @@
           </div>
         </div>
       </div>
-      <div class="container mt-5 admin-dashboard"></div>
     }
+
     @if (isAlumno()) {
       <div class="container mt-5">
         <div class="d-flex justify-content-between align-items-end mb-3">
-          <h3 class="fw-bold text-dark mb-0"><fa-icon icon="book-open" class="text-primary me-2"></fa-icon> Continuar estudiando</h3>
-          <a routerLink="/cursos/mis-cursos" class="text-decoration-none fw-bold small text-primary">Ver todos →</a>
+          <h3 class="fw-bold text-dark mb-0">
+            <fa-icon icon="book-open" class="text-primary me-2"></fa-icon>
+            <span jhiTranslate="home.dashboard.student.title">Continuar estudiando</span>
+          </h3>
+          <a
+            routerLink="/cursos/mis-cursos"
+            class="text-decoration-none fw-bold small text-primary"
+            jhiTranslate="home.dashboard.student.viewAll"
+            >Ver todos →</a
+          >
         </div>
 
         <div class="row g-4 mb-5">
@@ -214,7 +256,7 @@
                   <div class="curso-cover bg-gradient-primary rounded-top-4"></div>
                   <div class="card-body p-4">
                     <h5 class="fw-bold text-dark mb-1">{{ curso.nombre }}</h5>
-                    <p class="text-muted small mb-0">{{ curso.descripcion || 'Sin descripción' }}</p>
+                    <p class="text-muted small mb-0">{{ curso.descripcion || ('home.dashboard.student.noDescription' | translate) }}</p>
                   </div>
                 </a>
               </div>
@@ -223,9 +265,16 @@
             <div class="col-12">
               <div class="bg-white p-5 rounded-4 shadow-sm text-center border">
                 <img src="content/images/empty-cursos.svg" alt="Sin cursos" height="150" class="mb-3" />
-                <h5 class="fw-bold text-dark">Aún no estás matriculado</h5>
-                <p class="text-muted">Explora el catálogo y apúntate a tu primer curso.</p>
-                <a routerLink="/cursos/otros-cursos" class="btn btn-primary rounded-pill fw-bold px-4">Explorar cursos</a>
+                <h5 class="fw-bold text-dark" jhiTranslate="home.dashboard.student.notEnrolled">Aún no estás matriculado</h5>
+                <p class="text-muted" jhiTranslate="home.dashboard.student.explorePrompt">
+                  Explora el catálogo y apúntate a tu primer curso.
+                </p>
+                <a
+                  routerLink="/cursos/otros-cursos"
+                  class="btn btn-primary rounded-pill fw-bold px-4"
+                  jhiTranslate="home.dashboard.student.exploreBtn"
+                  >Explorar cursos</a
+                >
               </div>
             </div>
           }
@@ -235,7 +284,8 @@
           <div class="col-lg-6">
             <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
               <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
-                <fa-icon icon="clock" class="text-warning me-2"></fa-icon> Tareas pendientes
+                <fa-icon icon="clock" class="text-warning me-2"></fa-icon>
+                <span jhiTranslate="home.dashboard.student.pendingTasks">Tareas pendientes</span>
               </h5>
 
               @if (tareasPendientes().length > 0) {
@@ -247,12 +297,21 @@
                           <h6 class="mb-1 fw-bold text-dark">{{ tarea.titulo }}</h6>
                           @if (esRetrasada(tarea.fechaLimite)) {
                             <small class="text-danger fw-bold">
-                              <fa-icon icon="exclamation-triangle" class="me-1"></fa-icon> Retrasada (Venció el
-                              {{ tarea.fechaLimite | formatMediumDatetime }})
+                              <fa-icon icon="exclamation-triangle" class="me-1"></fa-icon>
+                              <span
+                                jhiTranslate="home.dashboard.student.overdue"
+                                [translateValues]="{ date: (tarea.fechaLimite | formatMediumDatetime) }"
+                                >Retrasada</span
+                              >
                             </small>
                           } @else {
                             <small class="text-warning fw-bold text-opacity-75">
-                              <fa-icon icon="hourglass-half" class="me-1"></fa-icon> Vence: {{ tarea.fechaLimite | formatMediumDatetime }}
+                              <fa-icon icon="hourglass-half" class="me-1"></fa-icon>
+                              <span
+                                jhiTranslate="home.dashboard.student.due"
+                                [translateValues]="{ date: (tarea.fechaLimite | formatMediumDatetime) }"
+                                >Vence:
+                              </span>
                             </small>
                           }
                         </div>
@@ -264,8 +323,10 @@
               } @else {
                 <div class="text-center py-4">
                   <img src="content/images/empty-tareas.svg" alt="Sin tareas" height="120" class="mb-3 opacity-75" />
-                  <h6 class="fw-bold text-dark">¡Todo al día!</h6>
-                  <p class="text-muted small mb-0">No tienes tareas pendientes sin entregar.</p>
+                  <h6 class="fw-bold text-dark" jhiTranslate="home.dashboard.student.allDone">¡Todo al día!</h6>
+                  <p class="text-muted small mb-0" jhiTranslate="home.dashboard.student.noPending">
+                    No tienes tareas pendientes sin entregar.
+                  </p>
                 </div>
               }
             </div>
@@ -274,8 +335,16 @@
           <div class="col-lg-6">
             <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
               <div class="d-flex justify-content-between align-items-end border-bottom pb-3 mb-4">
-                <h5 class="fw-bold text-dark mb-0"><fa-icon icon="award" class="text-success me-2"></fa-icon> Últimas notas</h5>
-                <a routerLink="/calificaciones" class="text-decoration-none fw-bold small text-primary">Ver todas →</a>
+                <h5 class="fw-bold text-dark mb-0">
+                  <fa-icon icon="award" class="text-success me-2"></fa-icon>
+                  <span jhiTranslate="home.dashboard.student.latestGrades">Últimas notas</span>
+                </h5>
+                <a
+                  routerLink="/calificaciones"
+                  class="text-decoration-none fw-bold small text-primary"
+                  jhiTranslate="home.dashboard.student.viewAllGrades"
+                  >Ver todas →</a
+                >
               </div>
 
               @if (ultimasNotas().length > 0) {
@@ -288,7 +357,12 @@
                       <div class="d-flex justify-content-between align-items-center">
                         <div>
                           <h6 class="mb-1 fw-bold text-dark">{{ entrega.tarea?.titulo }}</h6>
-                          <small class="text-muted">Corregido el {{ entrega.fechaEntrega | formatMediumDatetime }}</small>
+                          <small
+                            class="text-muted"
+                            jhiTranslate="home.dashboard.student.gradedOn"
+                            [translateValues]="{ date: (entrega.fechaEntrega | formatMediumDatetime) }"
+                            >Corregido el</small
+                          >
                         </div>
                         <span class="badge fs-6 rounded-pill" [ngClass]="entrega.nota! < 5 ? 'bg-danger' : 'bg-success'">
                           {{ entrega.nota }} / 10
@@ -300,8 +374,10 @@
               } @else {
                 <div class="text-center py-4">
                   <img src="content/images/empty-notas.svg" alt="Sin notas" height="120" class="mb-3 opacity-75" />
-                  <h6 class="fw-bold text-dark">Buzón vacío</h6>
-                  <p class="text-muted small mb-0">Aún no has recibido ninguna calificación.</p>
+                  <h6 class="fw-bold text-dark" jhiTranslate="home.dashboard.student.emptyInbox">Buzón vacío</h6>
+                  <p class="text-muted small mb-0" jhiTranslate="home.dashboard.student.noGrades">
+                    Aún no has recibido ninguna calificación.
+                  </p>
                 </div>
               }
             </div>
@@ -314,7 +390,10 @@
       <div class="container mt-5">
         <div class="row g-4">
           <div class="col-lg-8">
-            <h4 class="fw-bold text-dark mb-4"><fa-icon icon="chalkboard-teacher" class="text-primary me-2"></fa-icon> Tus Cursos</h4>
+            <h4 class="fw-bold text-dark mb-4">
+              <fa-icon icon="chalkboard-teacher" class="text-primary me-2"></fa-icon>
+              <span jhiTranslate="home.dashboard.teacher.title">Tus Cursos</span>
+            </h4>
             <div class="row g-4 mb-5">
               @if (misCursosProfesor().length > 0) {
                 @for (curso of misCursosProfesor(); track curso.id) {
@@ -326,14 +405,16 @@
                       <div class="curso-cover bg-gradient-info rounded-top-4"></div>
                       <div class="card-body p-4">
                         <h5 class="fw-bold text-dark mb-1">{{ curso.nombre }}</h5>
-                        <p class="text-muted small mb-0">Gestionar temas y materiales →</p>
+                        <p class="text-muted small mb-0" jhiTranslate="home.dashboard.teacher.manageCourse">
+                          Gestionar temas y materiales →
+                        </p>
                       </div>
                     </a>
                   </div>
                 }
               } @else {
                 <div class="col-12 text-center py-5 bg-white rounded-4 shadow-sm border">
-                  <p class="text-muted mb-0">Aún no tienes cursos asignados.</p>
+                  <p class="text-muted mb-0" jhiTranslate="home.dashboard.teacher.noCourses">Aún no tienes cursos asignados.</p>
                 </div>
               }
             </div>
@@ -342,7 +423,8 @@
           <div class="col-lg-4">
             <div class="bg-white p-4 rounded-4 shadow-sm border h-100">
               <h5 class="fw-bold text-dark border-bottom pb-3 mb-4">
-                <fa-icon icon="inbox" class="text-danger me-2"></fa-icon> Pendiente de Calificar
+                <fa-icon icon="inbox" class="text-danger me-2"></fa-icon>
+                <span jhiTranslate="home.dashboard.teacher.pendingGrading">Pendiente de Calificar</span>
               </h5>
 
               @if (entregasParaCorregir().length > 0) {
@@ -357,7 +439,7 @@
                           <h6 class="mb-1 fw-bold text-dark">{{ entrega.alumno?.login }}</h6>
                           <small class="text-muted d-block text-truncate" style="max-width: 180px">{{ entrega.tarea?.titulo }}</small>
                         </div>
-                        <span class="badge bg-danger rounded-pill">Corregir</span>
+                        <span class="badge bg-danger rounded-pill" jhiTranslate="home.dashboard.teacher.gradeBtn">Corregir</span>
                       </div>
                     </a>
                   }
@@ -365,8 +447,10 @@
               } @else {
                 <div class="text-center py-4">
                   <img src="content/images/empty-tareas.svg" alt="Todo corregido" height="120" class="mb-3 opacity-75" />
-                  <h6 class="fw-bold text-dark">¡Trabajo hecho!</h6>
-                  <p class="text-muted small mb-0">No tienes entregas pendientes de revisar.</p>
+                  <h6 class="fw-bold text-dark" jhiTranslate="home.dashboard.teacher.allGraded">¡Trabajo hecho!</h6>
+                  <p class="text-muted small mb-0" jhiTranslate="home.dashboard.teacher.noPendingGrading">
+                    No tienes entregas pendientes de revisar.
+                  </p>
                 </div>
               }
             </div>

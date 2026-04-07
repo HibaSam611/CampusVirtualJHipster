@@ -15,7 +15,7 @@
   </button>
 
   <ul class="nav flex-column sidebar-nav mt-4 px-3 flex-grow-1 gap-1">
-    <li class="nav-item" title="Inicio">
+    <li class="nav-item" [title]="'global.menu.home' | translate">
       <a
         routerLink="/"
         routerLinkActive="active"
@@ -28,7 +28,7 @@
     </li>
 
     @if (hasAnyAuthority(['ROLE_ADMIN'])) {
-      <li class="nav-item" title="Usuarios">
+      <li class="nav-item" [title]="'userManagement.home.title' | translate">
         <a
           routerLink="/user-management"
           routerLinkActive="active"
@@ -38,59 +38,59 @@
           <span class="nav-text ms-3 fw-medium" jhiTranslate="userManagement.home.title">Usuarios</span>
         </a>
       </li>
-      <li class="nav-item" title="Gestión de Cursos">
+      <li class="nav-item" [title]="'global.menu.coursesManagement' | translate">
         <a
           routerLink="/cursos/otros-cursos"
           routerLinkActive="active"
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium">Gestión de Cursos</span>
+          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.coursesManagement">Gestión de Cursos</span>
         </a>
       </li>
     }
 
     @if (!hasAnyAuthority(['ROLE_ADMIN'])) {
-      <li class="nav-item" title="Mis Cursos">
+      <li class="nav-item" [title]="'global.menu.myCourses' | translate">
         <a
           routerLink="/cursos/mis-cursos"
           routerLinkActive="active"
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="book" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium">Mis Cursos</span>
+          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.myCourses">Mis Cursos</span>
         </a>
       </li>
-      <li class="nav-item" title="Catálogo de Cursos">
+      <li class="nav-item" [title]="'global.menu.courseCatalog' | translate">
         <a
           routerLink="/cursos/otros-cursos"
           routerLinkActive="active"
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="search" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium">Catálogo Cursos</span>
+          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.courseCatalog">Catálogo Cursos</span>
         </a>
       </li>
-      <li class="nav-item" title="Calificaciones">
+      <li class="nav-item" [title]="'global.menu.grades' | translate">
         <a
           routerLink="/calificaciones"
           routerLinkActive="active"
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary"
         >
           <fa-icon icon="chart-bar" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium">Calificaciones</span>
+          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.grades">Calificaciones</span>
         </a>
       </li>
-      <li class="nav-item" title="Calendario">
+      <li class="nav-item" [title]="'global.menu.calendar' | translate">
         <a routerLink="/calendario" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
           <fa-icon icon="calendar-alt" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium">Calendario</span>
+          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.calendar">Calendario</span>
         </a>
       </li>
-      <li class="nav-item" title="Chats">
+      <li class="nav-item" [title]="'global.menu.chats' | translate">
         <a routerLink="/chats" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
           <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-          <span class="nav-text ms-3 fw-medium">Chats</span>
+          <span class="nav-text ms-3 fw-medium" jhiTranslate="global.menu.chats">Chats</span>
         </a>
       </li>
     }
@@ -124,7 +124,6 @@
       </div>
     </div>
 
-    <!-- Aquí empezaría tu código actual: @if (account) { ... } -->
     @if (account) {
       <div class="user-profile-link d-flex align-items-center p-2 rounded-3" (click)="toggleProfileMenu()" style="cursor: pointer">
         <div
@@ -135,7 +134,7 @@
         </div>
         <div class="user-info ms-3 overflow-hidden">
           <strong class="d-block text-dark lh-1 text-truncate">{{ account.login }}</strong>
-          <small class="text-muted text-truncate">{{ getRol() }}</small>
+          <small class="text-muted text-truncate">{{ getRol() | translate }}</small>
         </div>
       </div>
 
@@ -146,17 +145,17 @@
             class="dropdown-item py-2 px-3 text-dark text-decoration-none d-block fw-medium"
             (click)="isProfileMenuOpen = false"
           >
-            <fa-icon icon="user" class="me-2 text-secondary"></fa-icon> Mi Perfil
+            <fa-icon icon="user" class="me-2 text-secondary"></fa-icon> <span jhiTranslate="global.menu.profile.myProfile">Mi Perfil</span>
           </a>
           <div class="dropdown-divider my-0 border-light"></div>
           <button (click)="logout()" class="dropdown-item py-2 px-3 text-danger border-0 bg-transparent w-100 text-start fw-medium">
-            <fa-icon icon="power-off" class="me-2"></fa-icon> Cerrar sesión
+            <fa-icon icon="power-off" class="me-2"></fa-icon> <span jhiTranslate="global.menu.profile.logout">Cerrar sesión</span>
           </button>
         </div>
       }
     } @else {
       <a routerLink="/login" class="btn btn-primary w-100 fw-bold rounded-3 text-decoration-none py-2 text-center d-block">
-        Iniciar Sesión
+        <span jhiTranslate="global.menu.profile.login">Iniciar Sesión</span>
       </a>
     }
   </div>

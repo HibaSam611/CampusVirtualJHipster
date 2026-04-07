@@ -1,6 +1,7 @@
 {
   "settings": {
     "title": "Ajustes del usuario: <strong>{{username}}</strong>",
+    "info": "Gestiona tu información personal y preferencias de idioma.",
     "form": {
       "firstname": "Nombre",
       "firstname.placeholder": "Su nombre",

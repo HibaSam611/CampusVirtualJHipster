@@ -6,13 +6,13 @@
         "refreshListLabel": "Refrescar lista",
         "createLabel": "Crear nuevo Tema",
         "createOrEditLabel": "Crear o editar Tema",
-        "notFound": "Ningún Temas encontrado"
+        "notFound": "No se encontraron Temas"
       },
       "created": "Un nuevo Tema ha sido creado con el identificador {{ param }}",
       "updated": "Un Tema ha sido actualizado con el identificador {{ param }}",
       "deleted": "Un Tema ha sido eliminado con el identificador {{ param }}",
       "delete": {
-        "question": "¿Seguro que quiere eliminar Tema {{ id }}?"
+        "question": "¿Esto seguro que desea eliminar Tema {{ id }}?"
       },
       "detail": {
         "title": "Tema"
@@ -20,7 +20,37 @@
       "id": "ID",
       "titulo": "Titulo",
       "orden": "Orden",
-      "curso": "Curso"
+      "curso": "Curso",
+      "detailView": {
+        "breadcrumb": {
+          "inicio": "Inicio"
+        },
+        "hero": {
+          "temaLabel": "TEMA {{orden}}",
+          "edit": "Editar Tema",
+          "curso": "Pertenece al curso:"
+        },
+        "material": {
+          "title": "Material de Apoyo",
+          "uploading": "Subiendo...",
+          "add": "Añadir PDF/Doc",
+          "externalLink": "Enlace externo",
+          "uploadedDoc": "Documento subido",
+          "openLink": "Abrir enlace",
+          "download": "Descargar material",
+          "deleteTitle": "Eliminar Material",
+          "empty": "No hay materiales subidos para este tema todavía."
+        },
+        "tarea": {
+          "title": "Tareas Asignadas",
+          "add": "Añadir Tarea",
+          "emptyTitle": "No hay tareas creadas",
+          "emptyDesc": "Aún no has asignado ningún ejercicio para este tema.",
+          "deleteTitle": "Eliminar Tarea",
+          "noDate": "Sin fecha límite",
+          "noDesc": "Sin descripción detallada."
+        }
+      }
     }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "campusVirtualMelitApp": {
+    "calendario": {
+      "title": "My Calendar",
+      "subtitle": "Check your task deadlines",
+      "errorLoading": "Error loading calendar tasks",
+      "taskDefault": "Task",
+      "views": {
+        "month": "Month",
+        "week": "Week",
+        "day": "Day",
+        "today": "Today"
+      }
+    }
+  }
+}

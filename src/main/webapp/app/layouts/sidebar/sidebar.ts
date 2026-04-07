@@ -72,8 +72,8 @@ export default class SidebarComponent implements OnInit {
   }
 
   getRol(): string {
-    if (this.accountService.hasAnyAuthority(['ROLE_ADMIN'])) return 'Administrador';
-    if (this.accountService.hasAnyAuthority(['ROLE_PROFESOR'])) return 'Profesor';
-    return 'Alumno';
+    if (this.accountService.hasAnyAuthority(['ROLE_ADMIN'])) return 'global.roles.admin';
+    if (this.accountService.hasAnyAuthority(['ROLE_PROFESOR'])) return 'global.roles.teacher';
+    return 'global.roles.student';
   }
 }

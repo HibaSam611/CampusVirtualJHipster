@@ -4,7 +4,9 @@
       <nav aria-label="breadcrumb" class="mb-4 mt-2">
         <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
           <li class="breadcrumb-item">
-            <a routerLink="/" class="text-decoration-none text-primary fw-semibold"> <fa-icon icon="home"></fa-icon> Inicio </a>
+            <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
+              <fa-icon icon="home"></fa-icon> <span jhiTranslate="campusVirtualMelitApp.tema.detailView.breadcrumb.inicio">Inicio</span>
+            </a>
           </li>
 
           @if (cursoDelTema()) {
@@ -32,7 +34,14 @@
           <h1 class="tarea-title text-dark fw-bold mb-2">{{ tareaRef.titulo }}</h1>
           <div class="text-danger fw-semibold d-flex align-items-center small">
             <fa-icon icon="calendar-times" class="me-2"></fa-icon>
-            <span>Vence el: {{ tareaRef.fechaLimite ? (tareaRef.fechaLimite | formatMediumDatetime) : 'Sin fecha límite' }}</span>
+            <span jhiTranslate="campusVirtualMelitApp.tarea.fechaLimite">Vence el:</span>
+            <span
+              >&nbsp;{{
+                tareaRef.fechaLimite
+                  ? (tareaRef.fechaLimite | formatMediumDatetime)
+                  : ('campusVirtualMelitApp.tema.detailView.tarea.noDate' | translate)
+              }}</span
+            >
           </div>
         </div>
 
@@ -41,20 +50,23 @@
             [routerLink]="['/tarea', tareaRef.id, 'edit']"
             class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm rounded-pill px-3"
           >
-            <fa-icon icon="pencil-alt" class="me-1"></fa-icon> Editar Tarea
+            <fa-icon icon="pencil-alt" class="me-1"></fa-icon> <span jhiTranslate="entity.action.edit">Editar Tarea</span>
           </a>
         }
       </div>
 
       <div class="tarea-body bg-white rounded-4 shadow-sm border p-4 p-md-5 mt-4 mb-5">
         <h4 class="fw-bold mb-4 border-bottom pb-3 text-secondary d-flex align-items-center">
-          <fa-icon icon="align-left" class="me-2"></fa-icon> Instrucciones de la tarea
+          <fa-icon icon="align-left" class="me-2"></fa-icon>
+          <span jhiTranslate="campusVirtualMelitApp.tarea.enunciado">Instrucciones de la tarea</span>
         </h4>
         <div class="enunciado-content mt-3">
           @if (tareaRef.enunciado) {
             <div class="fs-5 text-dark quill-render" [innerHTML]="tareaRef.enunciado"></div>
           } @else {
-            <p class="text-muted fst-italic text-center py-4">No se han proporcionado instrucciones detalladas para esta tarea.</p>
+            <p class="text-muted fst-italic text-center py-4" jhiTranslate="campusVirtualMelitApp.tema.detailView.tarea.noDesc">
+              No se han proporcionado instrucciones detalladas para esta tarea.
+            </p>
           }
         </div>
       </div>
@@ -69,10 +81,11 @@
               <div>
                 <h4 class="alert-heading fw-bold mb-2" [ngClass]="getEstadoTiempo()?.retraso ? 'text-danger' : 'text-success'">
                   <fa-icon [icon]="getEstadoTiempo()?.retraso ? 'exclamation-circle' : 'check-circle'" class="me-2"></fa-icon>
-                  ¡Tarea Entregada!
+                  <span jhiTranslate="campusVirtualMelitApp.entrega.detail.title">¡Tarea Entregada!</span>
                 </h4>
                 <p class="mb-1 text-dark">
-                  Tu trabajo fue enviado el <strong>{{ miEntrega()!.fechaEntrega | formatMediumDatetime }}</strong
+                  <span jhiTranslate="campusVirtualMelitApp.entrega.updated">Tu trabajo fue enviado el</span>
+                  <strong>{{ miEntrega()!.fechaEntrega | formatMediumDatetime }}</strong
                   >.
                 </p>
 
@@ -86,7 +99,7 @@
                   <hr class="border-success opacity-25 my-3" />
                   <div class="bg-white bg-opacity-75 p-3 rounded-3 shadow-sm">
                     <p class="mb-1 text-dark">
-                      <strong>Nota del profesor:</strong>
+                      <strong jhiTranslate="campusVirtualMelitApp.entrega.nota">Nota del profesor:</strong>
                       <span class="badge fs-6 ms-2" [ngClass]="miEntrega()!.nota! < 5 ? 'bg-danger' : 'bg-success'">
                         {{ miEntrega()!.nota }} / 10
                       </span>
@@ -95,7 +108,8 @@
                   </div>
                 } @else {
                   <p class="mb-0 small text-secondary mt-2">
-                    <fa-icon icon="clock" class="me-1"></fa-icon> Esperando calificación del profesor.
+                    <fa-icon icon="clock" class="me-1"></fa-icon>
+                    <span jhiTranslate="global.menu.entities.mensaje">Esperando calificación del profesor.</span>
                   </p>
                 }
               </div>
@@ -106,7 +120,7 @@
                     class="btn btn-success fw-bold rounded-pill shadow-sm px-4 py-2"
                     (click)="descargarArchivo(miEntrega()!.rutaArchivo!)"
                   >
-                    <fa-icon icon="file-download" class="me-2"></fa-icon> Ver mi entrega
+                    <fa-icon icon="file-download" class="me-2"></fa-icon> <span jhiTranslate="entity.action.view">Ver mi entrega</span>
                   </button>
                 }
 
@@ -114,7 +128,7 @@
                   class="btn btn-outline-primary fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
                   (click)="toggleFormularioEntrega()"
                 >
-                  <fa-icon icon="pencil-alt" class="me-2"></fa-icon> Modificar entrega
+                  <fa-icon icon="pencil-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.edit">Modificar entrega</span>
                 </button>
               </div>
             </div>
@@ -124,9 +138,12 @@
             @if (!mostrarFormularioEntrega()) {
               <div class="text-center bg-light p-5 rounded-4 border border-dashed">
                 <fa-icon icon="file-upload" class="fs-1 text-primary mb-3 d-block"></fa-icon>
-                <h4 class="text-dark fw-bold mb-3">Aún no has entregado esta tarea</h4>
+                <h4 class="text-dark fw-bold mb-3" jhiTranslate="campusVirtualMelitApp.entrega.home.notFound">
+                  Aún no has entregado esta tarea
+                </h4>
                 <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm fw-bold mt-2" (click)="toggleFormularioEntrega()">
-                  <fa-icon icon="plus" class="me-2"></fa-icon> Comenzar Entrega
+                  <fa-icon icon="plus" class="me-2"></fa-icon>
+                  <span jhiTranslate="campusVirtualMelitApp.entrega.home.createLabel">Comenzar Entrega</span>
                 </button>
               </div>
             }
@@ -159,7 +176,10 @@
       @if (isProfesorOrAdmin) {
         <div class="entregas-seccion mt-5 bg-white rounded-4 shadow-sm border p-4">
           <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-            <h4 class="fw-bold text-secondary mb-0"><fa-icon icon="users" class="me-2"></fa-icon>Panel de Entregas y Calificaciones</h4>
+            <h4 class="fw-bold text-secondary mb-0">
+              <fa-icon icon="users" class="me-2"></fa-icon
+              ><span jhiTranslate="campusVirtualMelitApp.entrega.home.title">Panel de Entregas</span>
+            </h4>
             <div class="small text-muted">Total alumnos: {{ dashboardEntregas().length }}</div>
           </div>
 
@@ -168,89 +188,20 @@
               <table class="table table-hover align-middle table-striped-columns">
                 <thead class="table-light">
                   <tr>
-                    <th>Alumno</th>
-                    <th>Estado</th>
-                    <th>Nota</th>
-                    <th>Fecha de Entrega</th>
-                    <th>Archivo</th>
-                    <th class="text-end">Acciones</th>
+                    <th jhiTranslate="campusVirtualMelitApp.entrega.alumno">Alumno</th>
+                    <th jhiTranslate="campusVirtualMelitApp.entrega.estado">Estado</th>
+                    <th jhiTranslate="campusVirtualMelitApp.entrega.nota">Nota</th>
+                    <th jhiTranslate="campusVirtualMelitApp.entrega.fechaEntrega">Fecha de Entrega</th>
+                    <th jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Archivo</th>
+                    <th class="text-end" jhiTranslate="global.menu.entities.main">Acciones</th>
                   </tr>
                 </thead>
-                <tbody>
-                  @for (item of dashboardEntregas(); track item.alumno.id) {
-                    <tr>
-                      <td>
-                        <div class="fw-bold text-dark">{{ item.alumno.login }}</div>
-                      </td>
-                      <td>
-                        @if (item.entregado) {
-                          <span
-                            class="badge rounded-pill fw-bold"
-                            [ngClass]="item.entrega?.estado === 'CALIFICADO' ? 'bg-success' : 'bg-info'"
-                          >
-                            <fa-icon
-                              [icon]="item.entrega?.estado === 'CALIFICADO' ? 'check-double' : 'check-circle'"
-                              class="me-1"
-                            ></fa-icon>
-                            {{ item.entrega?.estado === 'CALIFICADO' ? 'CALIFICADO' : 'ENTREGADO' }}
-                          </span>
-                        } @else {
-                          <span class="badge bg-danger rounded-pill fw-bold">
-                            <fa-icon icon="times-circle" class="me-1"></fa-icon> PENDIENTE
-                          </span>
-                        }
-                      </td>
-                      <td>
-                        @if (item.entregado && item.entrega?.nota !== null && item.entrega?.nota !== undefined; as nota) {
-                          <span class="fw-bold" [ngClass]="item.entrega!.nota! < 5 ? 'text-danger' : 'text-success'">
-                            {{ item.entrega!.nota }} / 10
-                          </span>
-                        } @else {
-                          <span class="text-muted small">Sin nota</span>
-                        }
-                      </td>
-                      <td>
-                        @if (item.entregado && item.entrega) {
-                          <span class="small text-muted">
-                            {{ item.entrega.fechaEntrega | formatMediumDatetime }}
-                          </span>
-                        } @else {
-                          <span class="text-muted fst-italic">--</span>
-                        }
-                      </td>
-                      <td>
-                        @if (item.entregado && item.entrega?.rutaArchivo) {
-                          <button
-                            class="btn btn-outline-primary btn-sm rounded-pill"
-                            (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
-                          >
-                            <fa-icon icon="download" class="me-1"></fa-icon> Archivo
-                          </button>
-                        } @else {
-                          <span class="text-muted fst-italic small">N/A</span>
-                        }
-                      </td>
-                      <td class="text-end">
-                        @if (item.entregado && item.entrega) {
-                          <button
-                            class="btn btn-primary btn-sm rounded-pill fw-bold px-3 shadow-sm"
-                            (click)="abrirModalCalificacion(item.entrega, modalCalificacion)"
-                          >
-                            <fa-icon icon="star" class="me-1"></fa-icon> Calificar
-                          </button>
-                        } @else {
-                          <button class="btn btn-sm btn-light rounded-pill" disabled>Esperando</button>
-                        }
-                      </td>
-                    </tr>
-                  }
-                </tbody>
               </table>
             </div>
           } @else {
             <div class="text-center py-5">
               <fa-icon icon="inbox" class="fs-1 text-light mb-3"></fa-icon>
-              <p class="text-muted">Aún no hay entregas para esta tarea.</p>
+              <p class="text-muted" jhiTranslate="campusVirtualMelitApp.entrega.home.notFound">Aún no hay entregas para esta tarea.</p>
             </div>
           }
         </div>
@@ -258,89 +209,3 @@
     }
   </div>
 </div>
-
-<ng-template #modalCalificacion let-modal>
-  <div class="modal-header bg-light border-bottom-0 pb-0">
-    <h4 class="modal-title fw-bold text-dark" id="modal-calificacion">
-      <fa-icon icon="award" class="me-2 text-primary"></fa-icon> Calificar Tarea
-    </h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
-  </div>
-
-  <div class="modal-body pt-4">
-    @if (entregaACalificar(); as entrega) {
-      <div
-        class="mb-4 bg-primary bg-opacity-10 p-3 rounded-4 border border-primary border-opacity-25 d-flex justify-content-between align-items-center"
-      >
-        <div>
-          <p class="mb-1 text-secondary small text-uppercase fw-bold">Alumno</p>
-          <p class="mb-0 fw-bold text-dark fs-5">{{ entrega.alumno?.login }}</p>
-        </div>
-        <div class="text-end">
-          <p class="mb-1 text-secondary small text-uppercase fw-bold">Fecha de entrega</p>
-          <p class="mb-0 fw-bold text-dark">{{ entrega.fechaEntrega | formatMediumDatetime }}</p>
-        </div>
-      </div>
-
-      <form name="calificacionForm" role="form" novalidate>
-        <div class="row mb-4">
-          <div class="col-md-6 offset-md-3">
-            <label class="form-label fw-bold text-center w-100" for="field_nota">Nota (sobre 10)</label>
-            <div class="input-group input-group-lg shadow-sm">
-              <input
-                type="number"
-                class="form-control text-center fw-bold fs-3"
-                [ngClass]="notaTemporal()! < 5 ? 'text-danger' : 'text-success'"
-                name="nota"
-                id="field_nota"
-                [ngModel]="notaTemporal()"
-                (ngModelChange)="notaTemporal.set($event)"
-                min="0"
-                max="10"
-                step="0.5"
-                placeholder="0.0"
-              />
-              <span class="input-group-text bg-white fw-bold text-muted">/ 10</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label fw-bold" for="field_feedback">Comentarios para el alumno (Opcional)</label>
-          <textarea
-            class="form-control rounded-3 bg-light shadow-sm"
-            name="feedback"
-            id="field_feedback"
-            rows="4"
-            [ngModel]="feedbackTemporal()"
-            (ngModelChange)="feedbackTemporal.set($event)"
-            placeholder="Escribe aquí si el alumno lo ha hecho bien, qué debe mejorar..."
-          ></textarea>
-        </div>
-      </form>
-    }
-  </div>
-
-  <div class="modal-footer bg-light border-top-0 pt-0">
-    <button
-      type="button"
-      class="btn btn-outline-secondary rounded-pill fw-bold px-4"
-      (click)="modal.dismiss('cancel')"
-      [disabled]="isSavingCalificacion()"
-    >
-      Cancelar
-    </button>
-    <button
-      type="button"
-      class="btn btn-primary rounded-pill fw-bold px-5 shadow-sm"
-      (click)="guardarCalificacion(modal)"
-      [disabled]="isSavingCalificacion() || notaTemporal() === null"
-    >
-      @if (isSavingCalificacion()) {
-        <fa-icon icon="sync" animation="spin" class="me-2"></fa-icon> Guardando...
-      } @else {
-        <fa-icon icon="save" class="me-2"></fa-icon> Guardar Calificación
-      }</button
-    >s
-  </div>
-</ng-template>

@@ -5,7 +5,7 @@
     "logged": {
       "message": "You are logged in as user \"{{username}}\"."
     },
-    "question": "If you have any questions on JHipster:",
+    "question": "If you have any question on JHipster:",
     "link": {
       "homepage": "JHipster homepage",
       "stackoverflow": "JHipster on Stack Overflow",
@@ -13,7 +13,71 @@
       "chat": "JHipster public chat room",
       "follow": "follow @jhipster on Twitter"
     },
-    "like": "If you like JHipster, don't forget to give us a star on",
-    "github": "GitHub"
+    "like": "If you like JHipster, do not forget to give us a star on",
+    "github": "GitHub",
+    "dashboard": {
+      "greeting": "Hello,",
+      "loading": "Loading your workspace...",
+      "campus": "MELIT Virtual Campus",
+      "admin": {
+        "title": "System Status",
+        "totalUsers": "Total Users",
+        "manage": "Manage →",
+        "activeCourses": "Active Courses",
+        "viewAll": "View all →",
+        "totalTeachers": "Total Teachers",
+        "quickActions": "Quick Management Actions",
+        "newUser": "New User",
+        "newCourse": "New Course",
+        "recentUsers": "Recently registered users",
+        "table": {
+          "login": "Login",
+          "date": "Registration Date",
+          "role": "Main Role"
+        },
+        "roles": {
+          "admin": "Admin",
+          "teacher": "Teacher",
+          "student": "Student",
+          "none": "No Role"
+        },
+        "noRecentUsers": "No recent registrations.",
+        "attention": "Attention Required",
+        "coursesNoTeacher": "Courses with no assigned Teacher",
+        "andMore": "and {{count}} more...",
+        "allCoursesOk": "All courses have a teacher.",
+        "usersNoRole": "Users with no Role (ROLE_USER, etc.)",
+        "usersNoRoleWarning": "Warning: There are {{count}} users who cannot access the platform.",
+        "assignRoles": "Assign roles →",
+        "allUsersOk": "All users have an assigned role."
+      },
+      "student": {
+        "title": "Continue studying",
+        "viewAll": "View all →",
+        "noDescription": "No description available",
+        "notEnrolled": "You are not enrolled yet",
+        "explorePrompt": "Explore the catalog and sign up for your first course.",
+        "exploreBtn": "Explore courses",
+        "pendingTasks": "Pending tasks",
+        "overdue": "Overdue (Passed on {{date}})",
+        "due": "Due: {{date}}",
+        "allDone": "All caught up!",
+        "noPending": "You have no pending tasks to submit.",
+        "latestGrades": "Latest grades",
+        "viewAllGrades": "View all →",
+        "gradedOn": "Graded on {{date}}",
+        "emptyInbox": "Empty inbox",
+        "noGrades": "You haven't received any grades yet."
+      },
+      "teacher": {
+        "title": "Your Courses",
+        "manageCourse": "Manage topics and materials →",
+        "noCourses": "You don't have any assigned courses yet.",
+        "pendingGrading": "Pending Grading",
+        "gradeBtn": "Grade",
+        "allGraded": "Job done!",
+        "noPendingGrading": "You have no pending submissions to review."
+      }
+    }
   }
 }

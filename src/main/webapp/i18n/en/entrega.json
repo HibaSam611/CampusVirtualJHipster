@@ -15,7 +15,19 @@
         "question": "Are you sure you want to delete Entrega {{ id }}?"
       },
       "detail": {
-        "title": "Entrega"
+        "title": "Submission"
+      },
+      "update": {
+        "uploadTitle": "Upload your work here",
+        "uploadDesc": "Select your PDF, ZIP or document file.",
+        "uploading": "Uploading to server...",
+        "fileReady": "File ready to submit!",
+        "changeFile": "Remove and upload another",
+        "submit": "Submit Task",
+        "alerts": {
+          "errorUpload": "There was an error uploading the file. Please try again.",
+          "errorSave": "Oops, there was a problem saving your submission to the database."
+        }
       },
       "id": "ID",
       "fechaInicio": "Fecha Inicio",

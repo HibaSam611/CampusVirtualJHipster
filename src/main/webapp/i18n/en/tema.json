@@ -2,25 +2,55 @@
   "campusVirtualMelitApp": {
     "tema": {
       "home": {
-        "title": "Temas",
+        "title": "Topics",
         "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Tema",
-        "createOrEditLabel": "Create or edit a Tema",
-        "notFound": "No Temas found"
+        "createLabel": "Create a new Topic",
+        "createOrEditLabel": "Create or edit a Topic",
+        "notFound": "No Topics found"
       },
-      "created": "A new Tema is created with identifier {{ param }}",
-      "updated": "A Tema is updated with identifier {{ param }}",
-      "deleted": "A Tema is deleted with identifier {{ param }}",
+      "created": "A new Topic is created with identifier {{ param }}",
+      "updated": "A Topic is updated with identifier {{ param }}",
+      "deleted": "A Topic is deleted with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Tema {{ id }}?"
+        "question": "Are you sure you want to delete Topic {{ id }}?"
       },
       "detail": {
-        "title": "Tema"
+        "title": "Topic"
       },
       "id": "ID",
-      "titulo": "Titulo",
-      "orden": "Orden",
-      "curso": "Curso"
+      "titulo": "Title",
+      "orden": "Order",
+      "curso": "Course",
+      "detailView": {
+        "breadcrumb": {
+          "inicio": "Home"
+        },
+        "hero": {
+          "temaLabel": "TOPIC {{orden}}",
+          "edit": "Edit Topic",
+          "curso": "Belongs to course:"
+        },
+        "material": {
+          "title": "Support Material",
+          "uploading": "Uploading...",
+          "add": "Add PDF/Doc",
+          "externalLink": "External link",
+          "uploadedDoc": "Uploaded document",
+          "openLink": "Open link",
+          "download": "Download material",
+          "deleteTitle": "Delete Material",
+          "empty": "No materials uploaded for this topic yet."
+        },
+        "tarea": {
+          "title": "Assigned Tasks",
+          "add": "Add Task",
+          "emptyTitle": "No tasks created",
+          "emptyDesc": "You haven't assigned any exercises for this topic yet.",
+          "deleteTitle": "Delete Task",
+          "noDate": "No deadline",
+          "noDesc": "No detailed description available."
+        }
+      }
     }
   }
 }

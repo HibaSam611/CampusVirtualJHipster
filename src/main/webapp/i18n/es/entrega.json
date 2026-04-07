@@ -17,6 +17,18 @@
       "detail": {
         "title": "Entrega"
       },
+      "update": {
+        "uploadTitle": "Sube tu trabajo aquí",
+        "uploadDesc": "Selecciona tu archivo PDF, ZIP o documento.",
+        "uploading": "Subiendo al servidor...",
+        "fileReady": "¡Archivo listo para entregar!",
+        "changeFile": "Quitar y subir otro",
+        "submit": "Entregar Tarea",
+        "alerts": {
+          "errorUpload": "Hubo un error al subir el archivo. Inténtalo de nuevo.",
+          "errorSave": "Ups, hubo un problema al guardar tu entrega en la base de datos."
+        }
+      },
       "id": "ID",
       "fechaInicio": "Fecha Inicio",
       "fechaEntrega": "Fecha Entrega",
