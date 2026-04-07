@@ -1,245 +1,187 @@
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-8 col-md-10">
-      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-        <div class="card-header bg-primary text-white p-4 border-0">
-          <h2 id="jhi-curso-heading" data-cy="CursoCreateUpdateHeading" class="m-0 fw-bold d-flex align-items-center">
-            <fa-icon icon="chalkboard-teacher" class="me-3 fs-3"></fa-icon>
-            <span jhiTranslate="campusVirtualMelitApp.curso.home.createOrEditLabel">Crear o editar Curso</span>
-          </h2>
-          <p class="mb-0 mt-1 text-white-50">Configura los detalles principales y matricula a tus alumnos.</p>
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
+<div class="modal-body p-0">
+  <div class="admin-container m-0 w-100" style="min-height: auto; border-radius: 20px; background: white">
+    <div class="p-4">
+      <div class="d-flex align-items-center mb-4">
+        <div
+          class="avatar-huge me-3"
+          style="
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #eef2f7;
+            color: #4834d4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+          "
+        >
+          <fa-icon [icon]="editForm.value.id ? 'pencil-alt' : 'chalkboard-teacher'"></fa-icon>
         </div>
-
-        <div class="card-body p-4 p-md-5 bg-white">
-          <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-            <jhi-alert-error />
-
-            @if (editForm.controls.id.value !== null) {
-              <div class="d-flex justify-content-between align-items-center mb-4 bg-light p-3 rounded-3 border border-light shadow-sm">
-                <div>
-                  <span class="fw-bold text-secondary me-2" jhiTranslate="global.field.id">ID:</span>
-                  <span class="badge bg-secondary fs-6">{{ editForm.controls.id.value }}</span>
-                </div>
-                <div class="text-muted small fw-medium">
-                  <fa-icon icon="calendar-alt" class="me-1 text-primary"></fa-icon> Creado el:
-                  <strong class="text-dark">{{ curso?.fechaCreacion | formatMediumDatetime }}</strong>
-                </div>
-              </div>
+        <div>
+          <h3 class="mb-0" style="font-size: 1.6rem; font-weight: 800; color: #2d3436">
+            @if (editForm.value.id) {
+              <span>Editar Curso</span>
+            } @else {
+              <span>Nuevo Curso</span>
             }
+          </h3>
+          <p class="text-muted mb-0 small">Configura el contenido y los alumnos matriculados.</p>
+        </div>
+      </div>
 
-            @let nombreRef = editForm.get('nombre')!;
-            <div class="mb-4">
-              <label class="form-label fw-bold text-secondary" for="field_nombre">
-                <fa-icon icon="heading" class="me-1 text-primary"></fa-icon>
-                <span jhiTranslate="campusVirtualMelitApp.curso.nombre">Nombre</span>
+      <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+        <jhi-alert-error />
+
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <fa-icon icon="heading" class="me-1 text-primary"></fa-icon> Nombre del Curso
               </label>
               <input
                 type="text"
-                class="form-control form-control-lg border-light shadow-sm"
+                class="form-control border-0 bg-transparent p-0 fw-bold shadow-none fs-5"
                 name="nombre"
-                id="field_nombre"
-                data-cy="nombre"
                 formControlName="nombre"
-                placeholder="Ej: Desarrollo Web con Vue 3"
+                placeholder="Ej: Desarrollo Web con Angular"
               />
-              @if (nombreRef.invalid && (nombreRef.dirty || nombreRef.touched)) {
-                <div class="mt-1">
-                  @if (editForm.get('nombre')?.errors?.required) {
-                    <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Este campo es obligatorio.</small>
-                  }
-                  @if (editForm.get('nombre')?.errors?.minlength) {
-                    <small class="text-danger d-block"><fa-icon icon="exclamation-circle"></fa-icon> Requiere al menos 3 caracteres.</small>
-                  }
-                  @if (editForm.get('nombre')?.errors?.maxlength) {
-                    <small class="text-danger d-block"
-                      ><fa-icon icon="exclamation-circle"></fa-icon> No puede superar 150 caracteres.</small
-                    >
-                  }
+              @if (editForm.get('nombre')!.invalid && (editForm.get('nombre')!.dirty || editForm.get('nombre')!.touched)) {
+                <div class="text-danger mt-1 small fw-semibold">
+                  <span jhiTranslate="entity.validation.required">Obligatorio.</span>
                 </div>
               }
             </div>
+          </div>
 
-            @let descripcionRef = editForm.get('descripcion')!;
-            <div class="mb-4">
-              <label class="form-label fw-bold text-secondary" for="field_descripcion">
-                <fa-icon icon="align-left" class="me-1 text-primary"></fa-icon>
-                <span jhiTranslate="campusVirtualMelitApp.curso.descripcion">Descripcion</span>
-              </label>
+          <div class="col-12">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Descripción</label>
               <textarea
-                class="form-control border-light shadow-sm"
+                class="form-control border-0 bg-transparent p-0 shadow-none"
+                rows="2"
                 name="descripcion"
-                id="field_descripcion"
-                data-cy="descripcion"
                 formControlName="descripcion"
-                rows="4"
-                placeholder="Explica de qué trata el curso..."
+                placeholder="Breve resumen del curso..."
               ></textarea>
-              @if (descripcionRef.invalid && (descripcionRef.dirty || descripcionRef.touched)) {
-                <div class="mt-1">
-                  @if (editForm.get('descripcion')?.errors?.maxlength) {
-                    <small class="text-danger d-block"
-                      ><fa-icon icon="exclamation-circle"></fa-icon> No puede superar 1000 caracteres.</small
-                    >
-                  }
-                </div>
-              }
             </div>
+          </div>
 
-            <hr class="my-4 border-light" />
-
-            <div class="row mb-2">
-              @let esPublicoRef = editForm.get('esPublico')!;
-              <div class="col-md-6 mb-4">
-                <label class="form-label fw-bold text-secondary d-block" for="field_esPublico_true">
-                  <fa-icon icon="shield-alt" class="me-1 text-primary"></fa-icon>
-                  <span jhiTranslate="campusVirtualMelitApp.curso.esPublico">Privacidad del Curso</span>
-                </label>
-
-                <div class="btn-group w-100 shadow-sm" role="group">
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="esPublico"
-                    id="field_esPublico_true"
-                    data-cy="esPublicoTrue"
-                    [value]="true"
-                    formControlName="esPublico"
-                  />
-                  <label class="btn btn-outline-success py-2 fw-medium" for="field_esPublico_true"
-                    ><fa-icon icon="globe" class="me-1"></fa-icon> Público</label
-                  >
-
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="esPublico"
-                    id="field_esPublico_false"
-                    data-cy="esPublicoFalse"
-                    [value]="false"
-                    formControlName="esPublico"
-                  />
-                  <label class="btn btn-outline-danger py-2 fw-medium" for="field_esPublico_false"
-                    ><fa-icon icon="lock" class="me-1"></fa-icon> Privado</label
-                  >
-                </div>
-              </div>
-
-              <div class="col-md-6 mb-4">
-                <label class="form-label fw-bold text-secondary" for="field_profesor">
-                  <fa-icon icon="user-tie" class="me-1 text-primary"></fa-icon>
-                  <span jhiTranslate="campusVirtualMelitApp.curso.profesor">Profesor Titular</span>
-                </label>
-                <select
-                  class="form-select py-2 border-light shadow-sm"
-                  id="field_profesor"
-                  data-cy="profesor"
-                  name="profesor"
-                  formControlName="profesor"
-                  [compareWith]="compareUser"
-                >
-                  @if (!editForm.get('profesor')!.value) {
-                    <option [ngValue]="null" selected>Selecciona un profesor...</option>
-                  }
-                  @for (userOption of usersSharedCollection(); track $index) {
-                    <option [ngValue]="userOption">{{ userOption.login }}</option>
-                  }
-                </select>
-                @if (editForm.get(['profesor'])!.invalid && (editForm.get(['profesor'])!.dirty || editForm.get(['profesor'])!.touched)) {
-                  <div class="mt-1">
-                    @if (editForm.get(['profesor'])?.errors?.required) {
-                      <small class="text-danger"><fa-icon icon="exclamation-circle"></fa-icon> El profesor es obligatorio.</small>
-                    }
-                  </div>
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <fa-icon icon="user-tie" class="me-1 text-primary"></fa-icon> Profesor Titular
+              </label>
+              <select
+                class="form-select border-0 bg-transparent p-0 fw-semibold shadow-none"
+                name="profesor"
+                formControlName="profesor"
+                [compareWith]="compareUser"
+              >
+                <option [ngValue]="null">Seleccionar...</option>
+                @for (userOption of usersSharedCollection(); track $index) {
+                  <option [ngValue]="userOption">{{ userOption.login }}</option>
                 }
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="info-group border rounded-3 p-2 bg-light-subtle h-100 d-flex flex-column justify-content-center">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2 px-2">Acceso</label>
+              <div class="d-flex gap-2 px-2">
+                <button
+                  type="button"
+                  class="btn btn-sm flex-grow-1 rounded-pill fw-bold border-0"
+                  [ngClass]="editForm.get('esPublico')?.value ? 'btn-success text-white' : 'btn-light text-muted'"
+                  (click)="editForm.get('esPublico')?.setValue(true)"
+                >
+                  Público
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm flex-grow-1 rounded-pill fw-bold border-0"
+                  [ngClass]="!editForm.get('esPublico')?.value ? 'btn-danger text-white' : 'btn-light text-muted'"
+                  (click)="editForm.get('esPublico')?.setValue(false)"
+                >
+                  Privado
+                </button>
               </div>
             </div>
+          </div>
 
-            @if (editForm.get('esPublico')?.value === false) {
-              @let contrasenaAccesoRef = editForm.get('contrasenaAcceso')!;
-              <div class="mb-4 p-4 bg-danger bg-opacity-10 rounded-4 border border-danger border-opacity-25">
-                <label class="form-label fw-bold text-danger" for="field_contrasenaAcceso">
-                  <fa-icon icon="key" class="me-1"></fa-icon>
-                  <span jhiTranslate="campusVirtualMelitApp.curso.contrasenaAcceso">Contrasena de Acceso</span>
+          @if (editForm.get('esPublico')?.value === false) {
+            <div class="col-12">
+              <div
+                class="info-group border border-danger border-opacity-25 rounded-3 p-3 bg-danger bg-opacity-10 animate__animated animate__fadeIn"
+              >
+                <label class="text-danger small fw-bold text-uppercase d-block mb-2">
+                  <fa-icon icon="key" class="me-1"></fa-icon> Contraseña de Acceso
                 </label>
                 <input
                   type="password"
-                  class="form-control form-control-lg border-0 shadow-sm"
+                  class="form-control border-0 bg-transparent p-0 fw-bold shadow-none text-danger"
                   name="contrasenaAcceso"
-                  id="field_contrasenaAcceso"
-                  data-cy="contrasenaAcceso"
                   formControlName="contrasenaAcceso"
-                  placeholder="Establece una contraseña para los alumnos"
+                  placeholder="Establece el código..."
                 />
-                @if (contrasenaAccesoRef.invalid && (contrasenaAccesoRef.dirty || contrasenaAccesoRef.touched)) {
-                  <div class="mt-2">
-                    @if (editForm.get('contrasenaAcceso')?.errors?.required) {
-                      <small class="text-danger d-block fw-semibold"
-                        ><fa-icon icon="exclamation-circle"></fa-icon> Obligatorio para cursos privados.</small
-                      >
-                    }
-                  </div>
-                }
               </div>
-            }
+            </div>
+          }
 
-            <div class="mt-5 p-4 p-md-5 bg-primary bg-opacity-10 rounded-4 border border-primary border-opacity-25 shadow-sm">
-              <div class="text-center mb-4">
-                <fa-icon icon="users" class="text-primary fs-1 mb-2 d-block"></fa-icon>
-                <h3 class="fw-bold text-primary m-0">Matriculación de Alumnos</h3>
-                <p class="text-muted mt-2">Selecciona los alumnos que tendrán acceso a este curso desde el primer día.</p>
-              </div>
-
-              <div class="bg-white p-3 rounded-3 shadow-sm">
+          <div class="col-12 mt-2">
+            <div class="info-group border rounded-3 p-3 bg-primary bg-opacity-10 border-primary border-opacity-10">
+              <label class="text-primary small fw-bold text-uppercase d-block mb-3 text-center">
+                <fa-icon icon="users" class="me-1"></fa-icon> Matriculación de Alumnos
+              </label>
+              <div class="bg-white rounded-3 overflow-hidden border">
                 <select
-                  class="form-select border-0 fs-5 custom-multiple-select"
-                  id="field_alumnoses"
-                  data-cy="alumnos"
+                  class="form-select border-0 shadow-none"
                   multiple
-                  size="8"
+                  size="5"
                   name="alumnoses"
                   formControlName="alumnoses"
                   [compareWith]="compareUser"
+                  style="font-size: 0.9rem"
                 >
                   @for (userOption of usersSharedCollection(); track $index) {
                     @if (userOption.login !== editForm.get('profesor')?.value?.login) {
-                      <option [ngValue]="userOption" class="py-2 px-3 border-bottom rounded-2 mb-1">{{ userOption.login }}</option>
+                      <option [ngValue]="userOption" class="p-2 border-bottom">{{ userOption.login }}</option>
                     }
                   }
                 </select>
               </div>
-              <div class="text-center mt-3">
-                <span class="badge bg-primary bg-opacity-25 text-primary rounded-pill px-3 py-2">
-                  <fa-icon icon="mouse-pointer" class="me-1"></fa-icon> Mantén pulsado <strong>Ctrl</strong> (o <strong>Cmd</strong> en Mac)
-                  para seleccionar varios.
-                </span>
-              </div>
+              <p class="text-center text-muted small mt-2 mb-0">
+                <fa-icon icon="info-circle" class="me-1"></fa-icon> Ctrl + Click para selección múltiple
+              </p>
             </div>
-          </form>
+          </div>
         </div>
 
-        <div class="card-footer bg-light p-4 d-flex justify-content-end gap-3 border-0">
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3">
           <button
             type="button"
-            id="cancel-save"
-            data-cy="entityCreateCancelButton"
-            class="btn btn-outline-secondary fw-bold px-4 rounded-pill"
-            (click)="previousState()"
+            class="btn btn-outline-secondary shadow-none px-4"
+            (click)="cancel()"
+            style="border-radius: 12px; font-weight: 600"
           >
-            <fa-icon icon="ban" class="me-1"></fa-icon> <span jhiTranslate="entity.action.cancel">Cancelar</span>
+            <span>Cancelar</span>
           </button>
-
           <button
             type="submit"
-            id="save-entity"
-            data-cy="entityCreateSaveButton"
             [disabled]="editForm.invalid || isSaving()"
-            class="btn btn-primary fw-bold px-4 rounded-pill shadow-sm"
-            (click)="save()"
+            class="btn btn-primary shadow-none px-4"
+            style="border-radius: 12px; font-weight: 600; background: #4834d4; border-color: #4834d4"
           >
-            <fa-icon icon="save" class="me-1"></fa-icon> <span jhiTranslate="entity.action.save">Guardar Curso</span>
+            <fa-icon icon="save" class="me-2"></fa-icon>
+            <span>Guardar Curso</span>
           </button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 </div>

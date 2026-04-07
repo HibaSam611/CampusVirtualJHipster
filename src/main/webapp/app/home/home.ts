@@ -22,8 +22,9 @@ import { ITarea } from 'app/entities/tarea/tarea.model';
 import { IEntrega } from 'app/entities/entrega/entrega.model';
 import { UserManagementService } from 'app/entities/admin/user-management/service/user-management.service';
 
-// Importamos el componente del modal para poder abrirlo
+// Importamos los componentes de los modales
 import { UserManagementUpdate } from 'app/entities/admin/user-management/update/user-management-update';
+import { CursoUpdate } from 'app/entities/curso/update/curso-update';
 
 @Component({
   selector: 'jhi-home',
@@ -81,6 +82,24 @@ export default class Home implements OnInit {
     });
 
     // Al cerrar el modal, si se guardó, refrescamos los contadores de Admin
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        this.cargarDatosAdmin();
+      }
+    });
+  }
+
+  /**
+   * Abre el modal de creación de curso desde las acciones rápidas
+   */
+  openNuevoCursoModal(): void {
+    const modalRef = this.modalService.open(CursoUpdate, {
+      size: 'lg',
+      backdrop: 'static',
+      centered: true,
+    });
+
+    // Al cerrar el modal, si se guardó, refrescamos la lista de cursos del dashboard
     modalRef.closed.subscribe(reason => {
       if (reason === 'saved') {
         this.cargarDatosAdmin();
