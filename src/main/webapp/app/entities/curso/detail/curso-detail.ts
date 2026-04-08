@@ -31,12 +31,15 @@ import { IUser } from 'app/entities/user/user.model';
 import { ChatService } from 'app/entities/chat/service/chat.service';
 import { IChat } from 'app/entities/chat/chat.model';
 
+import { CursoUpdate } from '../update/curso-update';
+import { UpperCasePipe } from '@angular/common';
+
 @Component({
   selector: 'jhi-curso-detail',
   templateUrl: './curso-detail.html',
   styleUrl: './curso-detail.scss',
   standalone: true,
-  imports: [FontAwesomeModule, Alert, AlertError, TranslateDirective, TranslateModule, RouterLink, FormatMediumDatetimePipe],
+  imports: [FontAwesomeModule, Alert, AlertError, TranslateDirective, TranslateModule, RouterLink, FormatMediumDatetimePipe, UpperCasePipe],
 })
 export class CursoDetail {
   readonly curso = input<ICurso | null>(null);
@@ -99,6 +102,22 @@ export class CursoDetail {
     this.chatService.query({ 'cursoId.equals': cursoId }).subscribe({
       next: res => this.hilos.set(res.body ?? []),
       error: () => this.hilos.set([]),
+    });
+  }
+
+  openEditarCursoModal(cursoAEditar: ICurso): void {
+    const modalRef = this.modalService.open(CursoUpdate, {
+      size: 'lg',
+      backdrop: 'static',
+      centered: true,
+    });
+
+    modalRef.componentInstance.curso = cursoAEditar;
+
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        globalThis.location.reload();
+      }
     });
   }
 

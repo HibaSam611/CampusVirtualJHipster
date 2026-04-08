@@ -93,13 +93,6 @@
                 }
 
                 @if (hasAnyAuthority(['ROLE_ADMIN'])) {
-                  <a
-                    [routerLink]="['/cursos', curso.id, 'edit']"
-                    (click)="$event.stopPropagation()"
-                    class="btn-editar flex-grow-1 text-center rounded-3"
-                  >
-                    <fa-icon icon="pencil-alt" /> <span jhiTranslate="entity.action.edit">Editar</span>
-                  </a>
                   <button (click)="delete(curso); $event.stopPropagation()" class="btn-eliminar flex-grow-1 rounded-3">
                     <fa-icon icon="times" /> <span jhiTranslate="entity.action.delete">Eliminar</span>
                   </button>
