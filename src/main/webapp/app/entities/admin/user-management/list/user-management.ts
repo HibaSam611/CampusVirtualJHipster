@@ -113,6 +113,14 @@ export class UserManagement implements OnInit {
     });
   }
 
+  openUpdateModal(): void {
+    const modalRef = this.modalService.open(UserManagementUpdate, {
+      size: 'lg',
+      backdrop: 'static',
+      centered: true,
+    });
+  }
+
   loadAll(): void {
     this.isLoading.set(true);
     const queryObj: any = {

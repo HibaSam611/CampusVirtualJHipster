@@ -15,9 +15,8 @@
         <span jhiTranslate="curso.home.refreshListLabel">Refrescar</span>
       </button>
       @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-        <button class="btn-crear" [routerLink]="['/cursos/new']">
-          <fa-icon icon="plus" />
-          <span jhiTranslate="curso.home.createLabel">Crear Curso</span>
+        <button (click)="openNuevoCursoModal()" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
+          <fa-icon icon="folder-plus" class="me-2"></fa-icon> <span jhiTranslate="home.dashboard.admin.newCourse">Crear Curso</span>
         </button>
       }
     </div>

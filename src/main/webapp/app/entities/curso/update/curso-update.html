@@ -1,4 +1,3 @@
-<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
 <div class="modal-body p-0">
   <div class="admin-container m-0 w-100" style="min-height: auto; border-radius: 20px; background: white">
     <div class="p-4">
@@ -25,12 +24,12 @@
         <div>
           <h3 class="mb-0" style="font-size: 1.6rem; font-weight: 800; color: #2d3436">
             @if (editForm.value.id) {
-              <span>Editar Curso</span>
+              <span jhiTranslate="curso.modal.title.edit">Editar Curso</span>
             } @else {
-              <span>Nuevo Curso</span>
+              <span jhiTranslate="curso.modal.title.new">Nuevo Curso</span>
             }
           </h3>
-          <p class="text-muted mb-0 small">Configura el contenido y los alumnos matriculados.</p>
+          <p class="text-muted mb-0 small" jhiTranslate="curso.modal.subtitle">Configura el contenido y los alumnos matriculados.</p>
         </div>
       </div>
 
@@ -41,18 +40,19 @@
           <div class="col-12">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
               <label class="text-muted small fw-bold text-uppercase d-block mb-2">
-                <fa-icon icon="heading" class="me-1 text-primary"></fa-icon> Nombre del Curso
+                <fa-icon icon="heading" class="me-1 text-primary"></fa-icon> <span jhiTranslate="curso.nombre">Nombre del Curso</span>
+                <span class="text-danger fs-6">*</span>
               </label>
               <input
                 type="text"
                 class="form-control border-0 bg-transparent p-0 fw-bold shadow-none fs-5"
                 name="nombre"
                 formControlName="nombre"
-                placeholder="Ej: Desarrollo Web con Angular"
+                [placeholder]="'curso.modal.placeholders.name' | translate"
               />
               @if (editForm.get('nombre')!.invalid && (editForm.get('nombre')!.dirty || editForm.get('nombre')!.touched)) {
                 <div class="text-danger mt-1 small fw-semibold">
-                  <span jhiTranslate="entity.validation.required">Obligatorio.</span>
+                  <span jhiTranslate="entity.validation.required">Este campo es obligatorio.</span>
                 </div>
               }
             </div>
@@ -60,13 +60,13 @@
 
           <div class="col-12">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Descripción</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2" jhiTranslate="curso.descripcion">Descripción</label>
               <textarea
                 class="form-control border-0 bg-transparent p-0 shadow-none"
                 rows="2"
                 name="descripcion"
                 formControlName="descripcion"
-                placeholder="Breve resumen del curso..."
+                [placeholder]="'curso.modal.placeholders.description' | translate"
               ></textarea>
             </div>
           </div>
@@ -74,7 +74,8 @@
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
               <label class="text-muted small fw-bold text-uppercase d-block mb-2">
-                <fa-icon icon="user-tie" class="me-1 text-primary"></fa-icon> Profesor Titular
+                <fa-icon icon="user-tie" class="me-1 text-primary"></fa-icon> <span jhiTranslate="curso.profesor">Profesor Titular</span>
+                <span class="text-danger fs-6">*</span>
               </label>
               <select
                 class="form-select border-0 bg-transparent p-0 fw-semibold shadow-none"
@@ -82,17 +83,24 @@
                 formControlName="profesor"
                 [compareWith]="compareUser"
               >
-                <option [ngValue]="null">Seleccionar...</option>
+                <option [ngValue]="null">{{ 'curso.modal.placeholders.teacher' | translate }}</option>
                 @for (userOption of usersSharedCollection(); track $index) {
                   <option [ngValue]="userOption">{{ userOption.login }}</option>
                 }
               </select>
+              @if (editForm.get('profesor')!.invalid && (editForm.get('profesor')!.dirty || editForm.get('profesor')!.touched)) {
+                <div class="text-danger mt-1 small fw-semibold">
+                  <span jhiTranslate="entity.validation.required">Este campo es obligatorio.</span>
+                </div>
+              }
             </div>
           </div>
 
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-2 bg-light-subtle h-100 d-flex flex-column justify-content-center">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2 px-2">Acceso</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2 px-2" jhiTranslate="curso.modal.access.title"
+                >Acceso</label
+              >
               <div class="d-flex gap-2 px-2">
                 <button
                   type="button"
@@ -100,7 +108,7 @@
                   [ngClass]="editForm.get('esPublico')?.value ? 'btn-success text-white' : 'btn-light text-muted'"
                   (click)="editForm.get('esPublico')?.setValue(true)"
                 >
-                  Público
+                  <span jhiTranslate="curso.modal.access.public">Público</span>
                 </button>
                 <button
                   type="button"
@@ -108,7 +116,7 @@
                   [ngClass]="!editForm.get('esPublico')?.value ? 'btn-danger text-white' : 'btn-light text-muted'"
                   (click)="editForm.get('esPublico')?.setValue(false)"
                 >
-                  Privado
+                  <span jhiTranslate="curso.modal.access.private">Privado</span>
                 </button>
               </div>
             </div>
@@ -120,15 +128,24 @@
                 class="info-group border border-danger border-opacity-25 rounded-3 p-3 bg-danger bg-opacity-10 animate__animated animate__fadeIn"
               >
                 <label class="text-danger small fw-bold text-uppercase d-block mb-2">
-                  <fa-icon icon="key" class="me-1"></fa-icon> Contraseña de Acceso
+                  <fa-icon icon="key" class="me-1"></fa-icon> <span jhiTranslate="curso.contrasenaAcceso">Contraseña de Acceso</span>
+                  <span class="text-danger fs-6">*</span>
                 </label>
                 <input
                   type="password"
                   class="form-control border-0 bg-transparent p-0 fw-bold shadow-none text-danger"
                   name="contrasenaAcceso"
                   formControlName="contrasenaAcceso"
-                  placeholder="Establece el código..."
+                  [placeholder]="'curso.modal.access.passwordPlaceholder' | translate"
                 />
+                @if (
+                  editForm.get('contrasenaAcceso')!.invalid &&
+                  (editForm.get('contrasenaAcceso')!.dirty || editForm.get('contrasenaAcceso')!.touched)
+                ) {
+                  <div class="text-danger mt-1 small fw-semibold">
+                    <span jhiTranslate="curso.modal.access.passwordRequired">La contraseña es obligatoria para cursos privados.</span>
+                  </div>
+                }
               </div>
             </div>
           }
@@ -136,7 +153,8 @@
           <div class="col-12 mt-2">
             <div class="info-group border rounded-3 p-3 bg-primary bg-opacity-10 border-primary border-opacity-10">
               <label class="text-primary small fw-bold text-uppercase d-block mb-3 text-center">
-                <fa-icon icon="users" class="me-1"></fa-icon> Matriculación de Alumnos
+                <fa-icon icon="users" class="me-1"></fa-icon>
+                <span jhiTranslate="curso.modal.enrollment.title">Matriculación de Alumnos</span>
               </label>
               <div class="bg-white rounded-3 overflow-hidden border">
                 <select
@@ -156,7 +174,8 @@
                 </select>
               </div>
               <p class="text-center text-muted small mt-2 mb-0">
-                <fa-icon icon="info-circle" class="me-1"></fa-icon> Ctrl + Click para selección múltiple
+                <fa-icon icon="info-circle" class="me-1"></fa-icon>
+                <span jhiTranslate="curso.modal.enrollment.hint">Ctrl + Click para selección múltiple</span>
               </p>
             </div>
           </div>
@@ -169,7 +188,7 @@
             (click)="cancel()"
             style="border-radius: 12px; font-weight: 600"
           >
-            <span>Cancelar</span>
+            <span jhiTranslate="entity.action.cancel">Cancelar</span>
           </button>
           <button
             type="submit"
@@ -178,7 +197,7 @@
             style="border-radius: 12px; font-weight: 600; background: #4834d4; border-color: #4834d4"
           >
             <fa-icon icon="save" class="me-2"></fa-icon>
-            <span>Guardar Curso</span>
+            <span jhiTranslate="curso.modal.action.save">Guardar Curso</span>
           </button>
         </div>
       </form>

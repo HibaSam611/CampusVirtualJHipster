@@ -24,6 +24,7 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { ICurso } from '../curso.model';
 import { CursoDeleteDialog } from '../delete/curso-delete-dialog';
 import { CursoService } from '../service/curso.service';
+import { CursoUpdate } from '../update/curso-update';
 import { AccountService } from 'app/core/auth/account.service';
 import TopbarComponent from 'app/layouts/topbar/topbar';
 
@@ -119,7 +120,6 @@ export class OtrosCursos implements OnInit, OnDestroy {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
-    // ✅ CAMBIO 5: limpiar cursosDisponiblesParams al salir
     untracked(() => {
       this.cursoService.cursosDisponiblesParams.set(undefined);
     });
@@ -201,6 +201,20 @@ export class OtrosCursos implements OnInit, OnDestroy {
         tap(() => this.load()),
       )
       .subscribe();
+  }
+
+  openNuevoCursoModal(): void {
+    const modalRef = this.modalService.open(CursoUpdate, {
+      size: 'lg',
+      backdrop: 'static',
+      centered: true,
+    });
+
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        this.load();
+      }
+    });
   }
 
   navigateToWithComponentValues(event: SortState): void {

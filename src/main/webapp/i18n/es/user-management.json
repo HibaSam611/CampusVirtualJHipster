@@ -1,5 +1,31 @@
 {
   "userManagement": {
+    "modal": {
+      "title": {
+        "new": "Nuevo Usuario",
+        "edit": "Editar Usuario"
+      },
+      "subtitle": "Configura los accesos y detalles del miembro de la comunidad.",
+      "status": {
+        "title": "Estado de cuenta",
+        "active": "Activo",
+        "blocked": "Bloqueado"
+      },
+      "profile": {
+        "title": "Perfil Asignado",
+        "placeholder": "Seleccione un perfil...",
+        "required": "Debes seleccionar un perfil."
+      },
+      "action": {
+        "save": "Guardar Usuario"
+      }
+    },
+    "placeholders": {
+      "login": "Ej: jsmith",
+      "email": "correo@ejemplo.com",
+      "firstName": "Escribe el nombre...",
+      "lastName": "Escribe los apellidos..."
+    },
     "home": {
       "title": "Gestión de Usuarios",
       "subtitle": "Administra los roles, accesos y datos de la comunidad Melit.",

@@ -52,7 +52,6 @@ const newUser: IUserManagement = {
   ],
 })
 export class UserManagementUpdate implements OnInit {
-  // Recibimos el usuario directamente desde el modalService
   @Input() userManagement?: IUserManagement;
 
   languages = LANGUAGES;
@@ -69,15 +68,18 @@ export class UserManagementUpdate implements OnInit {
         Validators.pattern('^[a-zA-Z0-9!$&*+=?^_`{|}~.-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$|^[_.@A-Za-z0-9-]+$'),
       ],
     }),
-    firstName: new FormControl('', { validators: [Validators.maxLength(50)] }),
-    lastName: new FormControl('', { validators: [Validators.maxLength(50)] }),
+    firstName: new FormControl('', { validators: [Validators.required, Validators.maxLength(50)] }),
+    lastName: new FormControl('', { validators: [Validators.required, Validators.maxLength(50)] }),
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.minLength(5), Validators.maxLength(254), Validators.email],
+      validators: [Validators.required, Validators.minLength(5), Validators.maxLength(254), Validators.email],
     }),
     activated: new FormControl(true, { nonNullable: true }),
     langKey: new FormControl('es', { nonNullable: true }),
-    authorities: new FormControl<any>('', { nonNullable: true }), // Cambiado a string (any) para selección única
+    authorities: new FormControl<any>('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
   });
 
   private readonly activeModal = inject(NgbActiveModal);
@@ -105,7 +107,6 @@ export class UserManagementUpdate implements OnInit {
   }
 
   ngOnInit(): void {
-    // Si recibimos un usuario, reseteamos el formulario cargando solo el primer rol
     if (this.userManagement) {
       this.editForm.reset({
         ...this.userManagement,
@@ -123,7 +124,6 @@ export class UserManagementUpdate implements OnInit {
   save(): void {
     this.isSaving.set(true);
     const formData = this.editForm.getRawValue();
-    // Convertimos el rol único en un array para cumplir con el modelo del backend
     const user: IUserManagement = {
       ...formData,
       authorities: formData.authorities ? [formData.authorities as unknown as string] : [],

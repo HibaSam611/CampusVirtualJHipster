@@ -1,4 +1,3 @@
-<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
 <div class="modal-body p-0">
   <div class="admin-container m-0 w-100" style="min-height: auto; border-radius: 20px; background: white">
     <div class="p-4">
@@ -25,12 +24,14 @@
         <div>
           <h3 class="mb-0" style="font-size: 1.6rem; font-weight: 800; color: #2d3436">
             @if (editForm.value.id) {
-              <span>Editar Usuario</span>
+              <span jhiTranslate="userManagement.modal.title.edit">Editar Usuario</span>
             } @else {
-              <span>Nuevo Usuario</span>
+              <span jhiTranslate="userManagement.modal.title.new">Nuevo Usuario</span>
             }
           </h3>
-          <p class="text-muted mb-0 small">Configura los accesos y detalles del miembro de la comunidad.</p>
+          <p class="text-muted mb-0 small" jhiTranslate="userManagement.modal.subtitle">
+            Configura los accesos y detalles del miembro de la comunidad.
+          </p>
         </div>
       </div>
 
@@ -41,19 +42,23 @@
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
               <label class="text-muted small fw-bold text-uppercase d-block mb-2">
-                <fa-icon icon="id-badge" class="me-1 text-primary"></fa-icon> Login
+                <fa-icon icon="id-badge" class="me-1 text-primary"></fa-icon> <span jhiTranslate="userManagement.login">Login</span>
+                <span class="text-danger">*</span>
               </label>
               <input
                 type="text"
                 class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none"
                 name="login"
                 formControlName="login"
-                placeholder="jsmith"
+                [placeholder]="'userManagement.placeholders.login' | translate"
               />
               @if (editForm.get('login')!.invalid && (editForm.get('login')!.dirty || editForm.get('login')!.touched)) {
-                <div class="text-danger mt-1 small">
+                <div class="text-danger mt-1 small fw-medium">
                   @if (editForm.get('login')?.errors?.required) {
-                    <span>Obligatorio.</span>
+                    <span jhiTranslate="entity.validation.required">Este campo es obligatorio.</span>
+                  }
+                  @if (editForm.get('login')?.errors?.maxlength) {
+                    <span jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: 50 }">Máximo 50 caracteres.</span>
                   }
                 </div>
               }
@@ -63,45 +68,76 @@
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
               <label class="text-muted small fw-bold text-uppercase d-block mb-2">
-                <fa-icon icon="envelope" class="me-1 text-primary"></fa-icon> Email
+                <fa-icon icon="envelope" class="me-1 text-primary"></fa-icon> <span jhiTranslate="userManagement.email">Email</span>
+                <span class="text-danger">*</span>
               </label>
               <input
                 type="email"
                 class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none text-primary"
                 name="email"
                 formControlName="email"
-                placeholder="correo@ejemplo.com"
+                [placeholder]="'userManagement.placeholders.email' | translate"
               />
+              @if (editForm.get('email')!.invalid && (editForm.get('email')!.dirty || editForm.get('email')!.touched)) {
+                <div class="text-danger mt-1 small fw-medium">
+                  @if (editForm.get('email')?.errors?.required) {
+                    <span jhiTranslate="entity.validation.required">Este campo es obligatorio.</span>
+                  }
+                  @if (editForm.get('email')?.errors?.email) {
+                    <span jhiTranslate="global.messages.validate.email.invalid">Formato de email inválido.</span>
+                  }
+                </div>
+              }
             </div>
           </div>
 
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Nombre</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <span jhiTranslate="userManagement.placeholders.firstName">Nombre</span> <span class="text-danger">*</span>
+              </label>
               <input
                 type="text"
                 class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none"
                 name="firstName"
                 formControlName="firstName"
+                [placeholder]="'userManagement.placeholders.firstName' | translate"
               />
+              @if (editForm.get('firstName')!.invalid && (editForm.get('firstName')!.dirty || editForm.get('firstName')!.touched)) {
+                <div class="text-danger mt-1 small fw-medium">
+                  @if (editForm.get('firstName')?.errors?.required) {
+                    <span jhiTranslate="entity.validation.required">Este campo es obligatorio.</span>
+                  }
+                </div>
+              }
             </div>
           </div>
 
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Apellidos</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <span jhiTranslate="userManagement.placeholders.lastName">Apellidos</span> <span class="text-danger">*</span>
+              </label>
               <input
                 type="text"
                 class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none"
                 name="lastName"
                 formControlName="lastName"
+                [placeholder]="'userManagement.placeholders.lastName' | translate"
               />
+              @if (editForm.get('lastName')!.invalid && (editForm.get('lastName')!.dirty || editForm.get('lastName')!.touched)) {
+                <div class="text-danger mt-1 small fw-medium">
+                  @if (editForm.get('lastName')?.errors?.required) {
+                    <span jhiTranslate="entity.validation.required">Este campo es obligatorio.</span>
+                  }
+                </div>
+              }
             </div>
           </div>
 
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Idioma</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2" jhiTranslate="userManagement.langKey">Idioma</label>
               <select class="form-select border-0 bg-transparent p-0 fw-semibold shadow-none" name="langKey" formControlName="langKey">
                 @for (language of languages; track $index) {
                   <option [value]="language">{{ language | uppercase }}</option>
@@ -112,7 +148,9 @@
 
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-2 bg-light-subtle h-100 d-flex flex-column justify-content-center">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2 px-2">Estado de cuenta</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2 px-2" jhiTranslate="userManagement.modal.status.title"
+                >Estado de cuenta</label
+              >
               <div class="d-flex gap-2 px-2">
                 <button
                   type="button"
@@ -120,7 +158,7 @@
                   [ngClass]="editForm.get('activated')?.value ? 'btn-success text-white' : 'btn-light text-muted'"
                   (click)="editForm.get('activated')?.setValue(true)"
                 >
-                  Activo
+                  <span jhiTranslate="userManagement.modal.status.active">Activo</span>
                 </button>
                 <button
                   type="button"
@@ -128,7 +166,7 @@
                   [ngClass]="!editForm.get('activated')?.value ? 'btn-danger text-white' : 'btn-light text-muted'"
                   (click)="editForm.get('activated')?.setValue(false)"
                 >
-                  Bloqueado
+                  <span jhiTranslate="userManagement.modal.status.blocked">Bloqueado</span>
                 </button>
               </div>
             </div>
@@ -136,17 +174,26 @@
 
           <div class="col-12">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
-              <label class="text-muted small fw-bold text-uppercase d-block mb-2">Perfil Asignado</label>
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <span jhiTranslate="userManagement.modal.profile.title">Perfil Asignado</span> <span class="text-danger">*</span>
+              </label>
               <select
                 class="form-select border-0 bg-transparent p-0 fw-semibold shadow-none"
                 name="authority"
                 formControlName="authorities"
               >
-                <option value="" disabled>Seleccione un perfil...</option>
+                <option value="" disabled>{{ 'userManagement.modal.profile.placeholder' | translate }}</option>
                 @for (authority of authorities(); track $index) {
                   <option [value]="authority">{{ authority.replace('ROLE_', '') }}</option>
                 }
               </select>
+              @if (editForm.get('authorities')!.invalid && (editForm.get('authorities')!.dirty || editForm.get('authorities')!.touched)) {
+                <div class="text-danger mt-1 small fw-medium">
+                  @if (editForm.get('authorities')?.errors?.required) {
+                    <span jhiTranslate="userManagement.modal.profile.required">Debes seleccionar un perfil.</span>
+                  }
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -158,7 +205,7 @@
             (click)="cancel()"
             style="border-radius: 12px; font-weight: 600"
           >
-            <span>Cancelar</span>
+            <span jhiTranslate="entity.action.cancel">Cancelar</span>
           </button>
           <button
             type="submit"
@@ -167,7 +214,7 @@
             style="border-radius: 12px; font-weight: 600"
           >
             <fa-icon icon="save" class="me-2"></fa-icon>
-            <span>Guardar Usuario</span>
+            <span jhiTranslate="userManagement.modal.action.save">Guardar Usuario</span>
           </button>
         </div>
       </form>

@@ -1,5 +1,35 @@
 {
   "curso": {
+    "nombre": "Nombre del Curso",
+    "descripcion": "Descripción",
+    "profesor": "Profesor Titular",
+    "contrasenaAcceso": "Contraseña de Acceso",
+    "modal": {
+      "title": {
+        "new": "Nuevo Curso",
+        "edit": "Editar Curso"
+      },
+      "subtitle": "Configura el contenido y los alumnos matriculados.",
+      "access": {
+        "title": "Acceso",
+        "public": "Público",
+        "private": "Privado",
+        "passwordPlaceholder": "Establece el código...",
+        "passwordRequired": "La contraseña es obligatoria para cursos privados."
+      },
+      "enrollment": {
+        "title": "Matriculación de Alumnos",
+        "hint": "Ctrl + Click para selección múltiple"
+      },
+      "action": {
+        "save": "Guardar Curso"
+      },
+      "placeholders": {
+        "name": "Ej: Desarrollo Web con Angular",
+        "description": "Breve resumen del curso...",
+        "teacher": "Seleccionar..."
+      }
+    },
     "home": {
       "title": "Catálogo de Cursos",
       "subtitle": "Explora todos los cursos disponibles",
@@ -10,7 +40,6 @@
     },
     "publico": "Público",
     "privado": "Privado",
-    "profesor": "Profe",
     "creado": "Creado",
     "sinDescripcion": "Sin descripción",
     "sinAsignar": "Sin profesor",
@@ -20,12 +49,6 @@
       "breadcrumbMisCursos": "Mis Cursos",
       "title": "Mis Cursos",
       "subtitle": "Explora todos los cursos en los que te has matriculado"
-    },
-    "modal": {
-      "titulo": "Curso Privado",
-      "descripcion": "Introduce la contraseña para acceder a",
-      "placeholder": "Contraseña...",
-      "confirmar": "Confirmar"
     },
     "mensajes": {
       "matriculaExito": "✅ Te has matriculado en \"{{ curso }}\" correctamente",

@@ -1,5 +1,31 @@
 {
   "userManagement": {
+    "modal": {
+      "title": {
+        "new": "New User",
+        "edit": "Edit User"
+      },
+      "subtitle": "Configure the access and details of the community member.",
+      "status": {
+        "title": "Account Status",
+        "active": "Active",
+        "blocked": "Blocked"
+      },
+      "profile": {
+        "title": "Assigned Profile",
+        "placeholder": "Select a profile...",
+        "required": "You must select a profile."
+      },
+      "action": {
+        "save": "Save User"
+      }
+    },
+    "placeholders": {
+      "login": "E.g.: jsmith",
+      "email": "email@example.com",
+      "firstName": "Enter first name...",
+      "lastName": "Enter last name..."
+    },
     "home": {
       "title": "User Management",
       "subtitle": "Manage roles, access, and data for the Melit community.",
