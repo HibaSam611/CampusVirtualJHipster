@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { Component, inject, input, OnInit, computed, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -71,7 +72,7 @@ export class TareaDetail implements OnInit {
   dashboardEntregas = computed<DashboardEntrega[]>(() => {
     const entregasActuales = this.entregas();
     return this.todosLosAlumnos().map(alumno => {
-      const entrega = entregasActuales.find(e => e.alumno?.id == alumno.id || e.alumno?.login === alumno.login);
+      const entrega = entregasActuales.find(e => e.alumno?.id === alumno.id || e.alumno?.login === alumno.login);
       return {
         alumno,
         entrega,
@@ -116,8 +117,13 @@ export class TareaDetail implements OnInit {
       this.http.get<any>(urlTema).subscribe({
         next: temaCompleto => {
           if (temaCompleto?.curso) {
-            // ¡Bingo! Hemos encontrado el curso escondido
+            // Guardamos el curso para las migas de pan (breadcrumb)
             this.cursoDelTema.set(temaCompleto.curso);
+            const urlCurso = this.applicationConfigService.getEndpointFor('api/cursos/' + temaCompleto.curso.id);
+            this.http.get<any>(urlCurso).subscribe(cursoCompleto => {
+              const alumnosMatriculados = cursoCompleto.alumnoses || cursoCompleto.alumnos || [];
+              this.todosLosAlumnos.set(alumnosMatriculados);
+            });
           }
         },
       });
@@ -129,13 +135,6 @@ export class TareaDetail implements OnInit {
       next: res => {
         this.entregas.set(res.body ?? []);
       },
-    });
-
-    this.userService.query().subscribe({
-      next: res => {
-        this.todosLosAlumnos.set(res.body ?? []);
-      },
-      error: () => console.error('No tienes permisos para la lista de alumnos.'),
     });
   }
 
