@@ -12,9 +12,8 @@
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
         <span class="d-none d-sm-inline ms-2" jhiTranslate="userManagement.home.refreshListLabel">Actualizar</span>
       </button>
-      <button class="btn btn-primary btn-glow jh-create-entity" [routerLink]="['./new']" data-cy="entityCreateButton">
-        <fa-icon icon="plus" />
-        <span class="ms-2" jhiTranslate="userManagement.home.createLabel">Nuevo Usuario</span>
+      <button (click)="openUpdateModal()" class="btn btn-primary rounded-pill fw-bold px-4 py-2 border-0">
+        <fa-icon icon="user-plus" class="me-2"></fa-icon><span jhiTranslate="home.dashboard.admin.newUser">Nuevo Usuario</span>
       </button>
     </div>
   </div>

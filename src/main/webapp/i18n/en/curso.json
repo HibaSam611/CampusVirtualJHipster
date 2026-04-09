@@ -1,5 +1,41 @@
 {
   "curso": {
+    "nombre": "Course Name",
+    "descripcion": "Description",
+    "profesor": "Lead Teacher",
+    "contrasenaAcceso": "Access Password",
+    "modal": {
+      "title": {
+        "new": "New Course",
+        "edit": "Edit Course"
+      },
+      "delete": {
+        "title": "Delete Course",
+        "question": "Are you absolutely sure you want to delete the course?",
+        "warning": "This action cannot be undone. All data, topics and enrolled students will be lost forever.",
+        "action": "Yes, delete course"
+      },
+      "subtitle": "Configure the content and enrolled students.",
+      "access": {
+        "title": "Access",
+        "public": "Public",
+        "private": "Private",
+        "passwordPlaceholder": "Set the code...",
+        "passwordRequired": "Password is required for private courses."
+      },
+      "enrollment": {
+        "title": "Student Enrollment",
+        "hint": "Ctrl + Click for multiple selection"
+      },
+      "action": {
+        "save": "Save Course"
+      },
+      "placeholders": {
+        "name": "E.g.: Web Development with Angular",
+        "description": "Brief course summary...",
+        "teacher": "Select..."
+      }
+    },
     "home": {
       "title": "Course Catalog",
       "subtitle": "Explore all available courses",
@@ -10,26 +46,19 @@
     },
     "publico": "Public",
     "privado": "Private",
-    "profesor": "Teacher",
     "creado": "Created",
-    "sinDescripcion": "No description available",
-    "sinAsignar": "Unassigned",
+    "sinDescripcion": "No description",
+    "sinAsignar": "No teacher",
     "matricularse": "Enroll",
     "misCursos": {
       "breadcrumbInicio": "Home",
       "breadcrumbMisCursos": "My Courses",
       "title": "My Courses",
-      "subtitle": "Explore all the courses you are enrolled in"
-    },
-    "modal": {
-      "titulo": "Private Course",
-      "descripcion": "Enter the password to access",
-      "placeholder": "Password...",
-      "confirmar": "Confirm"
+      "subtitle": "Explore all courses you are enrolled in"
     },
     "mensajes": {
       "matriculaExito": "✅ Successfully enrolled in \"{{ curso }}\"",
-      "errorMatricula": "Enrollment failed. Please try again.",
+      "errorMatricula": "Error enrolling. Please try again.",
       "errorContrasena": "Incorrect password. Please try again."
     },
     "detail": {

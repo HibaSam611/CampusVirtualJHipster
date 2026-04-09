@@ -79,8 +79,21 @@ public class CursoResource {
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
         @RequestParam(value = "searchTerm", required = false) String searchTerm
     ) {
-        LOG.debug("🔍 ATENCIÓN - Buscando cursos con la palabra: '{}'", searchTerm);
-        Page<CursoDTO> page = cursoService.findCursosDisponibles(pageable, searchTerm);
+        Page<CursoDTO> page;
+
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            CursoCriteria criteria = new CursoCriteria();
+
+            if (searchTerm != null && !searchTerm.trim().isEmpty()) {
+                tech.jhipster.service.filter.StringFilter nombreFilter = new tech.jhipster.service.filter.StringFilter();
+                nombreFilter.setContains(searchTerm);
+                criteria.setNombre(nombreFilter);
+            }
+            page = cursoQueryService.findByCriteria(criteria, pageable);
+        } else {
+            page = cursoService.findCursosDisponibles(pageable, searchTerm);
+        }
+
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

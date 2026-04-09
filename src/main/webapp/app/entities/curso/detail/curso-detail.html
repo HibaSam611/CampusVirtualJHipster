@@ -35,9 +35,9 @@
             </span>
             <div class="hero-actions d-flex gap-2">
               @if (isProfesorOrAdmin) {
-                <a [routerLink]="['/cursos/mis-cursos', cursoRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
+                <button (click)="openEditarCursoModal(cursoRef)" class="btn btn-light btn-sm text-primary fw-bold border-0 shadow-sm">
                   <fa-icon icon="pencil-alt" /> <span jhiTranslate="curso.detail.action.edit">Editar Curso</span>
-                </a>
+                </button>
               }
             </div>
           </div>
@@ -56,12 +56,13 @@
               <fa-icon icon="calendar-alt" class="fs-4" />
               <span><strong jhiTranslate="curso.creado">Creado:</strong> {{ cursoRef.fechaCreacion | formatMediumDatetime }}</span>
             </div>
+
             <div
-              class="stat-item d-flex align-items-center gap-2 p-2 rounded transition-all"
-              [style.cursor]="isProfesorOrAdmin ? 'pointer' : 'default'"
+              class="stat-item d-flex align-items-center gap-2 p-2 rounded transition-all hover-shadow"
+              style="cursor: pointer"
               [class.bg-white]="isProfesorOrAdmin"
               [class.bg-opacity-10]="isProfesorOrAdmin"
-              (click)="isProfesorOrAdmin ? openAlumnosModal(alumnosModal) : null"
+              (click)="openAlumnosModal(alumnosModal)"
             >
               <fa-icon icon="users" class="fs-4" />
               <span>
@@ -70,6 +71,7 @@
                   >matriculados</span
                 >
               </span>
+              <fa-icon icon="eye" class="ms-2 opacity-75"></fa-icon>
             </div>
           </div>
         </div>
@@ -172,4 +174,51 @@
   </div>
 </div>
 
-<ng-template #alumnosModal let-modal> </ng-template>
+<ng-template #alumnosModal let-modal>
+  <div class="modal-header bg-light border-bottom-0 pb-0">
+    <h5 class="modal-title fw-bold text-dark">
+      <fa-icon icon="users" class="text-primary me-2"></fa-icon>
+      Alumnos Matriculados
+    </h5>
+    <button type="button" class="btn-close shadow-none" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+
+  <div class="modal-body pt-3">
+    @if (curso()?.alumnoses?.length) {
+      <ul class="list-group list-group-flush">
+        @for (alumno of curso()?.alumnoses; track alumno.id) {
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-light">
+            <div class="d-flex align-items-center">
+              <div
+                class="avatar bg-primary-subtle text-primary rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm"
+                style="width: 45px; height: 45px; font-weight: 800; font-size: 1.2rem"
+              >
+                {{ (alumno.login || 'U').charAt(0) | uppercase }}
+              </div>
+              <div>
+                <h6 class="mb-0 fw-bold text-dark">{{ alumno.login }}</h6>
+                <small class="text-muted">Alumno matriculado</small>
+              </div>
+            </div>
+
+            @if (isProfesorOrAdmin) {
+              <button
+                class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold transition-all hover-shadow"
+                (click)="expulsarAlumno(alumno); modal.close()"
+              >
+                <fa-icon icon="trash-alt" class="me-1"></fa-icon> Expulsar
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="text-center p-4">
+        <div class="bg-light rounded-circle d-inline-flex p-3 mb-3">
+          <fa-icon icon="user-slash" class="fs-2 text-muted"></fa-icon>
+        </div>
+        <p class="text-muted fw-medium mb-0">Aún no hay ningún alumno matriculado en este curso.</p>
+      </div>
+    }
+  </div>
+</ng-template>
