@@ -84,7 +84,7 @@
                 [compareWith]="compareUser"
               >
                 <option [ngValue]="null">{{ 'curso.modal.placeholders.teacher' | translate }}</option>
-                @for (userOption of usersSharedCollection(); track $index) {
+                @for (userOption of profesoresCollection(); track $index) {
                   <option [ngValue]="userOption">{{ userOption.login }}</option>
                 }
               </select>
@@ -166,7 +166,7 @@
                   [compareWith]="compareUser"
                   style="font-size: 0.9rem"
                 >
-                  @for (userOption of usersSharedCollection(); track $index) {
+                  @for (userOption of alumnosFiltrados(); track $index) {
                     @if (userOption.login !== editForm.get('profesor')?.value?.login) {
                       <option [ngValue]="userOption" class="p-2 border-bottom">{{ userOption.login }}</option>
                     }
