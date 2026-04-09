@@ -131,18 +131,15 @@ export class CursoDetail {
 
   expulsarAlumno(alumnoToRemove: IUser): void {
     const currentCurso = this.curso();
-    if (!currentCurso) return;
+    if (!currentCurso?.id || !alumnoToRemove.id) return;
 
     if (confirm(`¿Estás seguro de que quieres expulsar a ${alumnoToRemove.login} del curso?`)) {
-      const updatedAlumnos = currentCurso.alumnoses?.filter(a => a.id !== alumnoToRemove.id) ?? [];
-      const updatedCurso = { ...currentCurso, alumnoses: updatedAlumnos };
-
-      this.cursoService.update(updatedCurso).subscribe({
-        next() {
-          // Recarga suave: En lugar de reload total, podrías actualizar la señal si JHipster lo permite
+      // Llamamos al nuevo endpoint específico del servidor (Cero riesgo de borrar temas)
+      this.cursoService.expulsarAlumno(currentCurso.id, alumnoToRemove.id).subscribe({
+        next: () => {
           globalThis.location.reload();
         },
-        error() {
+        error: () => {
           alert('Error al expulsar al alumno. Inténtalo de nuevo.');
         },
       });

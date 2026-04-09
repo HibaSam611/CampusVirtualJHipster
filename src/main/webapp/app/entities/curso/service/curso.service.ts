@@ -91,7 +91,7 @@ export class CursoService extends CursosService {
       .get<RestCurso[]>(this.resourceUrl, { params: options, observe: 'response' })
       .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
   }
-  queryMisCursos(req?: any): import('rxjs').Observable<import('@angular/common/http').HttpResponse<ICurso[]>> {
+  queryMisCursos(req?: any): Observable<HttpResponse<ICurso[]>> {
     const options = createRequestOption(req);
     return this.http.get<ICurso[]>(this.applicationConfigService.getEndpointFor('api/cursos/profesor/mis-cursos'), {
       params: options,
@@ -99,7 +99,6 @@ export class CursoService extends CursosService {
     });
   }
 
-  // Cursos en los que el alumno logueado está inscrito
   getMiMochila(req?: any): Observable<HttpResponse<ICurso[]>> {
     const options = createRequestOption(req);
     return this.http
@@ -124,6 +123,12 @@ export class CursoService extends CursosService {
 
   compareCurso(o1: Pick<ICurso, 'id'> | null, o2: Pick<ICurso, 'id'> | null): boolean {
     return o1 && o2 ? this.getCursoIdentifier(o1) === this.getCursoIdentifier(o2) : o1 === o2;
+  }
+
+  expulsarAlumno(cursoId: number, alumnoId: number): Observable<HttpResponse<{}>> {
+    return this.http.delete(`${this.applicationConfigService.getEndpointFor('api/cursos')}/${cursoId}/alumnos/${alumnoId}`, {
+      observe: 'response',
+    });
   }
 
   addCursoToCollectionIfMissing<Type extends Pick<ICurso, 'id'>>(
