@@ -46,16 +46,20 @@ public class CursoResource {
     private final CursoQueryService cursoQueryService;
     private final CursoMapper cursoMapper;
 
+    private final com.app.campusvirtual.repository.UserRepository userRepository;
+
     public CursoResource(
         CursoService cursoService,
         CursoRepository cursoRepository,
         CursoQueryService cursoQueryService,
-        CursoMapper cursoMapper
+        CursoMapper cursoMapper,
+        com.app.campusvirtual.repository.UserRepository userRepository
     ) {
         this.cursoService = cursoService;
         this.cursoRepository = cursoRepository;
         this.cursoQueryService = cursoQueryService;
         this.cursoMapper = cursoMapper;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/mi-mochila")
@@ -123,6 +127,31 @@ public class CursoResource {
         Page<CursoDTO> page = cursoQueryService.findByCriteria(criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    @GetMapping("/profesores-disponibles")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR')")
+    public ResponseEntity<List<com.app.campusvirtual.service.dto.UserDTO>> getProfesoresDisponibles() {
+        LOG.debug("REST request to get Profesores disponibles");
+        // Convertimos la entidad pura a DTO simple para el frontend
+        List<com.app.campusvirtual.service.dto.UserDTO> profes = userRepository
+            .findAllProfesores()
+            .stream()
+            .map(com.app.campusvirtual.service.dto.UserDTO::new)
+            .toList();
+        return ResponseEntity.ok().body(profes);
+    }
+
+    @GetMapping("/alumnos-disponibles")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR')")
+    public ResponseEntity<List<com.app.campusvirtual.service.dto.UserDTO>> getAlumnosDisponibles() {
+        LOG.debug("REST request to get Alumnos disponibles");
+        List<com.app.campusvirtual.service.dto.UserDTO> alumnos = userRepository
+            .findAllAlumnosDisponibles()
+            .stream()
+            .map(com.app.campusvirtual.service.dto.UserDTO::new)
+            .toList();
+        return ResponseEntity.ok().body(alumnos);
     }
 
     @PostMapping("")
