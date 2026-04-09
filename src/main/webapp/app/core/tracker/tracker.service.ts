@@ -49,6 +49,11 @@ export class TrackerService {
     });
   }
 
+  // Getter público para que ChatService acceda a la conexión
+  public get stompClient(): RxStomp | undefined {
+    return this.rxStomp;
+  }
+
   get stomp(): RxStomp {
     if (!this.rxStomp) {
       throw new Error('Stomp connection not initialized');

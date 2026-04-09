@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router'; // Añadido Router
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,7 +17,7 @@ import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
 import { IChat } from '../chat.model';
 import { ChatService } from '../service/chat.service';
-import { AccountService } from 'app/core/auth/account.service'; // <-- Importante para el autor
+import { AccountService } from 'app/core/auth/account.service';
 
 import { ChatFormGroup, ChatFormService } from './chat-form.service';
 import dayjs from 'dayjs/esm';
@@ -29,6 +30,9 @@ import dayjs from 'dayjs/esm';
 })
 export class ChatUpdate implements OnInit {
   readonly isSaving = signal(false);
+  // --- NUEVA VARIABLE DE CONTROL ---
+  readonly esModoPrivado = signal(false);
+
   chat: IChat | null = null;
 
   editForm!: ChatFormGroup;
@@ -41,7 +45,8 @@ export class ChatUpdate implements OnInit {
   protected cursoService = inject(CursoService);
   protected userService = inject(UserService);
   protected activatedRoute = inject(ActivatedRoute);
-  protected accountService = inject(AccountService); // <-- Inyectamos el servicio de cuenta
+  protected accountService = inject(AccountService);
+  protected router = inject(Router); // Necesario para navegar al terminar
 
   compareCurso = (o1: ICurso | null, o2: ICurso | null): boolean => this.cursoService.compareCurso(o1, o2);
   compareUser = (o1: IUser | null, o2: IUser | null): boolean => this.userService.compareUser(o1, o2);
@@ -51,19 +56,25 @@ export class ChatUpdate implements OnInit {
     this.activatedRoute.data.subscribe(({ chat }) => {
       this.chat = chat;
 
+      // DETECTAR MODO: Si no hay chat ID y no hay cursoId en la URL -> Modo Privado
+      const cursoId = this.activatedRoute.snapshot.queryParams['cursoId'];
+      if (!chat?.id && !cursoId) {
+        this.esModoPrivado.set(true);
+        this.loadRelationshipsOptions(); // Cargamos usuarios para la lista
+        return; // Salimos para no ejecutar la lógica de debate
+      }
+
+      // --- TU LÓGICA ORIGINAL INTACTA ---
       if (chat?.id == null) {
-        // 1. Fecha actual
         this.editForm.patchValue({ fechaCreacion: dayjs().toISOString() as any });
 
-        // 2. Asignar Curso desde la URL
-        const cursoId = this.activatedRoute.snapshot.queryParams['cursoId'];
         if (cursoId) {
           this.cursoService.find(cursoId).subscribe((res: any) => {
             const cursoEncontrado = res.body ?? res;
             this.editForm.patchValue({ curso: cursoEncontrado });
           });
         }
-        // 3. Asignar el creador del debate (usuario actual)
+
         this.accountService
           .identity()
           .pipe(
@@ -91,6 +102,19 @@ export class ChatUpdate implements OnInit {
     });
   }
 
+  // --- NUEVO MÉTODO PARA EL BOTÓN DE LA LISTA (Modo Privado) ---
+  iniciarChatPrivado(usuarioDestino: IUser): void {
+    if (!usuarioDestino.login) return;
+    this.isSaving.set(true);
+    this.chatService.getOrCreatePrivateChat(usuarioDestino.login).subscribe({
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
+      next: chatCreado => this.router.navigate(['/chat', chatCreado.id, 'view']),
+      error: () => this.isSaving.set(false),
+    });
+  }
+
+  // --- MÉTODOS ORIGINALES SIN CAMBIOS ---
+
   previousState(): void {
     globalThis.history.back();
   }
@@ -116,9 +140,7 @@ export class ChatUpdate implements OnInit {
     this.previousState();
   }
 
-  protected onSaveError(): void {
-    // Manejo de errores
-  }
+  protected onSaveError(): void {}
 
   protected onSaveFinalize(): void {
     this.isSaving.set(false);
@@ -149,6 +171,14 @@ export class ChatUpdate implements OnInit {
           this.userService.addUserToCollectionIfMissing<IUser>(users, this.chat?.admin, ...(this.chat?.usuarioses ?? [])),
         ),
       )
-      .subscribe((users: IUser[]) => this.usersSharedCollection.set(users));
+      .subscribe((users: IUser[]) => {
+        // Si estamos en modo privado, filtramos para no chatear con uno mismo
+        if (this.esModoPrivado()) {
+          const myLogin = this.accountService.account()?.login;
+          this.usersSharedCollection.set(users.filter(u => u.login !== myLogin));
+        } else {
+          this.usersSharedCollection.set(users);
+        }
+      });
   }
 }

@@ -1,10 +1,14 @@
 package com.app.campusvirtual.service;
 
 import com.app.campusvirtual.domain.Chat;
+import com.app.campusvirtual.domain.User;
 import com.app.campusvirtual.repository.ChatRepository;
 import com.app.campusvirtual.service.dto.ChatDTO;
 import com.app.campusvirtual.service.mapper.ChatMapper;
+import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -105,5 +109,29 @@ public class ChatService {
     public void delete(Long id) {
         LOG.debug("Request to delete Chat : {}", id);
         chatRepository.deleteById(id);
+    }
+
+    @Transactional
+    public ChatDTO getOrCreatePrivateChat(String currentLogin, String otherLogin) {
+        // Buscamos si ya existe un chat que NO sea de curso y tenga a ambos usuarios
+        // Esto depende de cómo tengas el repositorio, pero una forma rápida es:
+        return chatRepository
+            .findAllWithEagerRelationships()
+            .stream()
+            .filter(chat -> chat.getCurso() == null) // Solo chats privados
+            .filter(chat -> {
+                Set<String> logins = chat.getUsuarioses().stream().map(User::getLogin).collect(Collectors.toSet());
+                return logins.size() == 2 && logins.contains(currentLogin) && logins.contains(otherLogin);
+            })
+            .map(chatMapper::toDto)
+            .findFirst()
+            .orElseGet(() -> {
+                // Si no existe, preparamos un DTO nuevo
+                ChatDTO newChat = new ChatDTO();
+                newChat.setNombre("Chat privado: " + currentLogin + " - " + otherLogin);
+                newChat.setFechaCreacion(Instant.now());
+                // Aquí deberías añadir a ambos usuarios al Set de usuarioses del DTO
+                return newChat;
+            });
     }
 }

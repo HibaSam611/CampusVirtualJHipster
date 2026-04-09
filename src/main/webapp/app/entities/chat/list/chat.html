@@ -1,135 +1,241 @@
-<div>
-  <h2 id="page-heading" data-cy="ChatHeading">
-    <span jhiTranslate="campusVirtualMelitApp.chat.home.title">Chats</span>
+<div class="catalogo-container">
+  <div class="d-flex flex-column flex-grow-1 overflow-hidden"></div>
 
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+  <div class="catalogo-header">
+    <div>
+      <h2 class="catalogo-title">Mensajería Privada</h2>
+      <p class="catalogo-subtitle">Gestiona tus conversaciones y mensajes personales</p>
+    </div>
+    <div class="catalogo-actions">
+      <button class="btn-refrescar" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span jhiTranslate="campusVirtualMelitApp.chat.home.refreshListLabel">Refrescar lista</span>
+        Refrescar
       </button>
-
-      <button
-        id="jh-create-entity"
-        data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-chat"
-        [routerLink]="['/chat/new']"
-      >
+      <button class="btn-crear" [routerLink]="['/chat/new']">
         <fa-icon icon="plus" />
-        <span jhiTranslate="campusVirtualMelitApp.chat.home.createLabel">Crear nuevo Chat</span>
+        Nuevo Chat
       </button>
     </div>
-  </h2>
+  </div>
 
   <jhi-alert-error />
-
   <jhi-alert />
 
-  <jhi-filter [filters]="filters" />
-
   @if (chats().length === 0) {
-    <div class="alert alert-warning" id="no-result">
-      <span jhiTranslate="campusVirtualMelitApp.chat.home.notFound">Ningún Chats encontrado</span>
+    <div class="sin-cursos">
+      <span>No tienes conversaciones activas</span>
     </div>
   } @else {
-    <div class="table-responsive table-entities" id="entities">
-      <table class="table table-striped" aria-describedby="page-heading">
-        <thead>
-          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
-              <div class="d-flex">
-                <span jhiTranslate="global.field.id">ID</span>
+    <div class="cursos-grid">
+      @for (chat of chats(); track trackId(chat)) {
+        <div class="curso-card chat-card-clickable" [routerLink]="['/chat', chat.id, 'view']">
+          <div class="curso-card-header">
+            <span class="badge-publico">💬 Chat</span>
+          </div>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="nombre">
-              <div class="d-flex">
-                <span jhiTranslate="campusVirtualMelitApp.chat.nombre">Nombre</span>
+          <div class="curso-card-body">
+            <h5 class="curso-nombre text-truncate">{{ chat.nombre || 'Conversación' }}</h5>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="fechaCreacion">
-              <div class="d-flex">
-                <span jhiTranslate="campusVirtualMelitApp.chat.fechaCreacion">Fecha Creacion</span>
+            <div class="curso-meta mt-2">
+              <span>👤 <strong>Admin:</strong> {{ chat.admin?.login ?? 'Sistema' }}</span>
+              <span>📅 <strong>Creado:</strong> {{ chat.fechaCreacion | formatMediumDatetime }}</span>
+            </div>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="curso.nombre">
-              <div class="d-flex">
-                <span jhiTranslate="campusVirtualMelitApp.chat.curso">Curso</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="admin.login">
-              <div class="d-flex">
-                <span jhiTranslate="campusVirtualMelitApp.chat.admin">Admin</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (chat of chats(); track trackId(chat)) {
-            <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['/chat', chat.id, 'view']">{{ chat.id }}</a>
-              </td>
-              <td>{{ chat.nombre }}</td>
-              <td>{{ chat.fechaCreacion | formatMediumDatetime }}</td>
-              <td>
-                @if (chat.curso) {
-                  <div>
-                    <a [routerLink]="['/curso', chat.curso.id, 'view']">{{ chat.curso.nombre }}</a>
-                  </div>
-                }
-              </td>
-              <td>
-                {{ chat.admin?.login }}
-              </td>
-              <td class="text-end">
-                <div class="btn-group">
-                  <a [routerLink]="['/chat', chat.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
-                  </a>
+            <p class="curso-descripcion mt-3 mb-0 text-muted small">Haz clic para leer y enviar mensajes en esta sala.</p>
+          </div>
 
-                  <a [routerLink]="['/chat', chat.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
-                  </a>
-
-                  <button type="submit" (click)="delete(chat)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+          <div class="curso-card-footer">
+            <button (click)="$event.stopPropagation(); delete(chat)" class="btn-eliminar">
+              <fa-icon icon="times" />
+              Eliminar
+            </button>
+          </div>
+        </div>
+      }
     </div>
-  }
-  @if (chats().length > 0) {
-    <div>
-      <div class="d-flex justify-content-center">
-        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
-      </div>
 
-      <div class="d-flex justify-content-center">
-        <ngb-pagination
-          [collectionSize]="totalItems()"
-          [page]="page()"
-          [pageSize]="itemsPerPage()"
-          [maxSize]="5"
-          [rotate]="true"
-          [boundaryLinks]="true"
-          (pageChange)="navigateToPage($event)"
-        />
-      </div>
+    <div class="paginacion">
+      <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      <ngb-pagination
+        [collectionSize]="totalItems()"
+        [page]="page()"
+        [pageSize]="itemsPerPage()"
+        [maxSize]="5"
+        [rotate]="true"
+        [boundaryLinks]="true"
+        (pageChange)="navigateToPage($event)"
+      />
     </div>
   }
 </div>
+
+<style>
+  /* Heredamos la mayoría de los estilos del archivo de cursos */
+  .chat-card-clickable {
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+  }
+
+  .chat-card-clickable:hover {
+    border-color: #1a73e8;
+    background-color: #fcfdfe;
+  }
+
+  /* Reutilizamos las clases del CSS de cursos para mantener consistencia */
+  .catalogo-container {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .catalogo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e9ecef;
+  }
+  .catalogo-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0;
+  }
+  .catalogo-subtitle {
+    color: #6c757d;
+    margin: 0.25rem 0 0 0;
+    font-size: 0.95rem;
+  }
+  .catalogo-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .btn-refrescar {
+    padding: 0.5rem 1rem;
+    border: 2px solid #6c757d;
+    border-radius: 8px;
+    background: white;
+    color: #6c757d;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-refrescar:hover {
+    background: #6c757d;
+    color: white;
+  }
+
+  .btn-crear {
+    padding: 0.5rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .btn-crear:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.4);
+  }
+
+  .sin-cursos {
+    text-align: center;
+    padding: 3rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    color: #6c757d;
+    font-size: 1.1rem;
+  }
+  .cursos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .curso-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .curso-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .curso-card-header {
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    display: flex;
+    justify-content: flex-end;
+  }
+  .badge-publico {
+    background: rgba(255, 255, 255, 0.25);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .curso-card-body {
+    padding: 1.25rem;
+    flex: 1;
+  }
+  .curso-nombre {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+  }
+  .curso-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    color: #495057;
+  }
+
+  .curso-card-footer {
+    padding: 1rem;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+  .btn-eliminar {
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: #dc3545;
+    color: white;
+    transition: all 0.2s;
+  }
+  .btn-eliminar:hover {
+    background: #c82333;
+  }
+
+  .paginacion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 2rem;
+    gap: 1rem;
+  }
+</style>

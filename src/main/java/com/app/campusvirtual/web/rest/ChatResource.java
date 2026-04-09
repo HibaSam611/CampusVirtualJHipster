@@ -224,4 +224,33 @@ public class ChatResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
+
+    /**
+     * {@code POST  /chats/get-or-create} : Get an existing 1-on-1 chat or create a new one.
+     *
+     * @param otherUserLogin the login of the user to chat with.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} or {@code 201 (Created)}.
+     */
+    @PostMapping("/get-or-create")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<ChatDTO> getOrCreateChat(@RequestBody String otherUserLogin) throws URISyntaxException {
+        LOG.debug("REST request to get or create private Chat with : {}", otherUserLogin);
+
+        // 1. Obtener usuario actual
+        User currentUser = userService
+            .getUserWithAuthorities()
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        // 2. Delegar en el servicio la lógica de búsqueda/creación
+        // (Crearemos este método en el ChatService en el siguiente paso)
+        ChatDTO chatDTO = chatService.getOrCreatePrivateChat(currentUser.getLogin(), otherUserLogin);
+
+        if (chatDTO.getId() == null) {
+            // Es un chat nuevo
+            chatDTO = chatService.save(chatDTO);
+            return ResponseEntity.created(new URI("/api/chats/" + chatDTO.getId())).body(chatDTO);
+        }
+
+        return ResponseEntity.ok().body(chatDTO);
+    }
 }

@@ -70,7 +70,9 @@ export class Chat implements OnInit {
       }
     });
     effect(() => {
-      this.chats.set(this.fillComponentAttributesFromResponseBody([...this.chatService.chats()]));
+      // Filtrar para mostrar solo chats que NO tengan curso (chats privados)
+      const chatsPrivados = this.chatService.chats().filter(chat => !chat.curso);
+      this.chats.set(this.fillComponentAttributesFromResponseBody([...chatsPrivados]));
     });
 
     effect(() => {
