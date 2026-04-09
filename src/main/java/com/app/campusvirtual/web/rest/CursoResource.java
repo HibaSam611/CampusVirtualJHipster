@@ -219,4 +219,21 @@ public class CursoResource {
             this.contrasena = contrasena;
         }
     }
+
+    @DeleteMapping("/{cursoId}/alumnos/{alumnoId}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
+    @Transactional // 👉 AÑADE ESTA LÍNEA AQUÍ. ¡Es la magia que mantiene la conexión abierta!
+    public ResponseEntity<Void> expulsarAlumno(@PathVariable Long cursoId, @PathVariable Long alumnoId) {
+        LOG.debug("REST request para expulsar al alumno {} del curso {}", alumnoId, cursoId);
+
+        cursoRepository
+            .findById(cursoId)
+            .ifPresent(curso -> {
+                // Ahora sí podrá leer la lista porque la transacción sigue abierta
+                curso.getAlumnoses().removeIf(user -> user.getId().equals(alumnoId));
+                cursoRepository.save(curso);
+            });
+
+        return ResponseEntity.noContent().build();
+    }
 }
