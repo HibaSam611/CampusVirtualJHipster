@@ -124,12 +124,21 @@
                   </button>
                 }
 
-                <button
-                  class="btn btn-outline-primary fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
-                  (click)="toggleFormularioEntrega()"
-                >
-                  <fa-icon icon="pencil-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.edit">Modificar entrega</span>
-                </button>
+                @if (miEntrega()!.nota === null || miEntrega()!.nota === undefined) {
+                  <button
+                    class="btn btn-outline-primary fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
+                    (click)="toggleFormularioEntrega()"
+                  >
+                    <fa-icon icon="pencil-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.edit">Modificar entrega</span>
+                  </button>
+
+                  <button
+                    class="btn btn-outline-danger fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
+                    (click)="borrarEntrega(miEntrega()!)"
+                  >
+                    <fa-icon icon="trash-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.delete">Borrar entrega</span>
+                  </button>
+                }
               </div>
             </div>
           }

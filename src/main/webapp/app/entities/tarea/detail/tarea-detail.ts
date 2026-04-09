@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { Component, inject, input, OnInit, computed, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -25,6 +24,9 @@ import { UserService } from 'app/entities/user/service/user.service';
 import { IUser } from 'app/entities/user/user.model';
 import { HttpClient } from '@angular/common/http';
 import dayjs from 'dayjs/esm';
+import { filter } from 'rxjs/operators';
+import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
+import { EntregaDeleteDialog } from '../../entrega/delete/entrega-delete-dialog';
 
 interface DashboardEntrega {
   alumno: IUser;
@@ -194,7 +196,7 @@ export class TareaDetail implements OnInit {
   descargarArchivo(nombreArchivo: string): void {
     const url = this.applicationConfigService.getEndpointFor('api/entregas/download/' + nombreArchivo);
     this.http.get(url, { responseType: 'blob' }).subscribe({
-      next: blob => {
+      next(blob) {
         const urlDescarga = window.URL.createObjectURL(blob);
         const enlace = document.createElement('a');
         enlace.href = urlDescarga;
@@ -216,7 +218,7 @@ export class TareaDetail implements OnInit {
 
   guardarCalificacion(modal: any): void {
     const entrega = this.entregaACalificar();
-    if (!entrega || !entrega.id) return;
+    if (!entrega?.id) return;
 
     this.isSavingCalificacion.set(true);
 
@@ -254,5 +256,24 @@ export class TareaDetail implements OnInit {
 
   previousState(): void {
     globalThis.history.back();
+  }
+
+  borrarEntrega(entregaABorrar: IEntrega): void {
+    // Abrimos la ventanita de confirmación de JHipster
+    const modalRef = this.modalService.open(EntregaDeleteDialog, { size: 'lg', backdrop: 'static' });
+    modalRef.componentInstance.entrega = entregaABorrar;
+
+    // Si el usuario confirma que quiere borrarla...
+    modalRef.closed.pipe(filter(reason => reason === ITEM_DELETED_EVENT)).subscribe(() => {
+      this.miEntrega.set(null);
+      this.mostrarFormularioEntrega.set(false);
+
+      const tareaAct = this.tarea();
+      if (tareaAct?.id) {
+        this.accountService.identity().subscribe(acc => {
+          if (acc) this.cargarMiEntrega(tareaAct.id, acc.login);
+        });
+      }
+    });
   }
 }
