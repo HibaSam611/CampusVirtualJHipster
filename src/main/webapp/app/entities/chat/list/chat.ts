@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/member-ordering */
 import { HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -23,9 +24,13 @@ import { IChat } from '../chat.model';
 import { ChatDeleteDialog } from '../delete/chat-delete-dialog';
 import { ChatService } from '../service/chat.service';
 
+// ... (mismos imports anteriores)
+import { AccountService } from 'app/core/auth/account.service'; // <--- Importante añadir este
+
 @Component({
   selector: 'jhi-chat',
   templateUrl: './chat.html',
+  standalone: true, // Asegúrate de que coincida con tu versión de JHipster
   imports: [
     RouterLink,
     FormsModule,
@@ -55,7 +60,8 @@ export class Chat implements OnInit {
 
   readonly router = inject(Router);
   protected readonly chatService = inject(ChatService);
-  // eslint-disable-next-line @typescript-eslint/member-ordering
+  protected readonly accountService = inject(AccountService); // <--- Inyectamos AccountService
+
   readonly isLoading = this.chatService.chatsResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
@@ -69,6 +75,7 @@ export class Chat implements OnInit {
         this.fillComponentAttributesFromResponseHeader(headers);
       }
     });
+
     effect(() => {
       // Filtrar para mostrar solo chats que NO tengan curso (chats privados)
       const chatsPrivados = this.chatService.chats().filter(chat => !chat.curso);
@@ -79,12 +86,30 @@ export class Chat implements OnInit {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
         untracked(() => {
-          // Only watch for filter changes. Other signals should be ignored.
           this.handleNavigation(1, this.sortState(), filterOptions);
         });
       }
     });
   }
+
+  // --- NUEVO MÉTODO PARA EL NOMBRE DINÁMICO ---
+  getChatDisplayName(chat: IChat): string {
+    if (chat.curso) {
+      return chat.nombre ?? chat.curso.nombre ?? 'Foro de Curso';
+    }
+
+    const myLogin = this.accountService.account()?.login;
+
+    // 1. Si yo soy el admin, busco al primer usuario de la lista que NO sea yo
+    if (chat.admin?.login === myLogin) {
+      const otroUsuario = chat.usuarioses?.find(u => u.login !== myLogin);
+      return otroUsuario?.login ?? 'Usuario';
+    }
+
+    // 2. Si yo NO soy el admin, el nombre que quiero ver es el del admin (que es quien me invitó)
+    return chat.admin?.login ?? 'Usuario';
+  }
+  // --------------------------------------------
 
   trackId = (item: IChat): number => this.chatService.getChatIdentifier(item);
 
@@ -97,10 +122,11 @@ export class Chat implements OnInit {
       .subscribe();
   }
 
+  // ... (resto de métodos: delete, load, navigateTo, queryBackend, etc. se mantienen igual)
+
   delete(chat: IChat): void {
     const modalRef = this.modalService.open(ChatDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.chat = chat;
-    // unsubscribe not needed because closed completes on modal close
     modalRef.closed
       .pipe(
         filter(reason => reason === ITEM_DELETED_EVENT),

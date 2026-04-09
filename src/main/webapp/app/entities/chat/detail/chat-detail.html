@@ -12,7 +12,7 @@
                 {{ chatRef.curso ? 'Foro de Curso' : 'Chat Privado' }}
               </span>
             </div>
-            <h1 class="mt-3 mb-0 fw-bold">{{ chatRef.nombre || 'Conversación' }}</h1>
+            <h1 class="mt-3 mb-0 fw-bold">{{ obtenerNombreChat() }}</h1>
             <p class="mb-0 opacity-75 small">
               Iniciado por <strong>{{ chatRef.admin?.login }}</strong> • {{ chatRef.fechaCreacion | formatMediumDatetime }}
             </p>

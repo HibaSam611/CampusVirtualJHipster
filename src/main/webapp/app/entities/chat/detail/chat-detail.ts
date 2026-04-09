@@ -131,6 +131,28 @@ export class ChatDetail implements OnDestroy {
       });
     }
   }
+  obtenerNombreChat(): string {
+    const chatActual = this.chat();
+    if (!chatActual) return 'Cargando...';
+
+    // Si tiene curso, mostramos el nombre del chat/curso
+    if (chatActual.curso) {
+      return chatActual.nombre ?? chatActual.curso.nombre ?? 'Foro';
+    }
+
+    const myLogin = this.accountService.account()?.login;
+
+    // Caso 1: Yo creé el chat (soy el admin)
+    if (chatActual.admin?.login === myLogin) {
+      // Buscamos en la lista de usuarios al que NO soy yo
+      const interlocutor = chatActual.usuarioses?.find(u => u.login !== myLogin);
+      return interlocutor?.login ?? 'Usuario';
+    }
+
+    // Caso 2: Alguien me invitó (yo no soy el admin)
+    // El nombre que quiero ver es el de la persona que me invitó
+    return chatActual.admin?.login ?? 'Usuario';
+  }
 
   previousState(): void {
     globalThis.history.back();
