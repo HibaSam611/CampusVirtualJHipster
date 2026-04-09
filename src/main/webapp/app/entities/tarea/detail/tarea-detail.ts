@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { Component, inject, input, OnInit, computed, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -25,6 +25,9 @@ import { UserService } from 'app/entities/user/service/user.service';
 import { IUser } from 'app/entities/user/user.model';
 import { HttpClient } from '@angular/common/http';
 import dayjs from 'dayjs/esm';
+import { filter } from 'rxjs/operators';
+import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
+import { EntregaDeleteDialog } from '../../entrega/delete/entrega-delete-dialog';
 
 interface DashboardEntrega {
   alumno: IUser;
@@ -69,7 +72,7 @@ export class TareaDetail implements OnInit {
   dashboardEntregas = computed<DashboardEntrega[]>(() => {
     const entregasActuales = this.entregas();
     return this.todosLosAlumnos().map(alumno => {
-      const entrega = entregasActuales.find(e => e.alumno?.id == alumno.id || e.alumno?.login === alumno.login);
+      const entrega = entregasActuales.find(e => e.alumno?.id === alumno.id || e.alumno?.login === alumno.login);
       return {
         alumno,
         entrega,
@@ -114,8 +117,13 @@ export class TareaDetail implements OnInit {
       this.http.get<any>(urlTema).subscribe({
         next: temaCompleto => {
           if (temaCompleto?.curso) {
-            // ¡Bingo! Hemos encontrado el curso escondido
+            // Guardamos el curso para las migas de pan (breadcrumb)
             this.cursoDelTema.set(temaCompleto.curso);
+            const urlCurso = this.applicationConfigService.getEndpointFor('api/cursos/' + temaCompleto.curso.id);
+            this.http.get<any>(urlCurso).subscribe(cursoCompleto => {
+              const alumnosMatriculados = cursoCompleto.alumnoses || cursoCompleto.alumnos || [];
+              this.todosLosAlumnos.set(alumnosMatriculados);
+            });
           }
         },
       });
@@ -127,13 +135,6 @@ export class TareaDetail implements OnInit {
       next: res => {
         this.entregas.set(res.body ?? []);
       },
-    });
-
-    this.userService.query().subscribe({
-      next: res => {
-        this.todosLosAlumnos.set(res.body ?? []);
-      },
-      error: () => console.error('No tienes permisos para la lista de alumnos.'),
     });
   }
 
@@ -194,7 +195,7 @@ export class TareaDetail implements OnInit {
   descargarArchivo(nombreArchivo: string): void {
     const url = this.applicationConfigService.getEndpointFor('api/entregas/download/' + nombreArchivo);
     this.http.get(url, { responseType: 'blob' }).subscribe({
-      next: blob => {
+      next(blob) {
         const urlDescarga = window.URL.createObjectURL(blob);
         const enlace = document.createElement('a');
         enlace.href = urlDescarga;
@@ -216,7 +217,7 @@ export class TareaDetail implements OnInit {
 
   guardarCalificacion(modal: any): void {
     const entrega = this.entregaACalificar();
-    if (!entrega || !entrega.id) return;
+    if (!entrega?.id) return;
 
     this.isSavingCalificacion.set(true);
 
@@ -254,5 +255,24 @@ export class TareaDetail implements OnInit {
 
   previousState(): void {
     globalThis.history.back();
+  }
+
+  borrarEntrega(entregaABorrar: IEntrega): void {
+    // Abrimos la ventanita de confirmación de JHipster
+    const modalRef = this.modalService.open(EntregaDeleteDialog, { size: 'lg', backdrop: 'static' });
+    modalRef.componentInstance.entrega = entregaABorrar;
+
+    // Si el usuario confirma que quiere borrarla...
+    modalRef.closed.pipe(filter(reason => reason === ITEM_DELETED_EVENT)).subscribe(() => {
+      this.miEntrega.set(null);
+      this.mostrarFormularioEntrega.set(false);
+
+      const tareaAct = this.tarea();
+      if (tareaAct?.id) {
+        this.accountService.identity().subscribe(acc => {
+          if (acc) this.cargarMiEntrega(tareaAct.id, acc.login);
+        });
+      }
+    });
   }
 }

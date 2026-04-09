@@ -17,6 +17,7 @@ import { UserService } from 'app/entities/user/service/user.service';
 import { EstadoEntrega } from 'app/entities/enumerations/estado-entrega.model';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { AccountService } from 'app/core/auth/account.service';
+import dayjs from 'dayjs/esm';
 
 @Component({
   standalone: true,
@@ -152,7 +153,7 @@ export class EntregaUpdate implements OnInit {
   protected createFromForm(): any {
     return {
       id: this.editForm.get(['id'])!.value,
-      fechaEntrega: null,
+      fechaEntrega: dayjs(),
       rutaArchivo: this.editForm.get(['rutaArchivo'])!.value,
       nota: this.editForm.get(['nota'])!.value,
       observaciones: this.editForm.get(['observaciones'])!.value,
