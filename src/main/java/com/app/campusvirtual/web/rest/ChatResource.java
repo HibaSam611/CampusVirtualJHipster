@@ -177,7 +177,29 @@ public class ChatResource {
     ) {
         LOG.debug("REST request to get Chats by criteria: {}", criteria);
 
-        Page<ChatDTO> page = chatQueryService.findByCriteria(criteria, pageable);
+        // --- SOLUCIÓN: Filtrado de Seguridad ---
+        // Obtenemos el login del usuario actual
+        String currentUserLogin = userService
+            .getUserWithAuthorities()
+            .map(User::getLogin)
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        // Modificamos el criteria para que solo busque chats donde:
+        // El admin sea el usuario actual O el usuario esté en la lista de participantes
+        // Nota: Esto asume que ChatCriteria tiene filtros para adminLogin y usuariosesLogin
+
+        tech.jhipster.service.filter.StringFilter adminFilter = new tech.jhipster.service.filter.StringFilter();
+        adminFilter.setEquals(currentUserLogin);
+
+        // Dependiendo de cómo JHipster generó tus Criteria,
+        // podrías necesitar aplicar un filtro OR complejo o usar el repositorio directamente.
+
+        // Si quieres la solución más robusta y directa que use el Query que escribimos en el Repo:
+        Page<ChatDTO> page = chatService.findAllFiltered(pageable);
+
+        // NOTA: Para que 'chatService.findAllFiltered' funcione,
+        // debemos añadirlo al ChatService (que es el siguiente archivo que me pasarás).
+
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
