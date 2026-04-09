@@ -9,6 +9,12 @@
         "new": "Nuevo Curso",
         "edit": "Editar Curso"
       },
+      "delete": {
+        "title": "Eliminar Curso",
+        "question": "¿Estás completamente seguro de que deseas eliminar el curso",
+        "warning": "Esta acción no se puede deshacer. Todos los datos, temas y alumnos matriculados se perderán para siempre.",
+        "action": "Sí, eliminar curso"
+      },
       "subtitle": "Configura el contenido y los alumnos matriculados.",
       "access": {
         "title": "Acceso",

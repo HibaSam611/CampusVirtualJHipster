@@ -193,14 +193,14 @@ export class OtrosCursos implements OnInit, OnDestroy {
   }
 
   delete(curso: ICurso): void {
-    const modalRef = this.modalService.open(CursoDeleteDialog, { size: 'lg', backdrop: 'static' });
+    const modalRef = this.modalService.open(CursoDeleteDialog, { size: 'lg', backdrop: 'static', centered: true });
     modalRef.componentInstance.curso = curso;
-    modalRef.closed
-      .pipe(
-        filter(reason => reason === ITEM_DELETED_EVENT),
-        tap(() => this.load()),
-      )
-      .subscribe();
+
+    modalRef.closed.subscribe(reason => {
+      if (reason === ITEM_DELETED_EVENT) {
+        this.cursoService.cursosDisponiblesResource.reload();
+      }
+    });
   }
 
   openNuevoCursoModal(): void {

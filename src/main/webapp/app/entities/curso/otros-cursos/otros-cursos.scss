@@ -209,10 +209,20 @@
 .btn-eliminar {
   background: #dc3545;
   color: white;
+  border: none;
+  padding: 0.4rem 1rem; /* Reduce el tamaño (alto y ancho interior) */
+  border-radius: 8px; /* Redondeo suave (puedes subirlo a 12px si lo quieres más redondo) */
+  font-size: 0.9rem; /* Letra un pelín más pequeña para que no grite */
+  font-weight: 600;
+  width: fit-content; /* ¡La clave! Hace que ocupe solo lo que ocupa el texto */
+  transition: all 0.2s ease-in-out; /* Animación suave */
 }
 
+/* Efecto hover para que parezca un botón profesional */
 .btn-eliminar:hover {
-  background: #c82333;
+  background: #c82333; /* Un rojo un poco más oscuro */
+  transform: translateY(-2px); /* Se levanta un milímetro al pasar el ratón */
+  box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3); /* Sombrita roja */
 }
 
 .btn-matricular {

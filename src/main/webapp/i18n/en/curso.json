@@ -9,6 +9,12 @@
         "new": "New Course",
         "edit": "Edit Course"
       },
+      "delete": {
+        "title": "Delete Course",
+        "question": "Are you absolutely sure you want to delete the course?",
+        "warning": "This action cannot be undone. All data, topics and enrolled students will be lost forever.",
+        "action": "Yes, delete course"
+      },
       "subtitle": "Configure the content and enrolled students.",
       "access": {
         "title": "Access",

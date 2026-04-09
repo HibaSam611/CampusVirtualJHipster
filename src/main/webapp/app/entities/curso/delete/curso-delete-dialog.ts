@@ -1,25 +1,24 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
-import { AlertError } from 'app/shared/alert/alert-error';
-import { TranslateDirective } from 'app/shared/language';
 import { ICurso } from '../curso.model';
 import { CursoService } from '../service/curso.service';
+import { TranslateDirective } from 'app/shared/language';
 
 @Component({
+  standalone: true,
   templateUrl: './curso-delete-dialog.html',
-  imports: [TranslateDirective, TranslateModule, FormsModule, FontAwesomeModule, AlertError],
+  imports: [TranslateModule, TranslateDirective, FormsModule, FontAwesomeModule],
 })
 export class CursoDeleteDialog {
   curso?: ICurso;
 
-  protected readonly cursoService = inject(CursoService);
-  protected readonly activeModal = inject(NgbActiveModal);
+  protected cursoService = inject(CursoService);
+  protected activeModal = inject(NgbActiveModal);
 
   cancel(): void {
     this.activeModal.dismiss();
