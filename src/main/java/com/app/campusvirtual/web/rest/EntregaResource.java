@@ -170,7 +170,7 @@ public class EntregaResource {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
     public ResponseEntity<Void> deleteEntrega(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Entrega : {}", id);
         entregaService.delete(id);

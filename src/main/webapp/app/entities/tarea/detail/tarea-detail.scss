@@ -36,3 +36,107 @@
   border-width: 2px !important;
   border-color: #cbd5e1 !important;
 }
+/* 🌟 DISEÑO PREMIUM PARA EL MODAL DE CALIFICACIÓN DE LA COMPAÑERA 🌟 */
+::ng-deep {
+  .modal-content {
+    border: none !important;
+    border-radius: 20px !important;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15) !important;
+    overflow: hidden;
+
+    /* Cabecera con el gradiente morado premium */
+    .modal-header.bg-primary {
+      background: linear-gradient(135deg, #4834d4, #686de0) !important;
+      border-bottom: none;
+      padding: 1.5rem 2rem;
+
+      .modal-title {
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        font-size: 1.4rem;
+      }
+    }
+
+    /* Cuerpo del modal */
+    .modal-body {
+      background-color: #ffffff;
+      padding: 2rem !important;
+
+      /* Alerta de información del alumno */
+      .alert-info {
+        background-color: #eef2f7;
+        color: #4834d4;
+        border-radius: 12px;
+        font-weight: 500;
+      }
+
+      /* Estilo base para los inputs */
+      .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1rem;
+        transition: all 0.2s ease-in-out;
+        font-weight: 500;
+        box-shadow: none !important;
+
+        &:focus {
+          border-color: #4834d4;
+          background-color: #ffffff;
+        }
+      }
+
+      /* 🌟 El Input de la Nota Destacado 🌟 */
+      #notaInput {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #2ed573;
+        background-color: rgba(46, 213, 115, 0.05);
+        border-color: rgba(46, 213, 115, 0.3);
+        text-align: center;
+        height: auto;
+        padding: 1.5rem;
+
+        &:focus {
+          border-color: #2ed573;
+          box-shadow: 0 0 0 4px rgba(46, 213, 115, 0.2) !important;
+        }
+
+        &::placeholder {
+          color: rgba(46, 213, 115, 0.4);
+          font-weight: 600;
+        }
+      }
+    }
+
+    /* Pie del modal con los botones */
+    .modal-footer {
+      border-top: 1px solid #f1f5f9;
+      background-color: #f8fafc !important;
+      padding: 1.25rem 2rem;
+
+      .btn {
+        border-radius: 12px !important;
+        padding: 0.6rem 1.5rem;
+        transition:
+          transform 0.1s,
+          box-shadow 0.2s;
+      }
+
+      .btn-primary {
+        background-color: #4834d4 !important;
+        border-color: #4834d4 !important;
+
+        &:hover:not(:disabled) {
+          background-color: #3824b4 !important;
+          box-shadow: 0 6px 15px rgba(72, 52, 212, 0.3);
+          transform: translateY(-2px);
+        }
+
+        &:disabled {
+          background-color: #a29bfe !important;
+          border-color: #a29bfe !important;
+        }
+      }
+    }
+  }
+}

@@ -36,4 +36,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // Busca en login O en email ignorando mayusculas
     Page<User> findAllByLoginContainingIgnoreCaseOrEmailContainingIgnoreCase(String login, String email, Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query(
+        "SELECT u FROM User u JOIN u.authorities a WHERE a.name = 'ROLE_PROFESOR' AND u.activated = true"
+    )
+    List<User> findAllProfesores();
+
+    @org.springframework.data.jpa.repository.Query(
+        "SELECT u FROM User u JOIN u.authorities a WHERE a.name = 'ROLE_USER' AND u.activated = true AND u.id NOT IN (SELECT u2.id FROM User u2 JOIN u2.authorities a2 WHERE a2.name IN ('ROLE_ADMIN', 'ROLE_PROFESOR'))"
+    )
+    List<User> findAllAlumnosDisponibles();
 }

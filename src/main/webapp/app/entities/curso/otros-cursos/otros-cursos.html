@@ -14,7 +14,7 @@
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
         <span jhiTranslate="curso.home.refreshListLabel">Refrescar</span>
       </button>
-      @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+      @if (hasAnyAuthority(['ROLE_ADMIN'])) {
         <button (click)="openNuevoCursoModal()" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
           <fa-icon icon="folder-plus" class="me-2"></fa-icon> <span jhiTranslate="home.dashboard.admin.newCourse">Crear Curso</span>
         </button>

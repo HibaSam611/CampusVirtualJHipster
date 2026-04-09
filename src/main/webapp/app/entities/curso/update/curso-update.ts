@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/member-ordering */
-import { HttpResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal, Input } from '@angular/core';
+import { HttpResponse, HttpClient } from '@angular/common/http';
+import { Component, OnInit, inject, signal, computed, Input } from '@angular/core';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
-import { finalize, map } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 import dayjs from 'dayjs/esm';
 
 import { UserService } from 'app/entities/user/service/user.service';
@@ -19,6 +19,7 @@ import { ICurso } from '../curso.model';
 import { CursoService } from '../service/curso.service';
 import { CursoFormGroup, CursoFormService } from './curso-form.service';
 import { AccountService } from 'app/core/auth/account.service';
+import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { NgClass, UpperCasePipe } from '@angular/common';
 
 @Component({
@@ -36,18 +37,31 @@ import { NgClass, UpperCasePipe } from '@angular/common';
     UpperCasePipe,
   ],
 })
-// ... (mismos imports de antes)
 export class CursoUpdate implements OnInit {
   @Input() curso: ICurso | null = null;
 
   readonly isSaving = signal(false);
-  usersSharedCollection = signal<IUser[]>([]);
 
+  // 🌟 VARIABLES PARA LAS LISTAS DE USUARIOS
+  profesoresCollection = signal<IUser[]>([]);
+  alumnosCollection = signal<IUser[]>([]);
+  textoBusquedaAlumnos = signal('');
+
+  // 🌟 COMPUTADO PARA EL BUSCADOR EN TIEMPO REAL
+  alumnosFiltrados = computed(() => {
+    const texto = this.textoBusquedaAlumnos().toLowerCase();
+    if (!texto) return this.alumnosCollection();
+    return this.alumnosCollection().filter(a => a.login?.toLowerCase().includes(texto));
+  });
+
+  // 🌟 INYECCIÓN DE DEPENDENCIAS
   protected activeModal = inject(NgbActiveModal);
   protected cursoService = inject(CursoService);
   protected cursoFormService = inject(CursoFormService);
   protected userService = inject(UserService);
   protected accountService = inject(AccountService);
+  protected http = inject(HttpClient);
+  protected applicationConfigService = inject(ApplicationConfigService);
 
   editForm: CursoFormGroup = this.cursoFormService.createCursoFormGroup();
 
@@ -57,8 +71,7 @@ export class CursoUpdate implements OnInit {
     if (this.curso) {
       this.updateForm(this.curso);
     } else {
-      // ✅ CORRECCIÓN 1: Formateamos Dayjs a string para que el FormControl no se queje
-      // El formato 'YYYY-MM-DDTHH:mm' es el que espera el input datetime-local
+      // Formateamos Dayjs a string para que el FormControl no de error en navegadores
       this.editForm.patchValue({
         fechaCreacion: dayjs().format('YYYY-MM-DDTHH:mm'),
       });
@@ -86,7 +99,7 @@ export class CursoUpdate implements OnInit {
     }
 
     const curso = this.cursoFormService.getCurso(this.editForm);
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
     if (curso.id === null || curso.id === undefined) {
       this.subscribeToSaveResponse(this.cursoService.create(curso));
     } else {
@@ -94,8 +107,6 @@ export class CursoUpdate implements OnInit {
     }
   }
 
-  // ✅ CORRECCIÓN 2: Cambiamos el tipo esperado de Observable<HttpResponse<ICurso>> a Observable<ICurso>
-  // Tu cursoService.create/update devuelve el objeto directamente (ICurso), no el Response completo.
   protected subscribeToSaveResponse(result: Observable<ICurso>): void {
     result.pipe(finalize(() => this.isSaving.set(false))).subscribe({
       next: () => this.onSaveSuccess(),
@@ -108,38 +119,43 @@ export class CursoUpdate implements OnInit {
   }
 
   protected onSaveError(): void {
-    // Manejo de errores
+    // Aquí puedes meter una alerta si quieres que avise de fallo al guardar
   }
 
   protected updateForm(curso: ICurso): void {
     this.cursoFormService.resetForm(this.editForm, curso);
-    if (curso.profesor || (curso.alumnoses && curso.alumnoses.length > 0)) {
-      this.usersSharedCollection.update(users =>
-        this.userService.addUserToCollectionIfMissing<IUser>(users, curso.profesor, ...(curso.alumnoses ?? [])),
-      );
-    }
   }
 
+  // 🌟 AQUÍ ESTÁ LA MAGIA: Llamadas directas a los endpoints filtrados
   protected loadRelationshipsOptions(): void {
-    this.userService
-      .query()
-      .pipe(map((res: HttpResponse<IUser[]>) => res.body ?? []))
-      .subscribe((users: IUser[]) => {
-        this.usersSharedCollection.set(
-          this.userService.addUserToCollectionIfMissing<IUser>(users, this.curso?.profesor, ...(this.curso?.alumnoses ?? [])),
-        );
+    // 1. Cargar Profesores
+    const urlProfes = this.applicationConfigService.getEndpointFor('api/cursos/profesores-disponibles');
+    this.http.get<IUser[]>(urlProfes).subscribe(profes => {
+      this.profesoresCollection.set(this.userService.addUserToCollectionIfMissing<IUser>(profes, this.curso?.profesor));
 
-        if (!this.curso?.id) {
-          this.accountService.identity().subscribe(account => {
-            if (account && !this.editForm.get('profesor')?.value) {
-              const currentUser = users.find(u => u.login === account.login);
-              if (currentUser) {
-                this.editForm.get('profesor')?.setValue(currentUser);
-              }
+      // Autoseleccionar si el que crea el curso es un profesor
+      if (!this.curso?.id) {
+        this.accountService.identity().subscribe(account => {
+          if (account && !this.editForm.get('profesor')?.value) {
+            const currentUser = profes.find(u => u.login === account.login);
+            if (currentUser) {
+              this.editForm.get('profesor')?.setValue(currentUser);
             }
-          });
-        }
-      });
+          }
+        });
+      }
+    });
+
+    // 2. Cargar Alumnos
+    const urlAlumnos = this.applicationConfigService.getEndpointFor('api/cursos/alumnos-disponibles');
+    this.http.get<IUser[]>(urlAlumnos).subscribe(alumnos => {
+      this.alumnosCollection.set(this.userService.addUserToCollectionIfMissing<IUser>(alumnos, ...(this.curso?.alumnoses ?? [])));
+    });
+  }
+
+  // 🌟 UTILIDAD PARA LA VISTA HTML
+  isProfesorOnly(): boolean {
+    return this.accountService.hasAnyAuthority(['ROLE_PROFESOR']) && !this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
   }
 
   private configurePublicoPrivadoBehavior(): void {

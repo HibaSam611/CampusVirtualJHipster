@@ -124,12 +124,21 @@
                   </button>
                 }
 
-                <button
-                  class="btn btn-outline-primary fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
-                  (click)="toggleFormularioEntrega()"
-                >
-                  <fa-icon icon="pencil-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.edit">Modificar entrega</span>
-                </button>
+                @if (miEntrega()!.nota === null || miEntrega()!.nota === undefined) {
+                  <button
+                    class="btn btn-outline-primary fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
+                    (click)="toggleFormularioEntrega()"
+                  >
+                    <fa-icon icon="pencil-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.edit">Modificar entrega</span>
+                  </button>
+
+                  <button
+                    class="btn btn-outline-danger fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
+                    (click)="borrarEntrega(miEntrega()!)"
+                  >
+                    <fa-icon icon="trash-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.delete">Borrar entrega</span>
+                  </button>
+                }
               </div>
             </div>
           }
@@ -196,6 +205,64 @@
                     <th class="text-end" jhiTranslate="global.menu.entities.main">Acciones</th>
                   </tr>
                 </thead>
+                <tbody>
+                  @for (item of dashboardEntregas(); track item.alumno.id) {
+                    <tr>
+                      <!-- 1. Nombre del Alumno -->
+                      <td class="fw-bold">{{ item.alumno.login }}</td>
+                      <td>
+                        @if (item.entregado) {
+                          <span class="badge bg-success">Entregado</span>
+                        } @else {
+                          <span class="badge bg-secondary">No entregado</span>
+                        }
+                      </td>
+
+                      <!-- 3. Nota -->
+                      <td>
+                        @if (item.entrega?.nota !== null && item.entrega?.nota !== undefined) {
+                          <span class="badge" [ngClass]="item.entrega!.nota! < 5 ? 'bg-danger' : 'bg-success'">
+                            {{ item.entrega!.nota }} / 10
+                          </span>
+                        } @else {
+                          <span class="text-muted">-</span>
+                        }
+                      </td>
+
+                      <!-- 4. Fecha -->
+                      <td>
+                        @if (item.entrega?.fechaEntrega) {
+                          {{ item.entrega!.fechaEntrega | formatMediumDatetime }}
+                        } @else {
+                          <span class="text-muted">-</span>
+                        }
+                      </td>
+
+                      <!-- 5. Archivo -->
+                      <td>
+                        @if (item.entrega?.rutaArchivo) {
+                          <button
+                            class="btn btn-sm btn-outline-success rounded-pill px-3"
+                            (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
+                          >
+                            <fa-icon icon="download" class="me-1"></fa-icon> Descargar
+                          </button>
+                        } @else {
+                          <span class="text-muted">-</span>
+                        }
+                      </td>
+
+                      <td class="text-end">
+                        <button
+                          class="btn btn-sm btn-primary rounded-pill px-3"
+                          (click)="abrirModalCalificacion(item.entrega!, modalCalificacion)"
+                        >
+                          <fa-icon icon="check-double" class="me-1"></fa-icon> Calificar
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
               </table>
             </div>
           } @else {
@@ -209,3 +276,71 @@
     }
   </div>
 </div>
+
+<ng-template #modalCalificacion let-modal>
+  <div class="modal-header bg-primary text-white">
+    <h4 class="modal-title" id="modal-calificacion">
+      <fa-icon icon="check-double" class="me-2"></fa-icon>
+      <span jhiTranslate="campusVirtualMelitApp.entrega.calificar">Calificar Entrega</span>
+    </h4>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+
+  <div class="modal-body p-4">
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+      <fa-icon icon="info-circle" class="me-2"></fa-icon>
+      Estás calificando la entrega de <strong>{{ entregaACalificar()?.alumno?.login }}</strong>
+    </div>
+
+    <!-- Campo para la nota -->
+    <div class="mb-4">
+      <label for="notaInput" class="form-label fw-bold text-dark">
+        <fa-icon icon="graduation-cap" class="me-2 text-primary"></fa-icon> Nota (sobre 10) <span class="text-danger">*</span>
+      </label>
+      <input
+        type="number"
+        id="notaInput"
+        class="form-control form-control-lg border-primary shadow-sm"
+        [ngModel]="notaTemporal()"
+        (ngModelChange)="notaTemporal.set($event)"
+        min="0"
+        max="10"
+        step="0.1"
+        placeholder="Ej: 8.5"
+      />
+    </div>
+
+    <!-- Campo para el feedback -->
+    <div class="mb-3">
+      <label for="feedbackInput" class="form-label fw-bold text-dark">
+        <fa-icon icon="comment-dots" class="me-2 text-primary"></fa-icon> Comentarios / Feedback
+      </label>
+      <textarea
+        id="feedbackInput"
+        class="form-control shadow-sm"
+        rows="4"
+        [ngModel]="feedbackTemporal()"
+        (ngModelChange)="feedbackTemporal.set($event)"
+        placeholder="Escribe aquí las correcciones o un mensaje de ánimo..."
+      ></textarea>
+    </div>
+  </div>
+  <div class="modal-footer bg-light">
+    <button
+      type="button"
+      class="btn btn-outline-secondary fw-bold rounded-pill px-4"
+      (click)="modal.dismiss('Cancel click')"
+      [disabled]="isSavingCalificacion()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary fw-bold rounded-pill px-4"
+      (click)="guardarCalificacion(modal)"
+      [disabled]="isSavingCalificacion() || notaTemporal() === null"
+    >
+      <fa-icon icon="save" class="me-2"></fa-icon> Guardar Calificación
+    </button>
+  </div>
+</ng-template>

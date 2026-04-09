@@ -1,5 +1,6 @@
 package com.app.campusvirtual.web.rest;
 
+import com.app.campusvirtual.domain.Curso;
 import com.app.campusvirtual.repository.CursoRepository;
 import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.CursoQueryService;
@@ -45,16 +46,20 @@ public class CursoResource {
     private final CursoQueryService cursoQueryService;
     private final CursoMapper cursoMapper;
 
+    private final com.app.campusvirtual.repository.UserRepository userRepository;
+
     public CursoResource(
         CursoService cursoService,
         CursoRepository cursoRepository,
         CursoQueryService cursoQueryService,
-        CursoMapper cursoMapper
+        CursoMapper cursoMapper,
+        com.app.campusvirtual.repository.UserRepository userRepository
     ) {
         this.cursoService = cursoService;
         this.cursoRepository = cursoRepository;
         this.cursoQueryService = cursoQueryService;
         this.cursoMapper = cursoMapper;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/mi-mochila")
@@ -112,8 +117,6 @@ public class CursoResource {
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
-    // --- RESTO DE MÉTODOS ESTÁNDAR ---
-
     @GetMapping("")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<CursoDTO>> getAllCursos(
@@ -124,6 +127,31 @@ public class CursoResource {
         Page<CursoDTO> page = cursoQueryService.findByCriteria(criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    @GetMapping("/profesores-disponibles")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR')")
+    public ResponseEntity<List<com.app.campusvirtual.service.dto.UserDTO>> getProfesoresDisponibles() {
+        LOG.debug("REST request to get Profesores disponibles");
+        // Convertimos la entidad pura a DTO simple para el frontend
+        List<com.app.campusvirtual.service.dto.UserDTO> profes = userRepository
+            .findAllProfesores()
+            .stream()
+            .map(com.app.campusvirtual.service.dto.UserDTO::new)
+            .toList();
+        return ResponseEntity.ok().body(profes);
+    }
+
+    @GetMapping("/alumnos-disponibles")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR')")
+    public ResponseEntity<List<com.app.campusvirtual.service.dto.UserDTO>> getAlumnosDisponibles() {
+        LOG.debug("REST request to get Alumnos disponibles");
+        List<com.app.campusvirtual.service.dto.UserDTO> alumnos = userRepository
+            .findAllAlumnosDisponibles()
+            .stream()
+            .map(com.app.campusvirtual.service.dto.UserDTO::new)
+            .toList();
+        return ResponseEntity.ok().body(alumnos);
     }
 
     @PostMapping("")
@@ -139,18 +167,41 @@ public class CursoResource {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
+    @Transactional
     public ResponseEntity<CursoDTO> updateCurso(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody CursoDTO cursoDTO
     ) throws URISyntaxException {
+        LOG.debug("REST request to update Curso de forma SEGURA : {}, {}", id, cursoDTO);
+
         if (cursoDTO.getId() == null) throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         if (!Objects.equals(id, cursoDTO.getId())) throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         if (!cursoRepository.existsById(id)) throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+
         normalizarCursoPublicoPrivado(cursoDTO);
-        cursoDTO = cursoService.update(cursoDTO);
-        return ResponseEntity.ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
-            .body(cursoDTO);
+
+        return cursoRepository
+            .findById(id)
+            .map(existingCurso -> {
+                existingCurso.setNombre(cursoDTO.getNombre());
+                existingCurso.setDescripcion(cursoDTO.getDescripcion());
+                existingCurso.setEsPublico(cursoDTO.getEsPublico());
+                existingCurso.setContrasenaAcceso(cursoDTO.getContrasenaAcceso());
+
+                if (cursoDTO.getProfesor() != null) {
+                    existingCurso.setProfesor(cursoMapper.toEntity(cursoDTO).getProfesor());
+                }
+                existingCurso.getAlumnoses().clear();
+                if (cursoDTO.getAlumnoses() != null) {
+                    // Convertimos los alumnos del DTO a Entidades y los añadimos
+                    existingCurso.getAlumnoses().addAll(cursoMapper.toEntity(cursoDTO).getAlumnoses());
+                }
+                Curso result = cursoRepository.save(existingCurso);
+                return ResponseEntity.ok()
+                    .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, cursoDTO.getId().toString()))
+                    .body(cursoMapper.toDto(result));
+            })
+            .orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
@@ -218,5 +269,22 @@ public class CursoResource {
         public void setContrasena(String contrasena) {
             this.contrasena = contrasena;
         }
+    }
+
+    @DeleteMapping("/{cursoId}/alumnos/{alumnoId}")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
+    @Transactional
+    public ResponseEntity<Void> expulsarAlumno(@PathVariable Long cursoId, @PathVariable Long alumnoId) {
+        LOG.debug("REST request para expulsar al alumno {} del curso {}", alumnoId, cursoId);
+
+        cursoRepository
+            .findById(cursoId)
+            .ifPresent(curso -> {
+                // Ahora sí podrá leer la lista porque la transacción sigue abierta
+                curso.getAlumnoses().removeIf(user -> user.getId().equals(alumnoId));
+                cursoRepository.save(curso);
+            });
+
+        return ResponseEntity.noContent().build();
     }
 }
