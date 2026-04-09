@@ -6,7 +6,7 @@
           <div class="card-header bg-primary text-white p-4 border-0">
             <div class="d-flex justify-content-between align-items-center">
               <button (click)="previousState()" class="btn btn-sm btn-light rounded-pill px-3 fw-bold text-primary">
-                <fa-icon icon="arrow-left"></fa-icon> Volver
+                <fa-icon [icon]="faChevronLeft"></fa-icon> Volver
               </button>
               <span class="badge bg-white text-primary rounded-pill">
                 {{ chatRef.curso ? 'Foro de Curso' : 'Chat Privado' }}
@@ -59,7 +59,19 @@
               >
                 <div class="d-flex justify-content-between align-items-center mb-1 gap-3">
                   <span class="fw-bold text-primary small">{{ mensaje.creador?.login }}</span>
-                  <small class="text-muted" style="font-size: 0.65rem">{{ mensaje.fechaEnvio | formatMediumDatetime }}</small>
+                  <div class="d-flex align-items-center gap-1">
+                    <small class="text-muted" style="font-size: 0.65rem">{{ mensaje.fechaEnvio | formatMediumDatetime }}</small>
+
+                    @if (mensaje.creador?.login === accountService.account()?.login) {
+                      <span class="ms-1" style="font-size: 0.7rem">
+                        @if (mensaje.leido) {
+                          <fa-icon [icon]="faCheckDouble" style="color: #34b7f1"></fa-icon>
+                        } @else {
+                          <fa-icon [icon]="faCheck" class="text-muted"></fa-icon>
+                        }
+                      </span>
+                    }
+                  </div>
                 </div>
                 <div class="text-dark">{{ mensaje.contenido }}</div>
               </div>
@@ -67,7 +79,7 @@
           } @empty {
             <div class="text-center p-5 bg-white rounded-4 shadow-sm border border-dashed">
               <fa-icon icon="comment-slash" class="fs-1 text-muted mb-3 d-block"></fa-icon>
-              <h5 class="text-muted">Aún no hay respuestas.</h5>
+              <h5 class="text-muted">Aún no hay mensajes en esta conversación.</h5>
             </div>
           }
         </div>
@@ -77,8 +89,9 @@
             <input
               type="text"
               class="form-control border-0 bg-transparent ps-4"
-              placeholder="Escribe tu respuesta aquí..."
-              [(ngModel)]="nuevoMensajeTexto"
+              placeholder="Escribe un mensaje..."
+              [ngModel]="nuevoMensajeTexto()"
+              (ngModelChange)="nuevoMensajeTexto.set($event)"
               (keyup.enter)="enviarMensaje()"
             />
             <button
@@ -87,7 +100,7 @@
               (click)="enviarMensaje()"
               [disabled]="!nuevoMensajeTexto().trim()"
             >
-              <fa-icon icon="paper-plane"></fa-icon>
+              <fa-icon [icon]="faPaperPlane"></fa-icon>
             </button>
           </div>
         </div>

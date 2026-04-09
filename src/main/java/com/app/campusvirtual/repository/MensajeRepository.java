@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Spring Data JPA repository for the Mensaje entity.
@@ -16,6 +17,19 @@ import org.springframework.stereotype.Repository;
 public interface MensajeRepository extends JpaRepository<Mensaje, Long>, JpaSpecificationExecutor<Mensaje> {
     @Query("select mensaje from Mensaje mensaje where mensaje.creador.login = ?#{authentication.name}")
     List<Mensaje> findByCreadorIsCurrentUser();
+
+    // --- NUEVO MÉTODO PARA EL DOBLE TICK ---
+    @Modifying
+    @Transactional
+    @Query(
+        "update Mensaje m set m.leido = true " +
+            "where m.chat.id = :chatId " +
+            "and m.creador.login != :currentUserLogin " +
+            "and m.leido = false"
+    )
+    void marcarMensajesComoLeidos(@Param("chatId") Long chatId, @Param("currentUserLogin") String currentUserLogin);
+
+    // ---------------------------------------
 
     default Optional<Mensaje> findOneWithEagerRelationships(Long id) {
         return this.findOneWithToOneRelationships(id);
