@@ -221,4 +221,27 @@ public class MensajeResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
+
+    /**
+     * {@code PATCH  /mensajes/marcar-leidos/:chatId} : Marcar como leídos los mensajes de un chat.
+     *
+     * @param chatId el ID del chat cuyos mensajes queremos marcar.
+     * @return el {@link ResponseEntity} con estado {@code 204 (NO_CONTENT)}.
+     */
+    @PatchMapping("/marcar-leidos/{chatId}")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Void> marcarComoLeidos(@PathVariable("chatId") Long chatId) {
+        LOG.debug("REST request to mark messages as read for chat : {}", chatId);
+
+        // 1. Obtener el login del usuario actual (el que está leyendo)
+        String currentUserLogin = userService
+            .getUserWithAuthorities()
+            .map(User::getLogin)
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        // 2. Llamar al servicio para realizar la actualización masiva
+        mensajeService.marcarComoLeidos(chatId, currentUserLogin);
+
+        return ResponseEntity.noContent().build();
+    }
 }
