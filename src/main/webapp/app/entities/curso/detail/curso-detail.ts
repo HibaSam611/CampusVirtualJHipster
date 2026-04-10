@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal, OnInit } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
@@ -14,7 +14,7 @@ import {
   faTrashAlt,
   faLock,
   faSearch,
-  faEye, // 🌟 Icono para modo lectura
+  faEye,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -50,9 +50,8 @@ export class CursoDetail {
   readonly hilos = signal<IChat[]>([]);
 
   isProfesorOrAdmin = false;
-
-  // 🌟 NUEVA SEÑAL PARA GESTIONAR LOS 3 ESTADOS
   readonly nivelAcceso = signal<'TOTAL' | 'LECTURA' | 'DENEGADO' | 'CARGANDO'>('CARGANDO');
+
   protected chatService = inject(ChatService);
   protected temaService = inject(TemaService);
   protected accountService = inject(AccountService);
@@ -87,7 +86,6 @@ export class CursoDetail {
         return;
       }
 
-      // 1. Evaluar permisos y asignar nivel de acceso
       this.accountService.identity().subscribe(account => {
         if (account) {
           const isAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
@@ -97,22 +95,19 @@ export class CursoDetail {
             this.nivelAcceso.set('TOTAL');
             this.isProfesorOrAdmin = true;
           } else if (isProfe) {
-            // Si es profe, verificamos si es SU curso
             if (cursoActual.profesor?.login === account.login) {
               this.nivelAcceso.set('TOTAL');
               this.isProfesorOrAdmin = true;
             } else {
-              this.nivelAcceso.set('LECTURA'); // Profe de cotilla
-              this.isProfesorOrAdmin = false; // Le quitamos botones de edición
+              this.nivelAcceso.set('LECTURA');
+              this.isProfesorOrAdmin = false;
             }
           } else {
             this.isProfesorOrAdmin = false;
-            // Si es alumno, verificamos si está matriculado
             const matriculado = cursoActual.alumnoses?.some(a => a.login === account.login) ?? false;
             this.nivelAcceso.set(matriculado ? 'TOTAL' : 'DENEGADO');
           }
 
-          // Solo cargamos los datos pesados si NO está denegado
           if (this.nivelAcceso() !== 'DENEGADO') {
             this.loadTemas(cursoActual.id);
             this.loadForo(cursoActual.id);
@@ -123,41 +118,32 @@ export class CursoDetail {
   }
 
   loadTemas(cursoId: number): void {
-    this.temaService
-      .query({
-        'cursoId.equals': cursoId,
-        sort: ['orden,asc'],
-        size: 100,
-      })
-      .subscribe({
-        next: res => {
-          const temasOrdenados = (res.body ?? []).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-          this.temas.set(temasOrdenados);
-        },
-        error: () => this.temas.set([]),
-      });
+    this.temaService.query({ 'cursoId.equals': cursoId, sort: ['orden,asc'], size: 100 }).subscribe({
+      next: res => {
+        const temasOrdenados = (res.body ?? []).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+        this.temas.set(temasOrdenados);
+      },
+      error: () => this.temas.set([]),
+    });
   }
 
   loadForo(cursoId: number): void {
-    this.chatService
-      .query({
-        'cursoId.equals': cursoId,
-      })
-      .subscribe({
-        next: res => {
-          const soloHilosDeEsteCurso = (res.body ?? []).filter(h => h.curso?.id === cursoId);
-          this.hilos.set(soloHilosDeEsteCurso);
-        },
-        error: () => this.hilos.set([]),
-      });
+    this.chatService.query({ 'cursoId.equals': cursoId }).subscribe({
+      next: res => {
+        const soloHilosDeEsteCurso = (res.body ?? []).filter(h => h.curso?.id === cursoId);
+        this.hilos.set(soloHilosDeEsteCurso);
+      },
+      error: () => this.hilos.set([]),
+    });
+  }
+
+  // 🔥 AQUÍ ESTÁ EL CAMBIO DE RUTA
+  irAMatriculacion(): void {
+    this.router.navigate(['/cursos/otros-cursos']);
   }
 
   openEditarCursoModal(cursoAEditar: ICurso): void {
-    const modalRef = this.modalService.open(CursoUpdate, {
-      size: 'lg',
-      backdrop: 'static',
-      centered: true,
-    });
+    const modalRef = this.modalService.open(CursoUpdate, { size: 'lg', backdrop: 'static', centered: true });
     modalRef.componentInstance.curso = cursoAEditar;
     modalRef.closed.subscribe(reason => {
       if (reason === 'saved') globalThis.location.reload();
@@ -168,10 +154,6 @@ export class CursoDetail {
     globalThis.history.back();
   }
 
-  irAMatriculacion(): void {
-    this.router.navigate(['/cursos/disponibles']);
-  }
-
   openAlumnosModal(content: any): void {
     this.modalService.open(content, { size: 'md', centered: true, scrollable: true });
   }
@@ -179,14 +161,13 @@ export class CursoDetail {
   expulsarAlumno(alumnoToRemove: IUser): void {
     const currentCurso = this.curso();
     if (!currentCurso?.id || !alumnoToRemove.id) return;
-
     if (confirm(`¿Estás seguro de que quieres expulsar a ${alumnoToRemove.login} del curso?`)) {
       this.cursoService.expulsarAlumno(currentCurso.id, alumnoToRemove.id).subscribe({
         next() {
           globalThis.location.reload();
         },
         error() {
-          alert('Error al expulsar al alumno. Inténtalo de nuevo.');
+          alert('Error al expulsar al alumno.');
         },
       });
     }
