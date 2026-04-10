@@ -98,11 +98,18 @@ export class CursoDetail {
   }
 
   loadForo(cursoId: number): void {
-    // Filtramos los chats que pertenecen a este curso
-    this.chatService.query({ 'cursoId.equals': cursoId }).subscribe({
-      next: res => this.hilos.set(res.body ?? []),
-      error: () => this.hilos.set([]),
-    });
+    this.chatService
+      .query({
+        'cursoId.equals': cursoId, // ESTO es lo que evita que salgan los privados
+      })
+      .subscribe({
+        next: res => {
+          // Por seguridad extra, filtramos también en el front
+          const soloHilosDeEsteCurso = (res.body ?? []).filter(h => h.curso?.id === cursoId);
+          this.hilos.set(soloHilosDeEsteCurso);
+        },
+        error: () => this.hilos.set([]),
+      });
   }
 
   openEditarCursoModal(cursoAEditar: ICurso): void {
@@ -136,10 +143,10 @@ export class CursoDetail {
     if (confirm(`¿Estás seguro de que quieres expulsar a ${alumnoToRemove.login} del curso?`)) {
       // Llamamos al nuevo endpoint específico del servidor (Cero riesgo de borrar temas)
       this.cursoService.expulsarAlumno(currentCurso.id, alumnoToRemove.id).subscribe({
-        next: () => {
+        next() {
           globalThis.location.reload();
         },
-        error: () => {
+        error() {
           alert('Error al expulsar al alumno. Inténtalo de nuevo.');
         },
       });

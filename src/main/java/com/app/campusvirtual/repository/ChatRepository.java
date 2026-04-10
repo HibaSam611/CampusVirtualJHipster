@@ -17,17 +17,21 @@ public interface ChatRepository extends ChatRepositoryWithBagRelationships, JpaR
     @Query("select chat from Chat chat where chat.admin.login = ?#{authentication.name}")
     List<Chat> findByAdminIsCurrentUser();
 
-    // --- NUEVAS CONSULTAS FILTRADAS POR SEGURIDAD ---
+    // --- CONSULTAS CORREGIDAS PARA PERMITIR FOROS ---
 
     @Query(
         value = "select distinct chat from Chat chat " +
             "left join fetch chat.curso " +
             "left join fetch chat.admin " +
             "left join chat.usuarioses u " +
-            "where chat.admin.login = ?#{authentication.name} or u.login = ?#{authentication.name}",
+            "where chat.admin.login = ?#{authentication.name} " + // Eres el creador
+            "or u.login = ?#{authentication.name} " + // Eres participante directo
+            "or chat.curso is not null", // ¡ES UN FORO! (Visible para todos)
         countQuery = "select count(distinct chat) from Chat chat " +
             "left join chat.usuarioses u " +
-            "where chat.admin.login = ?#{authentication.name} or u.login = ?#{authentication.name}"
+            "where chat.admin.login = ?#{authentication.name} " +
+            "or u.login = ?#{authentication.name} " +
+            "or chat.curso is not null"
     )
     Page<Chat> findAllWithToOneRelationships(Pageable pageable);
 
@@ -36,7 +40,9 @@ public interface ChatRepository extends ChatRepositoryWithBagRelationships, JpaR
             "left join fetch chat.curso " +
             "left join fetch chat.admin " +
             "left join chat.usuarioses u " +
-            "where chat.admin.login = ?#{authentication.name} or u.login = ?#{authentication.name}"
+            "where chat.admin.login = ?#{authentication.name} " +
+            "or u.login = ?#{authentication.name} " +
+            "or chat.curso is not null"
     )
     List<Chat> findAllWithToOneRelationships();
 
