@@ -184,5 +184,47 @@
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
     }
   },
-  "footer": "Footer"
+  "footer": "Footer",
+  "campusVirtualMelitApp": {
+    "curso": {
+      "created": "The course was successfully created!",
+      "updated": "The course was successfully updated!",
+      "deleted": "The course was successfully deleted!"
+    },
+    "tarea": {
+      "created": "The task was successfully created!",
+      "updated": "The task was successfully updated!",
+      "deleted": "The task was successfully deleted!"
+    },
+    "entrega": {
+      "created": "Your work was successfully submitted!",
+      "updated": "Your submission was successfully updated!",
+      "deleted": "The submission was successfully deleted!"
+    },
+    "user": {
+      "created": "The user was successfully created!",
+      "updated": "The user was successfully updated!",
+      "deleted": "The user was successfully deleted!"
+    },
+    "mensaje": {
+      "created": "The message was successfully created!",
+      "updated": "The message was successfully updated!",
+      "deleted": "The message was successfully deleted!"
+    },
+    "chat": {
+      "created": "The chat was successfully created!",
+      "updated": "The chat was successfully updated!",
+      "deleted": "The chat was successfully deleted!"
+    },
+    "material": {
+      "created": "The material was successfully created!",
+      "updated": "The material was successfully updated!",
+      "deleted": "The material was successfully deleted!"
+    },
+    "tema": {
+      "created": "The topic was successfully created!",
+      "updated": "The topic was successfully updated!",
+      "deleted": "The topic was successfully deleted!"
+    }
+  }
 }

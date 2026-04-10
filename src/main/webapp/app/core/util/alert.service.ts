@@ -1,10 +1,9 @@
-import { Injectable, SecurityContext, inject } from '@angular/core';
+import { Injectable, SecurityContext, inject, ApplicationRef } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { TranslateService } from '@ngx-translate/core';
 
 import { translationNotFoundMessage } from 'app/config/translation.config';
-
 export type AlertType = 'success' | 'danger' | 'warning' | 'info';
 
 export interface AlertModel {
@@ -23,7 +22,7 @@ export interface AlertModel {
   providedIn: 'root',
 })
 export class AlertService {
-  timeout = 5000;
+  timeout = 3000;
   toast = false;
   position = 'top right';
 
@@ -33,6 +32,7 @@ export class AlertService {
 
   private readonly sanitizer = inject(DomSanitizer);
   private readonly translateService = inject(TranslateService);
+  private readonly appRef = inject(ApplicationRef);
 
   clear(): void {
     this.alerts = [];
@@ -73,6 +73,7 @@ export class AlertService {
     if (alert.timeout > 0) {
       setTimeout(() => {
         this.closeAlert(alert.id, extAlerts ?? this.alerts);
+        this.appRef.tick();
       }, alert.timeout);
     }
 
