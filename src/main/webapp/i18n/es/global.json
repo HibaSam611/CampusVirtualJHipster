@@ -184,5 +184,47 @@
       "not.image": "Se esperaba que el fichero fuera una imagen pero se encontro \"{{ fileType }}\""
     }
   },
-  "footer": "Pie de página"
+  "footer": "Pie de página",
+  "campusVirtualMelitApp": {
+    "curso": {
+      "created": "¡El curso se ha creado con éxito!",
+      "updated": "¡Los cambios del curso se han guardado correctamente!",
+      "deleted": "¡El curso ha sido eliminado con éxito!"
+    },
+    "tarea": {
+      "created": "¡La tarea se ha creado con éxito!",
+      "updated": "¡Los cambios de la tarea se han guardado correctamente!",
+      "deleted": "¡La tarea ha sido eliminada con éxito!"
+    },
+    "entrega": {
+      "created": "¡Tu trabajo se ha entregado con éxito!",
+      "updated": "¡Tu entrega ha sido modificada correctamente!",
+      "deleted": "¡La entrega ha sido eliminada de la base de datos!"
+    },
+    "user": {
+      "created": "¡El usuario se ha creado con éxito!",
+      "updated": "¡Los cambios del usuario se han guardado correctamente!",
+      "deleted": "¡El usuario ha sido eliminado con éxito!"
+    },
+    "mensaje": {
+      "created": "¡El mensaje se ha enviado con éxito!",
+      "updated": "¡Los cambios del mensaje se han guardado correctamente!",
+      "deleted": "¡El mensaje ha sido eliminado con éxito!"
+    },
+    "material": {
+      "created": "¡El material se ha creado con éxito!",
+      "updated": "¡Los cambios del material se han guardado correctamente!",
+      "deleted": "¡El material ha sido eliminado con éxito!"
+    },
+    "tema": {
+      "created": "¡El tema se ha creado con éxito!",
+      "updated": "¡Los cambios del tema se han guardado correctamente!",
+      "deleted": "¡El tema ha sido eliminado con éxito!"
+    },
+    "chat": {
+      "created": "¡El chat se ha creado con éxito!",
+      "updated": "¡Los cambios del chat se han guardado correctamente!",
+      "deleted": "¡El chat ha sido eliminado con éxito!"
+    }
+  }
 }
