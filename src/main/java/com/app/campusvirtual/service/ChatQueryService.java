@@ -1,7 +1,6 @@
 package com.app.campusvirtual.service;
 
 import com.app.campusvirtual.domain.*; // for static metamodels
-import com.app.campusvirtual.domain.Chat;
 import com.app.campusvirtual.repository.ChatRepository;
 import com.app.campusvirtual.service.criteria.ChatCriteria;
 import com.app.campusvirtual.service.dto.ChatDTO;
@@ -70,12 +69,12 @@ public class ChatQueryService extends QueryService<Chat> {
     protected Specification<Chat> createSpecification(ChatCriteria criteria) {
         Specification<Chat> specification = Specification.unrestricted();
         if (criteria != null) {
-            // This has to be called first, because the distinct method returns null
             specification = Specification.allOf(
                 Boolean.TRUE.equals(criteria.getDistinct()) ? distinct(criteria.getDistinct()) : Specification.unrestricted(),
                 buildRangeSpecification(criteria.getId(), Chat_.id),
                 buildStringSpecification(criteria.getNombre(), Chat_.nombre),
                 buildRangeSpecification(criteria.getFechaCreacion(), Chat_.fechaCreacion),
+                // FILTRO CRÍTICO: Maneja tanto cursoId.equals como cursoId.specified
                 buildSpecification(criteria.getCursoId(), root -> root.join(Chat_.curso, JoinType.LEFT).get(Curso_.id)),
                 buildSpecification(criteria.getAdminId(), root -> root.join(Chat_.admin, JoinType.LEFT).get(User_.id)),
                 buildSpecification(criteria.getUsuariosId(), root -> root.join(Chat_.usuarioses, JoinType.LEFT).get(User_.id))

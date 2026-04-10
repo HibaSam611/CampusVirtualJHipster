@@ -31,6 +31,17 @@ public class MensajeService {
     }
 
     /**
+     * Marcar como leídos los mensajes de un chat que no pertenecen al usuario actual.
+     *
+     * @param chatId el ID del chat.
+     * @param currentUserLogin el login del usuario que está leyendo.
+     */
+    public void marcarComoLeidos(Long chatId, String currentUserLogin) {
+        LOG.debug("Request to mark messages as read for chat : {}", chatId);
+        mensajeRepository.marcarMensajesComoLeidos(chatId, currentUserLogin);
+    }
+
+    /**
      * Save a mensaje.
      *
      * @param mensajeDTO the entity to save.

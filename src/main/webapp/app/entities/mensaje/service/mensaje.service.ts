@@ -104,6 +104,10 @@ export class MensajeService extends MensajesService {
     return o1 && o2 ? this.getMensajeIdentifier(o1) === this.getMensajeIdentifier(o2) : o1 === o2;
   }
 
+  marcarComoLeidos(chatId: number): Observable<HttpResponse<{}>> {
+    return this.http.patch<{}>(`${this.resourceUrl}/marcar-leidos/${chatId}`, {}, { observe: 'response' });
+  }
+
   addMensajeToCollectionIfMissing<Type extends Pick<IMensaje, 'id'>>(
     mensajeCollection: Type[],
     ...mensajesToCheck: (Type | null | undefined)[]

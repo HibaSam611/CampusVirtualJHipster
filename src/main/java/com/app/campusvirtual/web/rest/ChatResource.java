@@ -177,7 +177,29 @@ public class ChatResource {
     ) {
         LOG.debug("REST request to get Chats by criteria: {}", criteria);
 
-        Page<ChatDTO> page = chatQueryService.findByCriteria(criteria, pageable);
+        // --- SOLUCIÓN: Filtrado de Seguridad ---
+        // Obtenemos el login del usuario actual
+        String currentUserLogin = userService
+            .getUserWithAuthorities()
+            .map(User::getLogin)
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        // Modificamos el criteria para que solo busque chats donde:
+        // El admin sea el usuario actual O el usuario esté en la lista de participantes
+        // Nota: Esto asume que ChatCriteria tiene filtros para adminLogin y usuariosesLogin
+
+        tech.jhipster.service.filter.StringFilter adminFilter = new tech.jhipster.service.filter.StringFilter();
+        adminFilter.setEquals(currentUserLogin);
+
+        // Dependiendo de cómo JHipster generó tus Criteria,
+        // podrías necesitar aplicar un filtro OR complejo o usar el repositorio directamente.
+
+        // Si quieres la solución más robusta y directa que use el Query que escribimos en el Repo:
+        Page<ChatDTO> page = chatService.findAllFiltered(pageable);
+
+        // NOTA: Para que 'chatService.findAllFiltered' funcione,
+        // debemos añadirlo al ChatService (que es el siguiente archivo que me pasarás).
+
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
@@ -223,5 +245,34 @@ public class ChatResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * {@code POST  /chats/get-or-create} : Get an existing 1-on-1 chat or create a new one.
+     *
+     * @param otherUserLogin the login of the user to chat with.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} or {@code 201 (Created)}.
+     */
+    @PostMapping("/get-or-create")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<ChatDTO> getOrCreateChat(@RequestBody String otherUserLogin) throws URISyntaxException {
+        LOG.debug("REST request to get or create private Chat with : {}", otherUserLogin);
+
+        // 1. Obtener usuario actual
+        User currentUser = userService
+            .getUserWithAuthorities()
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        // 2. Delegar en el servicio la lógica de búsqueda/creación
+        // (Crearemos este método en el ChatService en el siguiente paso)
+        ChatDTO chatDTO = chatService.getOrCreatePrivateChat(currentUser.getLogin(), otherUserLogin);
+
+        if (chatDTO.getId() == null) {
+            // Es un chat nuevo
+            chatDTO = chatService.save(chatDTO);
+            return ResponseEntity.created(new URI("/api/chats/" + chatDTO.getId())).body(chatDTO);
+        }
+
+        return ResponseEntity.ok().body(chatDTO);
     }
 }
