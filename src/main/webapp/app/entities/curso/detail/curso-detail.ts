@@ -1,5 +1,5 @@
 import { Component, effect, inject, input, signal, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
@@ -12,6 +12,9 @@ import {
   faBook,
   faUsers,
   faTrashAlt,
+  faLock,
+  faSearch,
+  faEye, // 🌟 Icono para modo lectura
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -44,20 +47,35 @@ import { UpperCasePipe } from '@angular/common';
 export class CursoDetail {
   readonly curso = input<ICurso | null>(null);
   readonly temas = signal<ITema[]>([]);
-  readonly hilos = signal<IChat[]>([]); // Señal para los debates del foro
+  readonly hilos = signal<IChat[]>([]);
 
   isProfesorOrAdmin = false;
 
+  // 🌟 NUEVA SEÑAL PARA GESTIONAR LOS 3 ESTADOS
+  readonly nivelAcceso = signal<'TOTAL' | 'LECTURA' | 'DENEGADO' | 'CARGANDO'>('CARGANDO');
   protected chatService = inject(ChatService);
   protected temaService = inject(TemaService);
   protected accountService = inject(AccountService);
   protected modalService = inject(NgbModal);
   protected cursoService = inject(CursoService);
   protected library = inject(FaIconLibrary);
+  protected router = inject(Router);
 
   constructor() {
-    // Registramos los iconos necesarios para el foro y la vista
-    this.library.addIcons(faComments, faCommentDots, faChevronRight, faGhost, faPlus, faHome, faBook, faUsers, faTrashAlt);
+    this.library.addIcons(
+      faComments,
+      faCommentDots,
+      faChevronRight,
+      faGhost,
+      faPlus,
+      faHome,
+      faBook,
+      faUsers,
+      faTrashAlt,
+      faLock,
+      faSearch,
+      faEye,
+    );
 
     effect(() => {
       const cursoActual = this.curso();
@@ -65,46 +83,68 @@ export class CursoDetail {
       if (!cursoActual?.id) {
         this.temas.set([]);
         this.hilos.set([]);
+        this.nivelAcceso.set('DENEGADO');
         return;
       }
 
-      // 1. Verificar permisos
+      // 1. Evaluar permisos y asignar nivel de acceso
       this.accountService.identity().subscribe(account => {
         if (account) {
           const isAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
           const isProfe = this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
-          this.isProfesorOrAdmin = isAdmin || (isProfe && cursoActual.profesor?.login === account.login);
+
+          if (isAdmin) {
+            this.nivelAcceso.set('TOTAL');
+            this.isProfesorOrAdmin = true;
+          } else if (isProfe) {
+            // Si es profe, verificamos si es SU curso
+            if (cursoActual.profesor?.login === account.login) {
+              this.nivelAcceso.set('TOTAL');
+              this.isProfesorOrAdmin = true;
+            } else {
+              this.nivelAcceso.set('LECTURA'); // Profe de cotilla
+              this.isProfesorOrAdmin = false; // Le quitamos botones de edición
+            }
+          } else {
+            this.isProfesorOrAdmin = false;
+            // Si es alumno, verificamos si está matriculado
+            const matriculado = cursoActual.alumnoses?.some(a => a.login === account.login) ?? false;
+            this.nivelAcceso.set(matriculado ? 'TOTAL' : 'DENEGADO');
+          }
+
+          // Solo cargamos los datos pesados si NO está denegado
+          if (this.nivelAcceso() !== 'DENEGADO') {
+            this.loadTemas(cursoActual.id);
+            this.loadForo(cursoActual.id);
+          }
         }
       });
-
-      // 2. Cargar Temas del curso
-      this.temaService
-        .query({
-          'cursoId.equals': cursoActual.id,
-          sort: ['orden,asc'],
-          size: 100,
-        })
-        .subscribe({
-          next: res => {
-            const temasOrdenados = (res.body ?? []).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-            this.temas.set(temasOrdenados);
-          },
-          error: () => this.temas.set([]),
-        });
-
-      // 3. Cargar Hilos del Foro (Chats) automáticamente
-      this.loadForo(cursoActual.id);
     });
+  }
+
+  loadTemas(cursoId: number): void {
+    this.temaService
+      .query({
+        'cursoId.equals': cursoId,
+        sort: ['orden,asc'],
+        size: 100,
+      })
+      .subscribe({
+        next: res => {
+          const temasOrdenados = (res.body ?? []).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+          this.temas.set(temasOrdenados);
+        },
+        error: () => this.temas.set([]),
+      });
   }
 
   loadForo(cursoId: number): void {
     this.chatService
       .query({
-        'cursoId.equals': cursoId, // ESTO es lo que evita que salgan los privados
+        'cursoId.equals': cursoId,
       })
       .subscribe({
         next: res => {
-          // Por seguridad extra, filtramos también en el front
           const soloHilosDeEsteCurso = (res.body ?? []).filter(h => h.curso?.id === cursoId);
           this.hilos.set(soloHilosDeEsteCurso);
         },
@@ -118,18 +158,18 @@ export class CursoDetail {
       backdrop: 'static',
       centered: true,
     });
-
     modalRef.componentInstance.curso = cursoAEditar;
-
     modalRef.closed.subscribe(reason => {
-      if (reason === 'saved') {
-        globalThis.location.reload();
-      }
+      if (reason === 'saved') globalThis.location.reload();
     });
   }
 
   previousState(): void {
     globalThis.history.back();
+  }
+
+  irAMatriculacion(): void {
+    this.router.navigate(['/cursos/disponibles']);
   }
 
   openAlumnosModal(content: any): void {
@@ -141,7 +181,6 @@ export class CursoDetail {
     if (!currentCurso?.id || !alumnoToRemove.id) return;
 
     if (confirm(`¿Estás seguro de que quieres expulsar a ${alumnoToRemove.login} del curso?`)) {
-      // Llamamos al nuevo endpoint específico del servidor (Cero riesgo de borrar temas)
       this.cursoService.expulsarAlumno(currentCurso.id, alumnoToRemove.id).subscribe({
         next() {
           globalThis.location.reload();

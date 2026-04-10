@@ -70,10 +70,10 @@ public class CursoService {
     }
 
     public Page<CursoDTO> findAllWithEagerRelationships(Pageable pageable) {
-        // cursoRepository devuelve Page<Curso>, y .map() lo convierte a Page<CursoDTO>
         return cursoRepository.findAllWithEagerRelationships(pageable).map(cursoMapper::toDto);
     }
 
+    // 🔥 DEJAMOS QUE DEVUELVA EL CURSO NORMALMENTE. EL FRONTEND SE ENCARGA DE FILTRAR LA VISTA.
     @Transactional(readOnly = true)
     public Optional<CursoDTO> findOne(Long id) {
         LOG.debug("Request to get Curso : {}", id);
@@ -116,9 +116,7 @@ public class CursoService {
     public Page<CursoDTO> findCursosDisponibles(Pageable pageable, String searchTerm) {
         LOG.debug("Request to get cursos disponibles con filtro de búsqueda");
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new RuntimeException("Usuario no autenticado"));
-
         String terminoSeguro = (searchTerm == null || searchTerm.trim().isEmpty()) ? "" : searchTerm;
-
         return cursoRepository.findCursosNoMatriculados(login, terminoSeguro, pageable).map(cursoMapper::toDto);
     }
 
