@@ -211,10 +211,14 @@
                       <!-- 1. Nombre del Alumno -->
                       <td class="fw-bold">{{ item.alumno.login }}</td>
                       <td>
-                        @if (item.entregado) {
-                          <span class="badge bg-success">Entregado</span>
+                        @let estado = item.entrega?.estado;
+
+                        @if (estado === 'CALIFICADO') {
+                          <span class="badge bg-primary"> <fa-icon icon="check-circle" class="me-1"></fa-icon> Calificado </span>
+                        } @else if (estado === 'ENTREGADO') {
+                          <span class="badge bg-success"> <fa-icon icon="file-upload" class="me-1"></fa-icon> Entregado </span>
                         } @else {
-                          <span class="badge bg-secondary">No entregado</span>
+                          <span class="badge bg-secondary"> <fa-icon icon="clock" class="me-1"></fa-icon> No entregado </span>
                         }
                       </td>
 
@@ -231,16 +235,16 @@
 
                       <!-- 4. Fecha -->
                       <td>
-                        @if (item.entrega?.fechaEntrega) {
-                          {{ item.entrega!.fechaEntrega | formatMediumDatetime }}
+                        @if (item.entrega?.fechaEntrega && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
+                          <span class="small">{{ item.entrega!.fechaEntrega | formatMediumDatetime }}</span>
                         } @else {
-                          <span class="text-muted">-</span>
+                          <span class="text-muted small fst-italic">Sin entrega</span>
                         }
                       </td>
 
                       <!-- 5. Archivo -->
                       <td>
-                        @if (item.entrega?.rutaArchivo) {
+                        @if (item.entrega?.rutaArchivo && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
                           <button
                             class="btn btn-sm btn-outline-success rounded-pill px-3"
                             (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
@@ -248,7 +252,7 @@
                             <fa-icon icon="download" class="me-1"></fa-icon> Descargar
                           </button>
                         } @else {
-                          <span class="text-muted">-</span>
+                          <span class="text-muted small"> <fa-icon icon="times-circle" class="me-1"></fa-icon> No hay archivo </span>
                         }
                       </td>
 

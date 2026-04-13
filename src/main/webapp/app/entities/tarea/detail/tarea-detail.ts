@@ -240,25 +240,39 @@ export class TareaDetail implements OnInit {
 
     this.isSavingCalificacion.set(true);
 
+    // Determinamos el nuevo estado basado en el JDL
+    let nuevoEstado = entrega.estado;
+    if (this.notaTemporal() !== null) {
+      nuevoEstado = EstadoEntrega.CALIFICADO;
+    } else if (!entrega.id) {
+      nuevoEstado = EstadoEntrega.PENDIENTE;
+    }
+
     const entregaActualizada: IEntrega = {
       ...entrega,
       nota: this.notaTemporal(),
       feedbackProfesor: this.feedbackTemporal(),
-      estado: EstadoEntrega.CALIFICADO,
+      estado: nuevoEstado,
     };
 
-    // IMPORTANTE: Si no tiene ID, usamos 'create', si lo tiene 'update'
+    // Usamos 'update' si tiene ID, 'create' si es nueva (as any para evitar error de tipos)
     const operacion = entregaActualizada.id
       ? this.entregaService.update(entregaActualizada)
-      : this.entregaService.create(entregaActualizada as any); // <--- Añade el 'as any'
+      : this.entregaService.create(entregaActualizada as any);
 
     operacion.subscribe({
       next: () => {
         this.isSavingCalificacion.set(false);
         modal.close();
-        if (this.tarea()?.id) this.cargarDatosProfesor(this.tarea()!.id);
+        const tareaId = this.tarea()?.id;
+        if (tareaId) {
+          this.cargarDatosProfesor(tareaId);
+        }
       },
-      error: () => this.isSavingCalificacion.set(false),
+      error: () => {
+        this.isSavingCalificacion.set(false);
+        alert('Hubo un error al intentar guardar la calificación.');
+      },
     });
   }
 

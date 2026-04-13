@@ -85,6 +85,12 @@ public class EntregaService {
     public EntregaDTO update(EntregaDTO entregaDTO) {
         LOG.debug("Request to update Entrega : {}", entregaDTO);
         Entrega entrega = entregaMapper.toEntity(entregaDTO);
+
+        // Si el DTO trae una nota, forzamos el estado a CALIFICADO usando el Enum del JDL
+        if (entregaDTO.getNota() != null) {
+            entrega.setEstado(com.app.campusvirtual.domain.enumeration.EstadoEntrega.CALIFICADO);
+        }
+
         entrega = entregaRepository.save(entrega);
         return entregaMapper.toDto(entrega);
     }
