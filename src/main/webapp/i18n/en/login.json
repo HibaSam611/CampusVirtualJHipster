@@ -1,7 +1,9 @@
 {
   "login": {
     "title": "Sign in",
+    "subtitle": "Sign in to access your campus",
     "form": {
+      "username.placeholder": "Your username",
       "password": "Password",
       "password.placeholder": "Your password",
       "rememberme": "Remember me",
