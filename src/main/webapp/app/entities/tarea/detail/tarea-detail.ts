@@ -207,35 +207,66 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  abrirModalCalificacion(entrega: IEntrega, modalContent: any): void {
-    this.entregaACalificar.set(entrega);
-    this.notaTemporal.set(entrega.nota ?? null);
-    this.feedbackTemporal.set(entrega.feedbackProfesor ?? null);
+  // Cambiamos el parámetro de 'IEntrega' a 'DashboardEntrega'
+  abrirModalCalificacion(item: DashboardEntrega, modalContent: any): void {
+    const tareaActual = this.tarea();
 
-    this.modalService.open(modalContent, { ariaLabelledBy: 'modal-calificacion', centered: true, backdrop: 'static', size: 'lg' });
+    if (item.entrega) {
+      // Si ya existe la entrega (con su ID)
+      this.entregaACalificar.set({ ...item.entrega });
+    } else {
+      // Si NO existe, creamos un objeto temporal con el ID del alumno
+      const nuevaEntregaVirtual: any = {
+        id: null,
+        alumno: item.alumno,
+        tarea: tareaActual,
+        estado: 'CALIFICADO', // o el que prefieras
+        fechaEntrega: dayjs(),
+        fechaInicio: dayjs(),
+        rutaArchivo: 'SIN_ARCHIVO_CALIFICACION_DIRECTA',
+      };
+      this.entregaACalificar.set(nuevaEntregaVirtual);
+    }
+
+    this.notaTemporal.set(this.entregaACalificar()?.nota ?? null);
+    this.feedbackTemporal.set(this.entregaACalificar()?.feedbackProfesor ?? null);
+
+    this.modalService.open(modalContent, { centered: true, backdrop: 'static', size: 'lg' });
   }
 
   guardarCalificacion(modal: any): void {
     const entrega = this.entregaACalificar();
-    if (!entrega?.id) return;
+    if (!entrega) return;
 
     this.isSavingCalificacion.set(true);
+
+    // Determinamos el nuevo estado basado en el JDL
+    let nuevoEstado = entrega.estado;
+    if (this.notaTemporal() !== null) {
+      nuevoEstado = EstadoEntrega.CALIFICADO;
+    } else if (!entrega.id) {
+      nuevoEstado = EstadoEntrega.PENDIENTE;
+    }
 
     const entregaActualizada: IEntrega = {
       ...entrega,
       nota: this.notaTemporal(),
       feedbackProfesor: this.feedbackTemporal(),
-      estado: this.notaTemporal() !== null ? EstadoEntrega.CALIFICADO : entrega.estado,
+      estado: nuevoEstado,
     };
 
-    this.entregaService.update(entregaActualizada).subscribe({
+    // Usamos 'update' si tiene ID, 'create' si es nueva (as any para evitar error de tipos)
+    const operacion = entregaActualizada.id
+      ? this.entregaService.update(entregaActualizada)
+      : this.entregaService.create(entregaActualizada as any);
+
+    operacion.subscribe({
       next: () => {
         this.isSavingCalificacion.set(false);
         modal.close();
-
-        const tareaActual = this.tarea();
-        if (tareaActual?.id) {
-          this.cargarDatosProfesor(tareaActual.id);
+        const tareaId = this.tarea()?.id;
+        if (tareaId) {
+          this.cargarDatosProfesor(tareaId);
         }
       },
       error: () => {

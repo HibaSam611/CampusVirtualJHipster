@@ -39,12 +39,41 @@ public class EntregaService {
      */
     public EntregaDTO save(EntregaDTO entregaDTO) {
         LOG.debug("Request to save Entrega : {}", entregaDTO);
+
+        // 1. LÓGICA ANTI-DUPLICADOS
+        // Si no viene ID, comprobamos si ya existe una entrega para este alumno y tarea
+        if (entregaDTO.getId() == null && entregaDTO.getAlumno() != null && entregaDTO.getTarea() != null) {
+            Optional<Entrega> entregaExistente = entregaRepository.findOneByAlumnoIdAndTareaId(
+                entregaDTO.getAlumno().getId(),
+                entregaDTO.getTarea().getId()
+            );
+
+            if (entregaExistente.isPresent()) {
+                LOG.debug("Ya existe una entrega, actualizando la existente en lugar de crear una nueva");
+                entregaDTO.setId(entregaExistente.get().getId());
+                return this.update(entregaDTO);
+            }
+        }
+
         Entrega entrega = entregaMapper.toEntity(entregaDTO);
 
-        // ✅ Siempre asignamos el alumno logueado, ignoramos lo que mande el frontend
-        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new RuntimeException("Usuario no autenticado"));
-        User alumno = userRepository.findOneByLogin(login).orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + login));
-        entrega.setAlumno(alumno);
+        // 2. LÓGICA DE ASIGNACIÓN DE USUARIO
+        String loginActivo = SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new RuntimeException("No auth"));
+
+        // Si el que guarda es PROFE y el DTO trae un alumno, respetamos ese alumno
+        if (
+            (SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR") || SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) &&
+            entregaDTO.getAlumno() != null
+        ) {
+            User alumnoReal = userRepository
+                .findById(entregaDTO.getAlumno().getId())
+                .orElseThrow(() -> new RuntimeException("Alumno no encontrado"));
+            entrega.setAlumno(alumnoReal);
+        } else {
+            // Si es un alumno entregando su tarea, forzamos su propio usuario
+            User alumnoSess = userRepository.findOneByLogin(loginActivo).orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            entrega.setAlumno(alumnoSess);
+        }
 
         entrega = entregaRepository.save(entrega);
         return entregaMapper.toDto(entrega);
@@ -56,6 +85,12 @@ public class EntregaService {
     public EntregaDTO update(EntregaDTO entregaDTO) {
         LOG.debug("Request to update Entrega : {}", entregaDTO);
         Entrega entrega = entregaMapper.toEntity(entregaDTO);
+
+        // Si el DTO trae una nota, forzamos el estado a CALIFICADO usando el Enum del JDL
+        if (entregaDTO.getNota() != null) {
+            entrega.setEstado(com.app.campusvirtual.domain.enumeration.EstadoEntrega.CALIFICADO);
+        }
+
         entrega = entregaRepository.save(entrega);
         return entregaMapper.toDto(entrega);
     }
