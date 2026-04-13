@@ -52,6 +52,7 @@ public class CalificacionService {
      */
     private CalificacionTareaDTO mapToTareaDTO(Entrega entrega) {
         CalificacionTareaDTO dto = new CalificacionTareaDTO();
+        dto.setTareaId(entrega.getTarea().getId());
         dto.setTituloTarea(entrega.getTarea().getTitulo());
         dto.setNota(entrega.getNota());
         dto.setEstado(entrega.getEstado().toString());
