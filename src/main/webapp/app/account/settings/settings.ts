@@ -61,15 +61,18 @@ export default class Settings implements OnInit {
       next: () => {
         this.success.set(true);
 
-        this.accountService.authenticate(account);
+        this.accountService.identity(true).subscribe(updatedAccount => {
+          if (updatedAccount) {
+            this.accountService.authenticate(updatedAccount);
 
-        if (account.langKey !== this.translateService.getCurrentLang()) {
-          this.translateService.use(account.langKey);
-        }
+            // Comprobamos si ha cambiado el idioma para aplicarlo
+            if (updatedAccount.langKey !== this.translateService.getCurrentLang()) {
+              this.translateService.use(updatedAccount.langKey);
+            }
+          }
+        });
       },
-      error() {
-        // Handled by interceptor.
-      },
+      error() {},
     });
   }
 }
