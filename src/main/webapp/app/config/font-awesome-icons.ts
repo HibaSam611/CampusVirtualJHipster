@@ -97,6 +97,10 @@ import {
   faPaperPlane,
   faCalendarPlus,
   faUserEdit,
+  faUserGraduate,
+  faListUl,
+  faSearchMinus,
+  faSearchPlus,
   // jhipster-needle-add-icon-import
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -200,5 +204,9 @@ export const fontAwesomeIcons = [
   faPaperPlane,
   faCalendarPlus,
   faUserEdit,
+  faUserGraduate,
+  faListUl,
+  faSearchMinus,
+  faSearchPlus,
   // jhipster-needle-add-icon-import
 ];

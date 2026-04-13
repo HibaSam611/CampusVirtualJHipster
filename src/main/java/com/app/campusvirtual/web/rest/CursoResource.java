@@ -144,13 +144,23 @@ public class CursoResource {
 
     @GetMapping("/alumnos-disponibles")
     @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR')")
-    public ResponseEntity<List<com.app.campusvirtual.service.dto.UserDTO>> getAlumnosDisponibles() {
-        LOG.debug("REST request to get Alumnos disponibles");
+    public ResponseEntity<List<com.app.campusvirtual.service.dto.UserDTO>> getAlumnosDisponibles(
+        @RequestParam(value = "login.contains", required = false) String login
+    ) {
+        LOG.debug("REST request to get Alumnos disponibles filtrando por: {}", login);
+
         List<com.app.campusvirtual.service.dto.UserDTO> alumnos = userRepository
             .findAllAlumnosDisponibles()
             .stream()
             .map(com.app.campusvirtual.service.dto.UserDTO::new)
+            .filter(userDTO -> {
+                if (login == null || login.isBlank()) {
+                    return true;
+                }
+                return userDTO.getLogin().toLowerCase().contains(login.toLowerCase());
+            })
             .toList();
+
         return ResponseEntity.ok().body(alumnos);
     }
 
