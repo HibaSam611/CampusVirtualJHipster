@@ -111,10 +111,26 @@ export class CursoDetail {
           if (this.nivelAcceso() !== 'DENEGADO') {
             this.loadTemas(cursoActual.id);
             this.loadForo(cursoActual.id);
+
+            // 🔥 CHIVATO INTELIGENTE: Diferenciamos entre Profe y Alumno
+            if (isProfe) {
+              this.guardarCursoReciente(cursoActual.id, 'recent_courses_profe');
+            } else if (!isAdmin) {
+              this.guardarCursoReciente(cursoActual.id, 'recent_courses_alumno');
+            }
           }
         }
       });
     });
+  }
+
+  // 🔥 Solo dejamos la función inteligente y borramos la otra
+  private guardarCursoReciente(cursoId: number, key: string): void {
+    let recents: number[] = JSON.parse(localStorage.getItem(key) || '[]');
+    recents = recents.filter(id => id !== cursoId);
+    recents.unshift(cursoId);
+    recents = recents.slice(0, 3);
+    localStorage.setItem(key, JSON.stringify(recents));
   }
 
   loadTemas(cursoId: number): void {
@@ -137,7 +153,6 @@ export class CursoDetail {
     });
   }
 
-  // 🔥 AQUÍ ESTÁ EL CAMBIO DE RUTA
   irAMatriculacion(): void {
     this.router.navigate(['/cursos/otros-cursos']);
   }
