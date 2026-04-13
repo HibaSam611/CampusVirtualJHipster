@@ -42,19 +42,17 @@ export class CursoUpdate implements OnInit {
 
   readonly isSaving = signal(false);
 
-  // 🌟 VARIABLES PARA LAS LISTAS DE USUARIOS
   profesoresCollection = signal<IUser[]>([]);
   alumnosCollection = signal<IUser[]>([]);
   textoBusquedaAlumnos = signal('');
+  alumnosSeleccionadosVista: IUser[] = [];
 
-  // 🌟 COMPUTADO PARA EL BUSCADOR EN TIEMPO REAL
   alumnosFiltrados = computed(() => {
-    const texto = this.textoBusquedaAlumnos().toLowerCase();
+    const texto = this.textoBusquedaAlumnos().toLowerCase().trim();
     if (!texto) return this.alumnosCollection();
     return this.alumnosCollection().filter(a => a.login?.toLowerCase().includes(texto));
   });
 
-  // 🌟 INYECCIÓN DE DEPENDENCIAS
   protected activeModal = inject(NgbActiveModal);
   protected cursoService = inject(CursoService);
   protected cursoFormService = inject(CursoFormService);
@@ -70,15 +68,39 @@ export class CursoUpdate implements OnInit {
   ngOnInit(): void {
     if (this.curso) {
       this.updateForm(this.curso);
+      this.alumnosSeleccionadosVista = [...(this.curso.alumnoses ?? [])];
     } else {
-      // Formateamos Dayjs a string para que el FormControl no de error en navegadores
       this.editForm.patchValue({
         fechaCreacion: dayjs().format('YYYY-MM-DDTHH:mm'),
+        alumnoses: [],
       });
     }
 
     this.configurePublicoPrivadoBehavior();
     this.loadRelationshipsOptions();
+  }
+
+  onBuscarAlumno(event: Event): void {
+    const texto = (event.target as HTMLInputElement).value;
+    this.textoBusquedaAlumnos.set(texto);
+  }
+
+  estaMatriculado(alumnoId: number): boolean {
+    return this.alumnosSeleccionadosVista.some(a => a.id === alumnoId);
+  }
+
+  seleccionarAlumno(alumno: IUser): void {
+    if (!this.estaMatriculado(alumno.id)) {
+      this.alumnosSeleccionadosVista.push(alumno);
+      const currentAlumnos = this.editForm.get('alumnoses')?.value ?? [];
+      this.editForm.get('alumnoses')?.setValue([...currentAlumnos, alumno]);
+    }
+  }
+
+  quitarAlumno(alumnoId: number): void {
+    this.alumnosSeleccionadosVista = this.alumnosSeleccionadosVista.filter(a => a.id !== alumnoId);
+    const currentAlumnos = this.editForm.get('alumnoses')?.value ?? [];
+    this.editForm.get('alumnoses')?.setValue(currentAlumnos.filter((a: IUser) => a.id !== alumnoId));
   }
 
   cancel(): void {
@@ -118,22 +140,16 @@ export class CursoUpdate implements OnInit {
     this.activeModal.close('saved');
   }
 
-  protected onSaveError(): void {
-    // Aquí puedes meter una alerta si quieres que avise de fallo al guardar
-  }
+  protected onSaveError(): void {}
 
   protected updateForm(curso: ICurso): void {
     this.cursoFormService.resetForm(this.editForm, curso);
   }
 
-  // 🌟 AQUÍ ESTÁ LA MAGIA: Llamadas directas a los endpoints filtrados
   protected loadRelationshipsOptions(): void {
-    // 1. Cargar Profesores
     const urlProfes = this.applicationConfigService.getEndpointFor('api/cursos/profesores-disponibles');
     this.http.get<IUser[]>(urlProfes).subscribe(profes => {
       this.profesoresCollection.set(this.userService.addUserToCollectionIfMissing<IUser>(profes, this.curso?.profesor));
-
-      // Autoseleccionar si el que crea el curso es un profesor
       if (!this.curso?.id) {
         this.accountService.identity().subscribe(account => {
           if (account && !this.editForm.get('profesor')?.value) {
@@ -146,14 +162,12 @@ export class CursoUpdate implements OnInit {
       }
     });
 
-    // 2. Cargar Alumnos
     const urlAlumnos = this.applicationConfigService.getEndpointFor('api/cursos/alumnos-disponibles');
     this.http.get<IUser[]>(urlAlumnos).subscribe(alumnos => {
       this.alumnosCollection.set(this.userService.addUserToCollectionIfMissing<IUser>(alumnos, ...(this.curso?.alumnoses ?? [])));
     });
   }
 
-  // 🌟 UTILIDAD PARA LA VISTA HTML
   isProfesorOnly(): boolean {
     return this.accountService.hasAnyAuthority(['ROLE_PROFESOR']) && !this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
   }
