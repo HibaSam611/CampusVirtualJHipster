@@ -128,11 +128,16 @@
     @if (account) {
       <div class="user-profile-link d-flex align-items-center p-2 rounded-3" (click)="toggleProfileMenu()" style="cursor: pointer">
         <div
-          class="profile-img bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold text-uppercase"
+          class="profile-img bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold text-uppercase overflow-hidden"
           style="width: 36px; height: 36px"
         >
-          {{ account.login.charAt(0) }}
+          @if (account.imageUrl) {
+            <img [src]="account.imageUrl" alt="Profile" style="width: 100%; height: 100%; object-fit: cover" />
+          } @else {
+            {{ account.login.charAt(0) }}
+          }
         </div>
+
         <div class="user-info ms-3 overflow-hidden">
           <strong class="d-block text-dark lh-1 text-truncate">{{ account.login }}</strong>
           <small class="text-muted text-truncate">{{ getRol() | translate }}</small>

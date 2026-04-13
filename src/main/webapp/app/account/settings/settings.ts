@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core'; // Añadido ChangeDetectorRef
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -14,6 +15,7 @@ const initialAccount: Account = {} as Account;
 
 @Component({
   selector: 'jhi-settings',
+  standalone: true,
   imports: [TranslateDirective, TranslateModule, FindLanguageFromKeyPipe, AlertError, ReactiveFormsModule, FaIconComponent],
   templateUrl: './settings.html',
 })
@@ -44,13 +46,34 @@ export default class Settings implements OnInit {
 
   private readonly accountService = inject(AccountService);
   private readonly translateService = inject(TranslateService);
+  private readonly http = inject(HttpClient);
+  private readonly cdr = inject(ChangeDetectorRef); // Inyectamos el detector de cambios
 
   ngOnInit(): void {
     this.accountService.identity().subscribe(account => {
       if (account) {
         this.settingsForm.patchValue(account);
+        this.cdr.detectChanges(); // Forzamos detección de cambios tras cargar los datos
       }
     });
+  }
+
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      this.http.post<{ url: string }>('/api/account/upload-avatar', formData).subscribe({
+        next: res => {
+          this.settingsForm.patchValue({
+            imageUrl: res.url,
+          });
+          this.cdr.detectChanges(); // Forzamos detección para que la vista refleje la nueva imagen inmediatamente
+        },
+        error: () => alert('Hubo un error al subir la imagen. Por favor, inténtalo de nuevo.'),
+      });
+    }
   }
 
   save(): void {
@@ -65,10 +88,10 @@ export default class Settings implements OnInit {
           if (updatedAccount) {
             this.accountService.authenticate(updatedAccount);
 
-            // Comprobamos si ha cambiado el idioma para aplicarlo
             if (updatedAccount.langKey !== this.translateService.getCurrentLang()) {
               this.translateService.use(updatedAccount.langKey);
             }
+            this.cdr.detectChanges(); // Aseguramos que los mensajes de éxito se muestren sin problemas
           }
         });
       },
