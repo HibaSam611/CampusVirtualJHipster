@@ -1,7 +1,3 @@
-/* eslint-disable no-console */
-/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/member-ordering */
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +15,7 @@ import { TranslateDirective } from 'app/shared/language';
 import { FormatMediumDatetimePipe } from 'app/shared/date';
 
 export interface ICalificacionTarea {
+  tareaId?: number;
   tituloTarea: string;
   nota: number | null;
   estado: string;
@@ -72,7 +69,6 @@ export class Calificaciones implements OnInit {
     const esAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
     const esAlumno = this.accountService.hasAnyAuthority(['ROLE_USER']) && !esProfe && !esAdmin;
 
-    // Si es alumno usamos el nuevo endpoint, si no, el de cursos
     const endpoint = esAlumno ? 'api/cursos/mi-mochila' : 'api/cursos';
     const url = this.applicationConfigService.getEndpointFor(endpoint);
 
@@ -90,14 +86,9 @@ export class Calificaciones implements OnInit {
           if (esAdmin) {
             this.cursos.set(res);
           } else if (esProfe) {
-            // Filtramos cursos donde yo soy el profesor
             const misCursosProfe = res.filter(curso => curso.profesor?.login === miLogin || curso.usuario?.login === miLogin);
             this.cursos.set(misCursosProfe);
           } else if (esAlumno) {
-            // En mi-mochila normalmente ya vienen solo TUS cursos,
-            // pero si viniera la lista de matrículas, mapeamos para sacar el curso
-            // Asumiendo que res es una lista de Cursos. Si es lista de Matrículas, usa:
-            // res.map(m => m.curso)
             this.cursos.set(res);
           }
         });
@@ -105,6 +96,7 @@ export class Calificaciones implements OnInit {
       error: err => console.error('Error cargando datos:', err),
     });
   }
+
   seleccionarCurso(curso: any): void {
     this.cursoSeleccionado.set(curso);
 

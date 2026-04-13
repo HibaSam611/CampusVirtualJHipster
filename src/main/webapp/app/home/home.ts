@@ -6,7 +6,7 @@ import { HttpResponse } from '@angular/common/http';
 
 import { TranslateModule } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap'; // Importado para los modales
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import dayjs from 'dayjs/esm';
 
 import { AccountService } from 'app/core/auth/account.service';
@@ -22,7 +22,6 @@ import { ITarea } from 'app/entities/tarea/tarea.model';
 import { IEntrega } from 'app/entities/entrega/entrega.model';
 import { UserManagementService } from 'app/entities/admin/user-management/service/user-management.service';
 
-// Importamos los componentes de los modales
 import { UserManagementUpdate } from 'app/entities/admin/user-management/update/user-management-update';
 import { CursoUpdate } from 'app/entities/curso/update/curso-update';
 
@@ -37,7 +36,7 @@ export default class Home implements OnInit {
   public readonly account = inject(AccountService).account;
 
   private readonly router = inject(Router);
-  private readonly modalService = inject(NgbModal); // Inyectado
+  private readonly modalService = inject(NgbModal);
   private readonly accountService = inject(AccountService);
   private readonly cursoService = inject(CursoService);
   private readonly tareaService = inject(TareaService);
@@ -71,52 +70,25 @@ export default class Home implements OnInit {
     });
   }
 
-  /**
-   * Abre el modal de creación de usuario directamente desde las acciones rápidas
-   */
   openUpdateModal(): void {
-    const modalRef = this.modalService.open(UserManagementUpdate, {
-      size: 'lg',
-      backdrop: 'static',
-      centered: true,
-    });
-
-    // Al cerrar el modal, si se guardó, refrescamos los contadores de Admin
+    const modalRef = this.modalService.open(UserManagementUpdate, { size: 'lg', backdrop: 'static', centered: true });
     modalRef.closed.subscribe(reason => {
-      if (reason === 'saved') {
-        this.cargarDatosAdmin();
-      }
+      if (reason === 'saved') this.cargarDatosAdmin();
     });
   }
 
-  /**
-   * Abre el modal de creación de curso desde las acciones rápidas
-   */
   openNuevoCursoModal(): void {
-    const modalRef = this.modalService.open(CursoUpdate, {
-      size: 'lg',
-      backdrop: 'static',
-      centered: true,
-    });
-
-    // Al cerrar el modal, si se guardó, refrescamos la lista de cursos del dashboard
+    const modalRef = this.modalService.open(CursoUpdate, { size: 'lg', backdrop: 'static', centered: true });
     modalRef.closed.subscribe(reason => {
-      if (reason === 'saved') {
-        this.cargarDatosAdmin();
-      }
+      if (reason === 'saved') this.cargarDatosAdmin();
     });
   }
 
   private cargarDatosDashboard(): void {
     this.isLoading.set(true);
-
-    if (this.isAdmin()) {
-      this.cargarDatosAdmin();
-    } else if (this.isProfesor()) {
-      this.cargarDatosProfesor();
-    } else if (this.isAlumno()) {
-      this.cargarDatosAlumno();
-    }
+    if (this.isAdmin()) this.cargarDatosAdmin();
+    else if (this.isProfesor()) this.cargarDatosProfesor();
+    else if (this.isAlumno()) this.cargarDatosAlumno();
   }
 
   private cargarDatosAdmin(): void {
@@ -137,21 +109,45 @@ export default class Home implements OnInit {
   }
 
   private cargarDatosAlumno(): void {
+    // Pedimos TODOS los cursos de la mochila (le ponemos size 100 por asegurar)
     this.cursoService.getMiMochila({ size: 100, sort: ['id,desc'] }).subscribe({
       next: resCursos => {
-        const misCursos = resCursos.body ?? [];
-        this.misCursosAlumno.set(misCursos.slice(0, 3));
-        const misCursosIds = misCursos.map(c => c.id);
+        const todosMisCursos = resCursos.body ?? [];
 
-        if (misCursosIds.length === 0) {
+        // 🔥 1. ENFOQUE HÍBRIDO PARA EL ALUMNO
+        const recents: number[] = JSON.parse(localStorage.getItem('recent_courses_alumno') || '[]');
+        const cursosHibridos: ICurso[] = [];
+
+        // Metemos primero los recientes que coincidan
+        for (const id of recents) {
+          const c = todosMisCursos.find(curso => curso.id === id);
+          if (c) cursosHibridos.push(c);
+        }
+
+        // Rellenamos hasta llegar a 3 con el resto
+        for (const curso of todosMisCursos) {
+          if (cursosHibridos.length >= 3) break;
+          if (!cursosHibridos.some(c => c.id === curso.id)) {
+            cursosHibridos.push(curso);
+          }
+        }
+
+        // 2. Pintamos en pantalla SOLO los 3 híbridos
+        this.misCursosAlumno.set(cursosHibridos);
+
+        // 3. ATENCIÓN: Para las tareas usamos TODOS mis cursos (no solo los 3 de portada)
+        const todosMisCursosIds = todosMisCursos.map(c => c.id);
+
+        if (todosMisCursosIds.length === 0) {
           this.isLoading.set(false);
           return;
         }
 
+        // Cargamos los temas y luego las tareas activas de TODOS mis cursos
         this.temaService.query({ size: 500 }).subscribe({
           next: resTemas => {
             const todosLosTemas = resTemas.body ?? [];
-            const misTemasIds = todosLosTemas.filter(tema => tema.curso && misCursosIds.includes(tema.curso.id)).map(tema => tema.id);
+            const misTemasIds = todosLosTemas.filter(tema => tema.curso && todosMisCursosIds.includes(tema.curso.id)).map(tema => tema.id);
 
             this.tareaService.query({ size: 100, sort: ['fechaLimite,asc'], eagerload: true }).subscribe({
               next: resTareas => {
@@ -188,9 +184,34 @@ export default class Home implements OnInit {
     });
   }
 
+  // 🔥 AQUÍ ESTÁ EL ENFOQUE HÍBRIDO
   private cargarDatosProfesor(): void {
-    this.cursoService.queryMisCursos({ size: 4, sort: ['id,desc'] }).subscribe({
-      next: (res: HttpResponse<ICurso[]>) => this.misCursosProfesor.set(res.body ?? []),
+    // Pedimos hasta 50 cursos a la BD para tener un buen catálogo donde buscar
+    this.cursoService.queryMisCursos({ size: 50, sort: ['id,desc'] }).subscribe({
+      next: (res: HttpResponse<ICurso[]>) => {
+        const todosMisCursos = res.body ?? [];
+
+        // 1. Leemos los IDs recientes de la memoria
+        const recents: number[] = JSON.parse(localStorage.getItem('recent_courses_profe') || '[]');
+
+        // 2. Extraemos los cursos que coincidan con esos IDs
+        const cursosHibridos: ICurso[] = [];
+        for (const id of recents) {
+          const c = todosMisCursos.find(curso => curso.id === id);
+          if (c) cursosHibridos.push(c);
+        }
+
+        // 3. Rellenamos los huecos restantes hasta llegar a 3 con los cursos normales
+        for (const curso of todosMisCursos) {
+          if (cursosHibridos.length >= 3) break;
+          // Si el curso no estaba ya en la lista híbrida, lo metemos
+          if (!cursosHibridos.some(c => c.id === curso.id)) {
+            cursosHibridos.push(curso);
+          }
+        }
+
+        this.misCursosProfesor.set(cursosHibridos);
+      },
     });
 
     this.entregaService.query({ 'estado.equals': 'ENTREGADO', eagerload: true, size: 5, sort: ['fechaEntrega,asc'] }).subscribe({
@@ -210,15 +231,12 @@ export default class Home implements OnInit {
   login(): void {
     this.router.navigate(['/login']);
   }
-
   isAdmin(): boolean {
     return this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
   }
-
   isProfesor(): boolean {
     return this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
   }
-
   isAlumno(): boolean {
     return !this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
   }
