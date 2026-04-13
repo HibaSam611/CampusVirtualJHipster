@@ -233,7 +233,7 @@
         <div class="d-flex justify-content-between align-items-end mb-3">
           <h3 class="fw-bold text-dark mb-0">
             <fa-icon icon="book-open" class="text-primary me-2"></fa-icon>
-            <span jhiTranslate="home.dashboard.student.title">Continuar estudiando</span>
+            <span jhiTranslate="home.dashboard.student.title">Tus Cursos Recientes</span>
           </h3>
           <a
             routerLink="/cursos/mis-cursos"
@@ -385,10 +385,14 @@
       <div class="container mt-5">
         <div class="row g-4">
           <div class="col-lg-8">
-            <h4 class="fw-bold text-dark mb-4">
-              <fa-icon icon="chalkboard-teacher" class="text-primary me-2"></fa-icon>
-              <span jhiTranslate="home.dashboard.teacher.title">Tus Cursos</span>
-            </h4>
+            <div class="d-flex justify-content-between align-items-end mb-4">
+              <h4 class="fw-bold text-dark mb-0">
+                <fa-icon icon="chalkboard-teacher" class="text-primary me-2"></fa-icon>
+                <span jhiTranslate="home.dashboard.teacher.title">Tus Cursos Recientes</span>
+              </h4>
+              <a routerLink="/cursos/mis-cursos" class="text-decoration-none fw-bold small text-primary">Ver todos →</a>
+            </div>
+
             <div class="row g-4 mb-5">
               @if (misCursosProfesor().length > 0) {
                 @for (curso of misCursosProfesor(); track curso.id) {
