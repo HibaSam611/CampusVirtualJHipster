@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-
-import { TranslateModule } from '@ngx-translate/core';
+import { RouterModule } from '@angular/router'; // Importación necesaria para routerLink
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AlertError } from 'app/shared/alert/alert-error';
 import { TranslateDirective } from 'app/shared/language';
@@ -10,7 +11,15 @@ import { PasswordResetInitService } from './password-reset-init.service';
 
 @Component({
   selector: 'jhi-password-reset-init',
-  imports: [TranslateDirective, TranslateModule, AlertError, ReactiveFormsModule],
+  standalone: true,
+  imports: [
+    TranslateDirective,
+    TranslateModule,
+    FontAwesomeModule,
+    AlertError,
+    ReactiveFormsModule,
+    RouterModule, // Añadido aquí
+  ],
   templateUrl: './password-reset-init.html',
 })
 export default class PasswordResetInit implements AfterViewInit {
@@ -21,6 +30,7 @@ export default class PasswordResetInit implements AfterViewInit {
 
   private readonly passwordResetInitService = inject(PasswordResetInitService);
   private readonly fb = inject(FormBuilder);
+  private readonly translateService = inject(TranslateService); // Corregida la inyección
 
   constructor() {
     this.resetRequestForm = this.fb.group({
@@ -30,6 +40,14 @@ export default class PasswordResetInit implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.email().nativeElement.focus();
+  }
+
+  get idiomaActual(): string {
+    return this.translateService.currentLang ?? 'es';
+  }
+
+  cambiarIdioma(idioma: string): void {
+    this.translateService.use(idioma);
   }
 
   requestReset(): void {
