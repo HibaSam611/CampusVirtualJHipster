@@ -85,7 +85,8 @@
         <thead class="table-light">
           <tr>
             <th class="ps-3" jhiTranslate="global.calificaciones.table.task">Tarea</th>
-            <th class="text-end pe-3" jhiTranslate="global.calificaciones.table.grade">Nota</th>
+            <th class="text-center" jhiTranslate="global.calificaciones.table.grade">Nota</th>
+            <th class="text-end pe-3">Acción</th>
           </tr>
         </thead>
         <tbody>
@@ -95,8 +96,18 @@
                 <div class="fw-bold">{{ t.tituloTarea }}</div>
                 <small class="text-muted">{{ t.estado }}</small>
               </td>
-              <td class="text-end pe-3 fw-bold fs-5">
+              <td class="text-center fw-bold fs-5">
                 {{ t.nota !== null ? (t.nota | number: '1.1-1') : ('global.calificaciones.noGrade' | translate) }}
+              </td>
+              <td class="text-end pe-3">
+                @if (t.tareaId) {
+                  <a
+                    [routerLink]="['/tarea', t.tareaId, 'view']"
+                    class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm fw-bold"
+                  >
+                    <fa-icon icon="eye" class="me-1"></fa-icon> <span class="d-none d-sm-inline">Ver Tarea</span>
+                  </a>
+                }
               </td>
             </tr>
           }

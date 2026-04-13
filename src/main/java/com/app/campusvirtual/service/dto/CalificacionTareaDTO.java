@@ -9,6 +9,7 @@ public class CalificacionTareaDTO implements Serializable {
     private Double nota;
     private String estado;
     private Instant fechaEntrega;
+    private Long tareaId;
 
     // Getters y Setters
     public String getTituloTarea() {
@@ -41,5 +42,13 @@ public class CalificacionTareaDTO implements Serializable {
 
     public void setFechaEntrega(Instant fechaEntrega) {
         this.fechaEntrega = fechaEntrega;
+    }
+
+    public Long getTareaId() {
+        return tareaId;
+    }
+
+    public void setTareaId(Long tareaId) {
+        this.tareaId = tareaId;
     }
 }
