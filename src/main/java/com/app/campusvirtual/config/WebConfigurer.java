@@ -18,13 +18,15 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import tech.jhipster.config.JHipsterProperties;
 
 /**
  * Configuration of web application with Servlet 3.0 APIs.
  */
 @Configuration
-public class WebConfigurer implements ServletContextInitializer, WebServerFactoryCustomizer<WebServerFactory> {
+public class WebConfigurer implements ServletContextInitializer, WebServerFactoryCustomizer<WebServerFactory>, WebMvcConfigurer {
 
     private static final Logger LOG = LoggerFactory.getLogger(WebConfigurer.class);
 
@@ -78,6 +80,15 @@ public class WebConfigurer implements ServletContextInitializer, WebServerFactor
             return "";
         }
         return extractedPath.substring(0, extractionEndIndex);
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Mapeamos la URL lógica a la ruta física real en tu disco
+        // He añadido la subcarpeta 'uploads/' que mencionaste
+        registry.addResourceHandler("/api/content/fotos-perfil/**").addResourceLocations("file:uploads/fotosPerfil/").setCachePeriod(0); // Para que los cambios de foto se vean al instante sin caché
+
+        LOG.info("Recursos estáticos configurados: /api/content/fotos-perfil/** -> file:uploads/fotosPerfil/");
     }
 
     @Bean

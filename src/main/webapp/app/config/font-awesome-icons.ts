@@ -101,7 +101,7 @@ import {
   faListUl,
   faSearchMinus,
   faSearchPlus,
-  // jhipster-needle-add-icon-import
+  faCamera,
 } from '@fortawesome/free-solid-svg-icons';
 
 export const fontAwesomeIcons = [
@@ -208,5 +208,5 @@ export const fontAwesomeIcons = [
   faListUl,
   faSearchMinus,
   faSearchPlus,
-  // jhipster-needle-add-icon-import
+  faCamera,
 ];
