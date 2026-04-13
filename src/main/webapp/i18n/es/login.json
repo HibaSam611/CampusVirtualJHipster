@@ -1,7 +1,9 @@
 {
   "login": {
     "title": "Iniciar la sesión",
+    "subtitle": "Inicia sesión para acceder a tu campus",
     "form": {
+      "username.placeholder": "Tu usuario",
       "password": "Contraseña",
       "password.placeholder": "Su contraseña",
       "rememberme": "Iniciar la sesión automáticamente",
