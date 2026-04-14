@@ -6,6 +6,7 @@ import { TareaService } from 'app/entities/tarea/service/tarea.service';
 import { MaterialService } from 'app/entities/material/service/material.service';
 import { EntregaService } from 'app/entities/entrega/service/entrega.service';
 import { MensajeService } from 'app/entities/mensaje/service/mensaje.service';
+import { Router } from '@angular/router';
 
 export interface Notificacion {
   id: string;
@@ -32,6 +33,7 @@ export class NotificacionService {
   private readonly materialService = inject(MaterialService);
   private readonly entregaService = inject(EntregaService);
   private readonly mensajeService = inject(MensajeService);
+  private readonly router = inject(Router);
 
   constructor() {
     this.cargarNotificaciones();
@@ -58,107 +60,51 @@ export class NotificacionService {
     this.notificaciones.set([]);
 
     // ==========================================
-    // 1. CHATS Y NUEVOS MENSAJES (LA LÓGICA DEFINITIVA)
+    // 1. CHATS, AVISOS Y FOROS
     // ==========================================
-    this.chatService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(resChats => {
-      const misChats = resChats.body ?? [];
-      const mapaChats = new Map<number, any>();
-      misChats.forEach(c => {
-        if (c.id) mapaChats.set(c.id, c);
-      });
+    this.chatService.query({ eagerload: true, size: 100, sort: ['id,desc'] }).subscribe({
+      next: res => {
+        const todosLosChats = res.body ?? [];
+        const nuevasChats: Notificacion[] = [];
 
-      // 🔥 EL TRUCO: Pedimos los últimos mensajes directamente al servidor
-      this.mensajeService.query({ size: 100, sort: ['id,desc'] }).subscribe(resMsgs => {
-        const ultimosMensajes = resMsgs.body ?? [];
-        const nuevasNotis: Notificacion[] = [];
-
-        // Usamos un Set para no saturar al usuario con 5 notificaciones si hay 5 mensajes seguidos
-        const chatsYaNotificados = new Set<number>();
-
-        ultimosMensajes.forEach((msg: any) => {
-          if (!msg.id || !msg.chat?.id) return;
-          const chatId = msg.chat.id;
-
-          // 1. Si el mensaje no es de mis salas, lo ignoro
-          if (!mapaChats.has(chatId)) return;
-          const chat = mapaChats.get(chatId);
-
-          // 2. Si el mensaje lo escribí yo, lo ignoro
-          const autorMsg = msg.autor?.login || msg.user?.login;
-          if (autorMsg === loginActual) return;
-
-          // 3. Si ya he notificado este chat en esta pasada, paso al siguiente
-          if (chatsYaNotificados.has(chatId)) return;
-
-          // 4. Creamos un ID único e imbatible basado en el ID del MENSAJE
-          const notiId = `msg-${chatId}-${msg.id}`;
-          if (leidosLocal.includes(notiId)) return;
+        todosLosChats.forEach(chat => {
+          if (!chat.id) return;
 
           const isAviso = chat.nombre?.startsWith('[AVISO]');
           const isPrivado = chat.usuarioses && chat.usuarioses.length > 0;
           const isForo = !isAviso && !isPrivado;
 
-          chatsYaNotificados.add(chatId);
+          // 🔥 LA CLAVE: Recuperamos los mensajes de la sala para saber si hay algo nuevo
+          const mensajes = (chat as any).mensajes || [];
+          const ultimoMsg = mensajes.length > 0 ? mensajes[mensajes.length - 1] : null;
 
-          if (isAviso && !esProfe) {
-            nuevasNotis.push({
-              id: notiId,
-              tipo: 'AVISO',
-              titulo: chat.nombre!.replace('[AVISO] ', ''),
-              subtitulo: `Nuevo aviso de ${autorMsg}`,
-              enlace: chat.curso?.id ? ['/cursos', chat.curso.id, 'view'] : ['/'],
-              fecha: 'Reciente',
-              leida: false,
-              chatId: chatId,
-            });
-          } else if (isPrivado) {
-            nuevasNotis.push({
-              id: notiId,
-              tipo: 'MENSAJE',
-              titulo: `Mensaje de ${autorMsg}`,
-              subtitulo: msg.texto || msg.contenido || 'Te ha enviado un mensaje',
-              enlace: ['/chat', chatId, 'view'],
-              fecha: 'Reciente',
-              leida: false,
-              chatId: chatId,
-            });
-          } else if (isForo) {
-            nuevasNotis.push({
-              id: notiId,
-              tipo: 'FORO',
-              titulo: `Foro: ${chat.nombre}`,
-              subtitulo: `${autorMsg} ha respondido al debate`,
-              enlace: ['/chat', chatId, 'view'],
-              fecha: 'Reciente',
-              leida: false,
-              chatId: chatId,
-            });
-          }
-        });
+          // El ID cambia cada vez que hay un mensaje nuevo (o usamos la fecha si está vacío)
+          const triggerId = ultimoMsg ? ultimoMsg.id : chat.fechaCreacion ? chat.fechaCreacion.toString() : '0';
+          const prefijo = isAviso ? 'aviso' : isForo ? 'foro' : 'chat';
+          const notiId = `${prefijo}-${chat.id}-${triggerId}`;
 
-        // 5. POR SI ACASO: Si alguien acaba de crear un chat vacío (sin mensajes aún)
-        misChats.forEach(chat => {
-          if (!chat.id || chatsYaNotificados.has(chat.id) || chat.admin?.login === loginActual) return;
-
-          const notiId = `chat-new-${chat.id}`;
+          // Si ya vimos esta notificación exacta, pasamos a la siguiente
           if (leidosLocal.includes(notiId)) return;
 
-          const isAviso = chat.nombre?.startsWith('[AVISO]');
-          const isPrivado = chat.usuarioses && chat.usuarioses.length > 0;
+          // 🔥 REGLA 1: No me notifico de mis propios mensajes
+          const autorUltimoActo = ultimoMsg ? ultimoMsg.autor?.login || ultimoMsg.user?.login : chat.admin?.login;
+          if (autorUltimoActo === loginActual) {
+            // Lo guardamos silenciosamente como leído para que no nos lo vuelva a evaluar
+            leidosLocal.push(notiId);
+            localStorage.setItem(`leidos_${loginActual}`, JSON.stringify(leidosLocal));
+            return;
+          }
 
-          if (isPrivado) {
-            nuevasNotis.push({
-              id: notiId,
-              tipo: 'MENSAJE',
-              titulo: `Nuevo chat privado`,
-              subtitulo: `Sala creada por ${chat.admin?.login}`,
-              enlace: ['/chat', chat.id, 'view'],
-              fecha: 'Reciente',
-              leida: false,
-              chatId: chat.id,
-            });
-          } else if (isAviso && !esProfe) {
-            nuevasNotis.push({
+          // 🔥 REGLA 2: Truco Ninja (Si estoy con este chat abierto ahora mismo, no pito)
+          if (this.router.url.includes(`/chat/${chat.id}/view`)) {
+            leidosLocal.push(notiId);
+            localStorage.setItem(`leidos_${loginActual}`, JSON.stringify(leidosLocal));
+            return;
+          }
+
+          // Generamos la notificación según corresponda
+          if (isAviso && !esProfe) {
+            nuevasChats.push({
               id: notiId,
               tipo: 'AVISO',
               titulo: chat.nombre!.replace('[AVISO] ', ''),
@@ -166,13 +112,35 @@ export class NotificacionService {
               enlace: chat.curso?.id ? ['/cursos', chat.curso.id, 'view'] : ['/'],
               fecha: 'Reciente',
               leida: false,
+            });
+          } else if (isPrivado) {
+            nuevasChats.push({
+              id: notiId,
+              tipo: 'MENSAJE',
+              titulo: `Mensaje de ${autorUltimoActo}`,
+              subtitulo: ultimoMsg
+                ? ultimoMsg.texto || ultimoMsg.contenido || 'Te ha enviado un mensaje'
+                : `Sala creada por ${chat.admin?.login}`,
+              enlace: ['/chat', chat.id, 'view'],
+              fecha: 'Reciente',
+              leida: false,
               chatId: chat.id,
+            });
+          } else if (isForo) {
+            nuevasChats.push({
+              id: notiId,
+              tipo: 'FORO',
+              titulo: `Debate: ${chat.nombre}`,
+              subtitulo: ultimoMsg ? `Nuevo mensaje de ${autorUltimoActo}` : `Iniciado por ${chat.admin?.login}`,
+              enlace: ['/chat', chat.id, 'view'],
+              fecha: 'Reciente',
+              leida: false,
             });
           }
         });
-
-        this.añadirNotificacionesSeguras(nuevasNotis);
-      });
+        this.añadirNotificacionesSeguras(nuevasChats);
+      },
+      error: () => console.error('Error cargando chats'),
     });
 
     // ==========================================

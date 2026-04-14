@@ -82,9 +82,12 @@ export class ChatService extends ChatsService {
     const stomp = this.trackerService.stompClient;
     if (stomp) {
       stomp.publish({
-        destination: `/app/chat/${chatId}`,
+        destination: `/topic/chat/${chatId}`,
         body: JSON.stringify(mensaje),
       });
+      console.log(`📡 Mensaje emitido por WebSocket a la sala ${chatId}`);
+    } else {
+      console.warn('⚠️ WebSocket no está listo. El mensaje se guardó, pero no se emitió en tiempo real.');
     }
   }
 
