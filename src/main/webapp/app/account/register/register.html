@@ -1,87 +1,128 @@
-<div class="auth-card card shadow-lg border-0 rounded-4 w-100 mx-3 my-4" style="max-width: 500px">
+<div class="auth-card card shadow-lg border-0 rounded-4 w-100 mx-3 my-4" style="max-width: 420px">
   <div class="card-body p-4 p-md-5">
     <div class="text-center mb-4">
       <img src="content/images/melit-logo.png" alt="MELIT Campus Virtual" class="img-fluid mb-3" style="max-height: 85px" />
-      <h4 class="fw-bold text-dark mb-1">Crea tu cuenta</h4>
-      <p class="text-muted small">Únete a nuestro campus virtual</p>
+      <h4 class="fw-bold text-dark mb-1" jhiTranslate="register.title">Crea tu cuenta</h4>
+      <p class="text-muted small" jhiTranslate="register.subtitle">Únete a nuestro campus virtual</p>
     </div>
 
     @if (success()) {
-      <div class="alert alert-success text-center rounded-3">
-        <strong>¡Registro guardado!</strong> Revisa tu correo electrónico para confirmar la cuenta.
+      <div class="alert alert-success rounded-3 small py-3 d-flex align-items-center mb-4">
+        <fa-icon icon="check-circle" class="me-2"></fa-icon>
+        <div>
+          <strong jhiTranslate="register.messages.success.title">¡Registro guardado!</strong>
+          <p class="mb-0" jhiTranslate="register.messages.success.message">Revisa tu correo para confirmar.</p>
+        </div>
       </div>
-      <div class="text-center mt-4">
-        <a routerLink="/login" class="btn btn-primary fw-bold px-4">Ir a Iniciar Sesión</a>
-      </div>
+      <a routerLink="/login" class="btn btn-primary btn-lg w-100 fw-bold rounded-3 auth-btn" jhiTranslate="global.menu.account.login">
+        Entrar al Campus
+      </a>
     } @else {
       @if (error()) {
-        <div class="alert alert-danger rounded-3 small py-2"><strong>Error:</strong> No se pudo registrar.</div>
+        <div class="alert alert-danger rounded-3 small py-2 d-flex align-items-center mb-3">
+          <fa-icon icon="exclamation-circle" class="me-2"></fa-icon>
+          <span jhiTranslate="register.messages.error.fail">Error al registrar.</span>
+        </div>
       }
       @if (errorUserExists()) {
-        <div class="alert alert-danger rounded-3 small py-2"><strong>Error:</strong> El nombre de usuario ya existe.</div>
+        <div class="alert alert-warning rounded-3 small py-2 d-flex align-items-center mb-3">
+          <fa-icon icon="exclamation-triangle" class="me-2"></fa-icon>
+          <span jhiTranslate="register.messages.error.userexists">El usuario ya existe.</span>
+        </div>
       }
       @if (errorEmailExists()) {
-        <div class="alert alert-danger rounded-3 small py-2"><strong>Error:</strong> El correo electrónico ya está en uso.</div>
+        <div class="alert alert-warning rounded-3 small py-2 d-flex align-items-center mb-3">
+          <fa-icon icon="envelope" class="me-2"></fa-icon>
+          <span jhiTranslate="register.messages.error.emailexists">El email ya existe.</span>
+        </div>
       }
 
       <form name="form" role="form" (ngSubmit)="register()" [formGroup]="registerForm">
         <div class="mb-3">
-          <label class="form-label fw-medium text-secondary small">Nombre de Usuario</label>
+          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.username.label">Usuario</label>
           <div class="input-group">
             <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="user"></fa-icon></span>
             <input
               type="text"
-              class="form-control border-start-0 rounded-end-3 ps-0"
+              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
               formControlName="login"
-              placeholder="Tu usuario"
-              autofocus
+              [placeholder]="'global.form.username.placeholder' | translate"
             />
           </div>
         </div>
 
         <div class="mb-3">
-          <label class="form-label fw-medium text-secondary small">Correo Electrónico</label>
+          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.email.label">Email</label>
           <div class="input-group">
             <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="envelope"></fa-icon></span>
-            <input type="email" class="form-control border-start-0 rounded-end-3 ps-0" formControlName="email" placeholder="tu@email.com" />
+            <input
+              type="email"
+              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
+              formControlName="email"
+              [placeholder]="'global.form.email.placeholder' | translate"
+            />
           </div>
         </div>
 
         <div class="mb-3">
-          <label class="form-label fw-medium text-secondary small">Contraseña</label>
+          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.newpassword.label">Contraseña</label>
           <div class="input-group">
             <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="lock"></fa-icon></span>
             <input
               type="password"
-              class="form-control border-start-0 rounded-end-3 ps-0"
+              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
               formControlName="password"
-              placeholder="Mínimo 4 caracteres"
+              [placeholder]="'global.form.newpassword.placeholder' | translate"
             />
           </div>
         </div>
 
         <div class="mb-4">
-          <label class="form-label fw-medium text-secondary small">Confirmar Contraseña</label>
+          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.confirmpassword.label"
+            >Confirmar Contraseña</label
+          >
           <div class="input-group">
-            <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="lock"></fa-icon></span>
+            <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="shield-alt"></fa-icon></span>
             <input
               type="password"
-              class="form-control border-start-0 rounded-end-3 ps-0"
+              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
               formControlName="confirmPassword"
-              placeholder="Repite la contraseña"
+              [placeholder]="'global.form.confirmpassword.placeholder' | translate"
             />
           </div>
         </div>
 
-        <button type="submit" [disabled]="registerForm.invalid" class="btn btn-primary btn-lg w-100 fw-bold rounded-3 mb-3 auth-btn">
+        <button
+          type="submit"
+          [disabled]="registerForm.invalid"
+          class="btn btn-primary btn-lg w-100 fw-bold rounded-3 mb-3 auth-btn"
+          jhiTranslate="register.form.button"
+        >
           Registrarme
         </button>
       </form>
 
       <div class="text-center mt-2 small">
-        <span class="text-muted">¿Ya tienes cuenta?</span>
-        <a routerLink="/login" class="text-primary fw-bold text-decoration-none ms-1 auth-link">Inicia sesión</a>
+        <span class="text-muted" jhiTranslate="register.messages.info.login">¿Ya tienes cuenta?</span>
+        <a routerLink="/login" class="text-primary fw-bold text-decoration-none ms-1 auth-link" jhiTranslate="global.menu.account.login"
+          >Inicia sesión</a
+        >
       </div>
     }
+
+    <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-center align-items-center">
+      <fa-icon icon="globe" class="text-muted me-2 small"></fa-icon>
+      <span class="text-muted small me-2" jhiTranslate="global.menu.language">Idioma:</span>
+
+      <select
+        class="form-select form-select-sm border-0 bg-transparent text-secondary shadow-none w-auto py-0 fw-semibold"
+        style="outline: none; cursor: pointer"
+        (change)="cambiarIdioma($any($event.target).value)"
+        [value]="idiomaActual"
+      >
+        <option value="es">🇪🇸 Español</option>
+        <option value="en">🇬🇧 English</option>
+      </select>
+    </div>
   </div>
 </div>

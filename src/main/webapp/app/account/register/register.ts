@@ -74,6 +74,17 @@ export default class Register implements AfterViewInit {
     }
   }
 
+  get idiomaActual(): string {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    return this.translateService.getCurrentLang() ?? sessionStorage.getItem('locale') ?? localStorage.getItem('locale') ?? 'es';
+  }
+
+  cambiarIdioma(idioma: string): void {
+    this.translateService.use(idioma);
+    sessionStorage.setItem('locale', idioma);
+    localStorage.setItem('locale', idioma);
+  }
+
   private processError(response: HttpErrorResponse): void {
     if (response.status === 400 && response.error.type === LOGIN_ALREADY_USED_TYPE) {
       this.errorUserExists.set(true);
