@@ -23,13 +23,13 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { IChat } from '../chat.model';
 import { ChatDeleteDialog } from '../delete/chat-delete-dialog';
 import { ChatService } from '../service/chat.service';
-
-// ... (mismos imports anteriores)
+import { NotificacionService } from 'app/core/util/notificacion.service';
 import { AccountService } from 'app/core/auth/account.service'; // <--- Importante añadir este
 
 @Component({
   selector: 'jhi-chat',
   templateUrl: './chat.html',
+  styleUrl: './chat.scss',
   standalone: true, // Asegúrate de que coincida con tu versión de JHipster
   imports: [
     RouterLink,
@@ -67,6 +67,7 @@ export class Chat implements OnInit {
   protected readonly sortService = inject(SortService);
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
   protected modalService = inject(NgbModal);
+  public notificacionService = inject(NotificacionService);
 
   constructor() {
     effect(() => {
