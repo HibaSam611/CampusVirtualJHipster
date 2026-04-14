@@ -48,7 +48,9 @@ export default class Home implements OnInit {
 
   readonly misCursosAlumno = signal<ICurso[]>([]);
   readonly tareasPendientes = signal<ITarea[]>([]);
-  readonly ultimasNotas = signal<IEntrega[]>([]);
+  // Cada fila lleva la entrega + el login del profe que corrigió (resuelto client-side
+  // siguiendo la cadena tarea → tema → curso → profesor).
+  readonly ultimasNotas = signal<(IEntrega & { nombreProfesor?: string | null })[]>([]);
 
   readonly misCursosProfesor = signal<ICurso[]>([]);
   readonly entregasParaCorregir = signal<IEntrega[]>([]);
@@ -158,29 +160,52 @@ export default class Home implements OnInit {
                   t => t.fechaLimite && dayjs(t.fechaLimite).isAfter(haceDosSemanas) && t.tema && misTemasIds.includes(t.tema.id),
                 );
 
-                this.entregaService.query({ eagerload: true, size: 200 }).subscribe({
-                  next: resEntregas => {
-                    const entregasTotales = resEntregas.body ?? [];
-                    const miLogin = this.account()?.login;
-                    const misEntregas = entregasTotales.filter(e => e.alumno?.login === miLogin);
+                // 🔥 FIX últimas notas: usamos /api/entregas/mis-entregas (backend filtra por
+                // alumno autenticado) y resolvemos el nombre del profe cruzando tarea→tema→curso
+                // con los datos que ya tenemos cargados arriba, sin llamadas extra.
+                this.entregaService.queryMisEntregas({ size: 200, sort: 'fechaEntrega,desc' }).subscribe({
+                  next: resMisEntregas => {
+                    const misEntregas = resMisEntregas.body ?? [];
 
+                    // Lookup tareaId → cursoId (vía tema)
+                    const tareaToCurso = new Map<number, number | undefined>();
+                    for (const t of todasLasTareas) {
+                      if (t.id != null && t.tema?.id != null) {
+                        const tema = todosLosTemas.find(tm => tm.id === t.tema!.id);
+                        tareaToCurso.set(t.id, tema?.curso?.id);
+                      }
+                    }
+                    // Lookup cursoId → profesor login
+                    const cursoToProfesor = new Map<number, string | null | undefined>();
+                    for (const c of todosMisCursos) {
+                      if (c.id != null) cursoToProfesor.set(c.id, c.profesor?.login);
+                    }
+
+                    // Filtrar calificadas, enriquecer con profesor, y quedarnos con las 3 más recientes
+                    const ultimas = misEntregas
+                      .filter(e => e.estado === 'CALIFICADO' && e.nota != null)
+                      .slice(0, 3)
+                      .map(e => {
+                        const cursoId = e.tarea?.id != null ? tareaToCurso.get(e.tarea.id) : undefined;
+                        const nombreProfesor = cursoId != null ? cursoToProfesor.get(cursoId) : undefined;
+                        return { ...e, nombreProfesor: nombreProfesor ?? null };
+                      });
+
+                    this.ultimasNotas.set(ultimas);
+
+                    // Tareas pendientes: las tareas activas que no tienen entrega mía todavía
                     const tareasSinEntregar = tareasActivas.filter(tarea => !misEntregas.some(entrega => entrega.tarea?.id === tarea.id));
                     this.tareasPendientes.set(tareasSinEntregar.slice(0, 5));
+
+                    this.isLoading.set(false);
                   },
+                  error: () => this.isLoading.set(false),
                 });
               },
             });
           },
         });
       },
-    });
-
-    this.entregaService.query({ 'estado.equals': 'CALIFICADO', size: 3, sort: ['fechaEntrega,desc'] }).subscribe({
-      next: res => {
-        this.ultimasNotas.set(res.body ?? []);
-        this.isLoading.set(false);
-      },
-      error: () => this.isLoading.set(false),
     });
   }
 

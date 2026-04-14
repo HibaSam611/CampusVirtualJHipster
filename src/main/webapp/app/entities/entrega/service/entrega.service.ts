@@ -89,6 +89,17 @@ export class EntregaService extends EntregasService {
       .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
   }
 
+  /**
+   * Lista las entregas del alumno autenticado usando /mis-entregas (filtrado por
+   * SecurityUtils.getCurrentUserLogin() en el backend). Convierte fechas a dayjs.
+   */
+  queryMisEntregas(req?: any): Observable<HttpResponse<IEntrega[]>> {
+    const options = createRequestOption(req);
+    return this.http
+      .get<RestEntrega[]>(`${this.resourceUrl}/mis-entregas`, { params: options, observe: 'response' })
+      .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
+  }
+
   delete(id: number): Observable<undefined> {
     return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
   }

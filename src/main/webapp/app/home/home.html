@@ -355,14 +355,14 @@
                       <div class="d-flex justify-content-between align-items-center">
                         <div>
                           <h6 class="mb-1 fw-bold text-dark">{{ entrega.tarea?.titulo }}</h6>
-                          <small
-                            class="text-muted"
-                            jhiTranslate="home.dashboard.student.gradedOn"
-                            [translateValues]="{ date: (entrega.fechaEntrega | formatMediumDatetime) }"
-                            >Corregido el</small
-                          >
+                          @if (entrega.nombreProfesor) {
+                            <small class="text-muted">Corregido por {{ entrega.nombreProfesor }}</small>
+                          }
                         </div>
-                        <span class="badge fs-6 rounded-pill" [ngClass]="entrega.nota! < 5 ? 'bg-danger' : 'bg-success'">
+                        <span
+                          class="badge fs-6 rounded-pill"
+                          [ngClass]="entrega.nota != null && entrega.nota < 5 ? 'bg-danger' : 'bg-success'"
+                        >
                           {{ entrega.nota }} / 10
                         </span>
                       </div>
