@@ -1,12 +1,15 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, effect, OnDestroy } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
 import { AccountService } from 'app/core/auth/account.service';
+import { TrackerService } from 'app/core/tracker/tracker.service';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 import { ChatService } from 'app/entities/chat/service/chat.service';
 import { TareaService } from 'app/entities/tarea/service/tarea.service';
 import { MaterialService } from 'app/entities/material/service/material.service';
 import { EntregaService } from 'app/entities/entrega/service/entrega.service';
 import { MensajeService } from 'app/entities/mensaje/service/mensaje.service';
-import { Router } from '@angular/router';
 
 export interface Notificacion {
   id: string;
@@ -20,7 +23,7 @@ export interface Notificacion {
 }
 
 @Injectable({ providedIn: 'root' })
-export class NotificacionService {
+export class NotificacionService implements OnDestroy {
   readonly notificaciones = signal<Notificacion[]>([]);
 
   readonly notificacionesGenerales = computed(() => this.notificaciones().filter(n => n.tipo !== 'MENSAJE'));
@@ -28,15 +31,57 @@ export class NotificacionService {
   readonly unreadCount = computed(() => this.notificacionesGenerales().length);
 
   private readonly accountService = inject(AccountService);
+  private readonly router = inject(Router);
+  private readonly trackerService = inject(TrackerService);
   private readonly chatService = inject(ChatService);
+  private readonly mensajeService = inject(MensajeService);
   private readonly tareaService = inject(TareaService);
   private readonly materialService = inject(MaterialService);
   private readonly entregaService = inject(EntregaService);
-  private readonly mensajeService = inject(MensajeService);
-  private readonly router = inject(Router);
+
+  private wsSubscription?: Subscription;
+  private routerSubscription?: Subscription;
 
   constructor() {
-    this.cargarNotificaciones();
+    effect(
+      () => {
+        const account = this.accountService.account();
+        if (account) {
+          this.cargarNotificaciones();
+          this.conectarWebsocketGlobal(account.login);
+        } else {
+          this.desconectarWebsocket();
+          this.notificaciones.set([]);
+        }
+      },
+      { allowSignalWrites: true },
+    );
+
+    this.routerSubscription = this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
+      this.cargarNotificaciones();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.desconectarWebsocket();
+    this.routerSubscription?.unsubscribe();
+  }
+
+  private conectarWebsocketGlobal(login: string): void {
+    this.desconectarWebsocket();
+    const stomp = this.trackerService.stompClient;
+    if (stomp) {
+      this.wsSubscription = stomp.watch(`/topic/notifications/${login}`).subscribe(() => {
+        this.cargarNotificaciones();
+      });
+    }
+  }
+
+  private desconectarWebsocket(): void {
+    if (this.wsSubscription) {
+      this.wsSubscription.unsubscribe();
+      this.wsSubscription = undefined;
+    }
   }
 
   private añadirNotificacionesSeguras(nuevas: Notificacion[]) {
@@ -54,109 +99,128 @@ export class NotificacionService {
 
     const loginActual = account.login;
     const roles = account.authorities || [];
-    const esProfe = roles.includes('ROLE_PROFESOR') || roles.includes('ROLE_ADMIN');
+
+    const isAdmin = roles.includes('ROLE_ADMIN');
+    const isProfesor = roles.includes('ROLE_PROFESOR');
+    const isAlumno = !isAdmin && !isProfesor;
 
     const leidosLocal: string[] = JSON.parse(localStorage.getItem(`leidos_${loginActual}`) || '[]');
-    this.notificaciones.set([]);
 
-    // ==========================================
-    // 1. CHATS, AVISOS Y FOROS
-    // ==========================================
-    this.chatService.query({ eagerload: true, size: 100, sort: ['id,desc'] }).subscribe({
-      next: res => {
-        const todosLosChats = res.body ?? [];
-        const nuevasChats: Notificacion[] = [];
+    this.chatService.query({ size: 100 }).subscribe(resChats => {
+      const misChats = resChats.body ?? [];
+      const mapaChats = new Map<number, any>();
 
-        todosLosChats.forEach(chat => {
-          if (!chat.id) return;
+      misChats.forEach(c => {
+        if (!c.id) return;
+        const isPrivado = c.usuarioses && c.usuarioses.length > 0;
 
+        if (isAdmin && !isPrivado) return;
+
+        if (isPrivado) {
+          const soyParticipante = c.admin?.login === loginActual || c.usuarioses?.some((u: any) => u.login === loginActual);
+          if (!soyParticipante) return;
+        }
+        mapaChats.set(c.id, c);
+      });
+
+      this.mensajeService.query({ size: 100, sort: ['id,desc'] }).subscribe(resMsgs => {
+        const ultimosMensajes = resMsgs.body ?? [];
+        const nuevasNotis: Notificacion[] = [];
+        const chatsConMensaje = new Set<number>();
+
+        ultimosMensajes.forEach((msg: any) => {
+          if (!msg.id || !msg.chat?.id) return;
+          const chatId = msg.chat.id;
+
+          if (!mapaChats.has(chatId)) return;
+          if (msg.contenido === '[PING_LEIDO]') return;
+
+          const autorMsg = msg.creador?.login || msg.autor?.login || msg.user?.login;
+          if (autorMsg === loginActual) return;
+
+          const chat = mapaChats.get(chatId);
           const isAviso = chat.nombre?.startsWith('[AVISO]');
           const isPrivado = chat.usuarioses && chat.usuarioses.length > 0;
-          const isForo = !isAviso && !isPrivado;
+          const notiId = `msg-${msg.id}`;
 
-          // 🔥 LA CLAVE: Recuperamos los mensajes de la sala para saber si hay algo nuevo
-          const mensajes = (chat as any).mensajes || [];
-          const ultimoMsg = mensajes.length > 0 ? mensajes[mensajes.length - 1] : null;
+          if (this.router.url.includes(`/chat/${chatId}/view`)) {
+            if (!leidosLocal.includes(notiId)) {
+              leidosLocal.push(notiId);
+              localStorage.setItem(`leidos_${loginActual}`, JSON.stringify(leidosLocal));
+            }
+            return;
+          }
 
-          // El ID cambia cada vez que hay un mensaje nuevo (o usamos la fecha si está vacío)
-          const triggerId = ultimoMsg ? ultimoMsg.id : chat.fechaCreacion ? chat.fechaCreacion.toString() : '0';
-          const prefijo = isAviso ? 'aviso' : isForo ? 'foro' : 'chat';
-          const notiId = `${prefijo}-${chat.id}-${triggerId}`;
-
-          // Si ya vimos esta notificación exacta, pasamos a la siguiente
           if (leidosLocal.includes(notiId)) return;
 
-          // 🔥 REGLA 1: No me notifico de mis propios mensajes
-          const autorUltimoActo = ultimoMsg ? ultimoMsg.autor?.login || ultimoMsg.user?.login : chat.admin?.login;
-          if (autorUltimoActo === loginActual) {
-            // Lo guardamos silenciosamente como leído para que no nos lo vuelva a evaluar
-            leidosLocal.push(notiId);
-            localStorage.setItem(`leidos_${loginActual}`, JSON.stringify(leidosLocal));
-            return;
-          }
+          chatsConMensaje.add(chatId);
 
-          // 🔥 REGLA 2: Truco Ninja (Si estoy con este chat abierto ahora mismo, no pito)
-          if (this.router.url.includes(`/chat/${chat.id}/view`)) {
-            leidosLocal.push(notiId);
-            localStorage.setItem(`leidos_${loginActual}`, JSON.stringify(leidosLocal));
-            return;
-          }
-
-          // Generamos la notificación según corresponda
-          if (isAviso && !esProfe) {
-            nuevasChats.push({
+          if (isAviso && isAlumno) {
+            nuevasNotis.push({
               id: notiId,
               tipo: 'AVISO',
               titulo: chat.nombre!.replace('[AVISO] ', ''),
-              subtitulo: `Anuncio oficial de ${chat.admin?.login}`,
+              subtitulo: `Anuncio de ${autorMsg}`,
               enlace: chat.curso?.id ? ['/cursos', chat.curso.id, 'view'] : ['/'],
               fecha: 'Reciente',
               leida: false,
             });
           } else if (isPrivado) {
-            nuevasChats.push({
+            nuevasNotis.push({
               id: notiId,
               tipo: 'MENSAJE',
-              titulo: `Mensaje de ${autorUltimoActo}`,
-              subtitulo: ultimoMsg
-                ? ultimoMsg.texto || ultimoMsg.contenido || 'Te ha enviado un mensaje'
-                : `Sala creada por ${chat.admin?.login}`,
-              enlace: ['/chat', chat.id, 'view'],
+              titulo: `Mensaje de ${autorMsg}`,
+              subtitulo: msg.contenido || 'Nuevo mensaje',
+              enlace: ['/chat', chatId, 'view'],
               fecha: 'Reciente',
               leida: false,
-              chatId: chat.id,
+              chatId: chatId,
             });
-          } else if (isForo) {
-            nuevasChats.push({
+          } else if (!isAdmin) {
+            nuevasNotis.push({
               id: notiId,
               tipo: 'FORO',
-              titulo: `Debate: ${chat.nombre}`,
-              subtitulo: ultimoMsg ? `Nuevo mensaje de ${autorUltimoActo}` : `Iniciado por ${chat.admin?.login}`,
-              enlace: ['/chat', chat.id, 'view'],
+              titulo: `Foro: ${chat.nombre}`,
+              subtitulo: `Mensaje de ${autorMsg}`,
+              enlace: ['/chat', chatId, 'view'],
               fecha: 'Reciente',
               leida: false,
             });
           }
         });
-        this.añadirNotificacionesSeguras(nuevasChats);
-      },
-      error: () => console.error('Error cargando chats'),
+
+        misChats.forEach(chat => {
+          if (chatsConMensaje.has(chat.id) || chat.admin?.login === loginActual) return;
+          const notiId = `chat-new-${chat.id}`;
+          if (leidosLocal.includes(notiId)) return;
+
+          if (chat.usuarioses && chat.usuarioses.length > 0 && mapaChats.has(chat.id)) {
+            nuevasNotis.push({
+              id: notiId,
+              tipo: 'MENSAJE',
+              titulo: `Nuevo chat privado`,
+              subtitulo: `Iniciado por ${chat.admin?.login}`,
+              enlace: ['/chat', chat.id, 'view'],
+              fecha: 'Reciente',
+              leida: false,
+              chatId: chat.id,
+            });
+          }
+        });
+
+        this.añadirNotificacionesSeguras(nuevasNotis);
+      });
     });
 
-    // ==========================================
-    // 2. TAREAS, MATERIALES Y NOTAS (ALUMNOS)
-    // ==========================================
-    if (!esProfe) {
-      // Tareas
+    if (isAlumno) {
       this.tareaService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
-        const tareas = res.body ?? [];
-        const nuevasTareas: Notificacion[] = [];
-        tareas.forEach((t: any) => {
+        const nuevas: Notificacion[] = [];
+        (res.body ?? []).forEach((t: any) => {
           if (!t.id) return;
-          const notiId = `tarea-${t.id}`;
-          if (!leidosLocal.includes(notiId)) {
-            nuevasTareas.push({
-              id: notiId,
+          const id = `tarea-${t.id}`;
+          if (!leidosLocal.includes(id)) {
+            nuevas.push({
+              id,
               tipo: 'TAREA',
               titulo: `Nueva Tarea: ${t.titulo || 'Sin título'}`,
               subtitulo: t.tema?.curso?.nombre ? `Curso: ${t.tema.curso.nombre}` : 'Revisa el temario',
@@ -166,19 +230,17 @@ export class NotificacionService {
             });
           }
         });
-        this.añadirNotificacionesSeguras(nuevasTareas);
+        this.añadirNotificacionesSeguras(nuevas);
       });
 
-      // Materiales
       this.materialService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
-        const materiales = res.body ?? [];
-        const nuevosMat: Notificacion[] = [];
-        materiales.forEach((m: any) => {
+        const nuevas: Notificacion[] = [];
+        (res.body ?? []).forEach((m: any) => {
           if (!m.id) return;
-          const notiId = `material-${m.id}`;
-          if (!leidosLocal.includes(notiId)) {
-            nuevosMat.push({
-              id: notiId,
+          const id = `material-${m.id}`;
+          if (!leidosLocal.includes(id)) {
+            nuevas.push({
+              id,
               tipo: 'MATERIAL',
               titulo: `Nuevo Material: ${m.titulo || m.nombre || 'Documento'}`,
               subtitulo: m.tema?.orden ? `Añadido al Tema ${m.tema.orden}` : 'Nuevo archivo',
@@ -188,19 +250,17 @@ export class NotificacionService {
             });
           }
         });
-        this.añadirNotificacionesSeguras(nuevosMat);
+        this.añadirNotificacionesSeguras(nuevas);
       });
 
-      // Calificaciones (Notas)
       this.entregaService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
-        const misEntregas = res.body ?? [];
-        const nuevasNotas: Notificacion[] = [];
-        misEntregas.forEach((e: any) => {
+        const nuevas: Notificacion[] = [];
+        (res.body ?? []).forEach((e: any) => {
           if (e.alumno?.login === loginActual && e.calificacion != null) {
-            const notiId = `nota-${e.id}-${e.calificacion}`;
-            if (!leidosLocal.includes(notiId)) {
-              nuevasNotas.push({
-                id: notiId,
+            const id = `nota-${e.id}-${e.calificacion}`;
+            if (!leidosLocal.includes(id)) {
+              nuevas.push({
+                id,
                 tipo: 'TAREA',
                 titulo: `¡Tarea Calificada!`,
                 subtitulo: `Has sacado un ${e.calificacion} en ${e.tarea?.titulo}`,
@@ -211,27 +271,20 @@ export class NotificacionService {
             }
           }
         });
-        this.añadirNotificacionesSeguras(nuevasNotas);
+        this.añadirNotificacionesSeguras(nuevas);
       });
     }
 
-    // ==========================================
-    // 3. ENTREGAS DE ALUMNOS (PROFESORES)
-    // ==========================================
-    if (esProfe) {
+    if (isProfesor) {
       this.entregaService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
-        const entregas = res.body ?? [];
-        const nuevasEntregas: Notificacion[] = [];
-        entregas.forEach((e: any) => {
+        const nuevas: Notificacion[] = [];
+        (res.body ?? []).forEach((e: any) => {
           if (!e.id) return;
-          const profeLogin = e.tarea?.tema?.curso?.profesor?.login;
-          const esAdmin = roles.includes('ROLE_ADMIN');
-
-          if (profeLogin === loginActual || esAdmin) {
-            const notiId = `entrega-${e.id}`;
-            if (!leidosLocal.includes(notiId)) {
-              nuevasEntregas.push({
-                id: notiId,
+          if (e.tarea?.tema?.curso?.profesor?.login === loginActual) {
+            const id = `entrega-${e.id}`;
+            if (!leidosLocal.includes(id)) {
+              nuevas.push({
+                id,
                 tipo: 'ENTREGA',
                 titulo: `Nueva entrega recibida`,
                 subtitulo: `${e.alumno?.login || 'Un alumno'} ha entregado la tarea`,
@@ -242,14 +295,11 @@ export class NotificacionService {
             }
           }
         });
-        this.añadirNotificacionesSeguras(nuevasEntregas);
+        this.añadirNotificacionesSeguras(nuevas);
       });
     }
   }
 
-  // ==========================================
-  // FUNCIONES DE UTILIDAD (NO TOCAR)
-  // ==========================================
   countPorTipo(tipo: 'AVISO' | 'MENSAJE' | 'FORO' | 'TAREA' | 'MATERIAL' | 'ENTREGA'): number {
     return this.notificaciones().filter(n => n.tipo === tipo).length;
   }
@@ -275,7 +325,7 @@ export class NotificacionService {
   }
 
   marcarChatComoLeido(chatId: number): void {
-    const notisDelChat = this.notificaciones().filter(n => n.chatId === chatId);
+    const notisDelChat = this.notificaciones().filter(n => n.chatId === chatId && n.tipo === 'MENSAJE');
     notisDelChat.forEach(noti => this.marcarComoLeida(noti.id));
   }
 }

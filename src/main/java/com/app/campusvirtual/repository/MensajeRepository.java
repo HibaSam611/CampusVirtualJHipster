@@ -10,15 +10,11 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Spring Data JPA repository for the Mensaje entity.
- */
 @Repository
 public interface MensajeRepository extends JpaRepository<Mensaje, Long>, JpaSpecificationExecutor<Mensaje> {
     @Query("select mensaje from Mensaje mensaje where mensaje.creador.login = ?#{authentication.name}")
     List<Mensaje> findByCreadorIsCurrentUser();
 
-    // --- NUEVO MÉTODO PARA EL DOBLE TICK ---
     @Modifying
     @Transactional
     @Query(
@@ -28,8 +24,6 @@ public interface MensajeRepository extends JpaRepository<Mensaje, Long>, JpaSpec
             "and m.leido = false"
     )
     void marcarMensajesComoLeidos(@Param("chatId") Long chatId, @Param("currentUserLogin") String currentUserLogin);
-
-    // ---------------------------------------
 
     default Optional<Mensaje> findOneWithEagerRelationships(Long id) {
         return this.findOneWithToOneRelationships(id);
@@ -44,14 +38,14 @@ public interface MensajeRepository extends JpaRepository<Mensaje, Long>, JpaSpec
     }
 
     @Query(
-        value = "select mensaje from Mensaje mensaje left join fetch mensaje.creador",
+        value = "select mensaje from Mensaje mensaje left join fetch mensaje.creador left join fetch mensaje.chat",
         countQuery = "select count(mensaje) from Mensaje mensaje"
     )
     Page<Mensaje> findAllWithToOneRelationships(Pageable pageable);
 
-    @Query("select mensaje from Mensaje mensaje left join fetch mensaje.creador")
+    @Query("select mensaje from Mensaje mensaje left join fetch mensaje.creador left join fetch mensaje.chat")
     List<Mensaje> findAllWithToOneRelationships();
 
-    @Query("select mensaje from Mensaje mensaje left join fetch mensaje.creador where mensaje.id =:id")
+    @Query("select mensaje from Mensaje mensaje left join fetch mensaje.creador left join fetch mensaje.chat where mensaje.id =:id")
     Optional<Mensaje> findOneWithToOneRelationships(@Param("id") Long id);
 }
