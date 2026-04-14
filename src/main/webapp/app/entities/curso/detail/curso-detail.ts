@@ -1,5 +1,6 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { NgClass, UpperCasePipe } from '@angular/common';
 
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
@@ -15,6 +16,9 @@ import {
   faLock,
   faSearch,
   faEye,
+  faBell,
+  faBullhorn,
+  faBellSlash,
 } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -35,20 +39,36 @@ import { ChatService } from 'app/entities/chat/service/chat.service';
 import { IChat } from 'app/entities/chat/chat.model';
 
 import { CursoUpdate } from '../update/curso-update';
-import { UpperCasePipe } from '@angular/common';
 
 @Component({
   selector: 'jhi-curso-detail',
   templateUrl: './curso-detail.html',
   styleUrl: './curso-detail.scss',
   standalone: true,
-  imports: [FontAwesomeModule, Alert, AlertError, TranslateDirective, TranslateModule, RouterLink, FormatMediumDatetimePipe, UpperCasePipe],
+  imports: [
+    FontAwesomeModule,
+    Alert,
+    AlertError,
+    TranslateDirective,
+    TranslateModule,
+    RouterLink,
+    FormatMediumDatetimePipe,
+    UpperCasePipe,
+    NgClass,
+  ],
 })
 export class CursoDetail {
   readonly curso = input<ICurso | null>(null);
   readonly temas = signal<ITema[]>([]);
-  readonly hilos = signal<IChat[]>([]);
 
+  // Lista bruta de todos los hilos que vienen del servidor
+  readonly hilosBruto = signal<IChat[]>([]);
+
+  readonly hilos = computed(() => this.hilosBruto().filter(h => !h.nombre?.trim().startsWith('[AVISO]')));
+  readonly anuncios = computed(() => this.hilosBruto().filter(h => h.nombre?.trim().startsWith('[AVISO]')));
+
+  // Control de interfaz
+  readonly activeTab = signal<'FORO' | 'ANUNCIOS'>('FORO');
   isProfesorOrAdmin = false;
   readonly nivelAcceso = signal<'TOTAL' | 'LECTURA' | 'DENEGADO' | 'CARGANDO'>('CARGANDO');
 
@@ -74,6 +94,9 @@ export class CursoDetail {
       faLock,
       faSearch,
       faEye,
+      faBell,
+      faBullhorn,
+      faBellSlash,
     );
 
     effect(() => {
@@ -81,7 +104,7 @@ export class CursoDetail {
 
       if (!cursoActual?.id) {
         this.temas.set([]);
-        this.hilos.set([]);
+        this.hilosBruto.set([]);
         this.nivelAcceso.set('DENEGADO');
         return;
       }
@@ -112,7 +135,6 @@ export class CursoDetail {
             this.loadTemas(cursoActual.id);
             this.loadForo(cursoActual.id);
 
-            // 🔥 CHIVATO INTELIGENTE: Diferenciamos entre Profe y Alumno
             if (isProfe) {
               this.guardarCursoReciente(cursoActual.id, 'recent_courses_profe');
             } else if (!isAdmin) {
@@ -124,7 +146,6 @@ export class CursoDetail {
     });
   }
 
-  // 🔥 Solo dejamos la función inteligente y borramos la otra
   private guardarCursoReciente(cursoId: number, key: string): void {
     let recents: number[] = JSON.parse(localStorage.getItem(key) || '[]');
     recents = recents.filter(id => id !== cursoId);
@@ -147,10 +168,24 @@ export class CursoDetail {
     this.chatService.query({ 'cursoId.equals': cursoId }).subscribe({
       next: res => {
         const soloHilosDeEsteCurso = (res.body ?? []).filter(h => h.curso?.id === cursoId);
-        this.hilos.set(soloHilosDeEsteCurso);
+        this.hilosBruto.set(soloHilosDeEsteCurso);
       },
-      error: () => this.hilos.set([]),
+      error: () => this.hilosBruto.set([]),
     });
+  }
+
+  borrarAnuncio(id: number): void {
+    if (confirm('¿Estás seguro de que quieres eliminar este anuncio permanentemente?')) {
+      this.chatService.delete(id).subscribe({
+        next: () => {
+          const currentCurso = this.curso();
+          if (currentCurso?.id) {
+            this.loadForo(currentCurso.id);
+          }
+        },
+        error: () => alert('Hubo un error al eliminar el anuncio.'),
+      });
+    }
   }
 
   irAMatriculacion(): void {
