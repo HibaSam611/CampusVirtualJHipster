@@ -2,6 +2,7 @@ package com.app.campusvirtual.web.rest;
 
 import com.app.campusvirtual.domain.User;
 import com.app.campusvirtual.repository.ChatRepository;
+import com.app.campusvirtual.repository.UserRepository;
 import com.app.campusvirtual.service.ChatQueryService;
 import com.app.campusvirtual.service.ChatService;
 import com.app.campusvirtual.service.UserService;
@@ -52,16 +53,20 @@ public class ChatResource {
 
     private final UserService userService;
 
+    private final UserRepository userRepository;
+
     public ChatResource(
         ChatService chatService,
         ChatRepository chatRepository,
         ChatQueryService chatQueryService,
-        UserService userService
+        UserService userService,
+        UserRepository userRepository
     ) {
         this.chatService = chatService;
         this.chatRepository = chatRepository;
         this.chatQueryService = chatQueryService;
         this.userService = userService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -274,5 +279,25 @@ public class ChatResource {
         }
 
         return ResponseEntity.ok().body(chatDTO);
+    }
+
+    /**
+     * {@code GET  /chats/available-users} : get users available for a new private chat.
+     */
+    @GetMapping("/available-users")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    public ResponseEntity<List<UserDTO>> getAvailableUsersForChat(
+        @RequestParam(value = "query", defaultValue = "") String query,
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
+    ) {
+        LOG.debug("REST request to get available users for chat with query: {}", query);
+        String currentUserLogin = userService
+            .getUserWithAuthorities()
+            .map(User::getLogin)
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        Page<UserDTO> page = userRepository.findUsersAvailableForPrivateChat(query, currentUserLogin, pageable).map(UserDTO::new);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 }

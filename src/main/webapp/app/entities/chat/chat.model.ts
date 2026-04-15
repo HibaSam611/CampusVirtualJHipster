@@ -8,8 +8,8 @@ export interface IChat {
   nombre?: string | null;
   fechaCreacion?: dayjs.Dayjs | null;
   curso?: Pick<ICurso, 'id' | 'nombre'> | null;
-  admin?: Pick<IUser, 'id' | 'login'> | null;
-  usuarioses?: Pick<IUser, 'id' | 'login'>[] | null;
+  admin?: (Pick<IUser, 'id' | 'login'> & { imageUrl?: string | null }) | null;
+  usuarioses?: (Pick<IUser, 'id' | 'login'> & { imageUrl?: string | null })[] | null;
 }
 
 export type NewChat = Omit<IChat, 'id'> & { id: null };

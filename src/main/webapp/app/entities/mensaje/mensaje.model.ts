@@ -9,7 +9,7 @@ export interface IMensaje {
   fechaEnvio?: dayjs.Dayjs | null;
   leido?: boolean | null;
   chat?: Pick<IChat, 'id'> | null;
-  creador?: Pick<IUser, 'id' | 'login'> | null;
+  creador?: (Pick<IUser, 'id' | 'login'> & { imageUrl?: string | null }) | null;
 }
 
 export type NewMensaje = Omit<IMensaje, 'id'> & { id: null };

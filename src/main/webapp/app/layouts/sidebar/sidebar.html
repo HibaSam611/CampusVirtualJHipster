@@ -90,10 +90,99 @@
     }
 
     <li class="nav-item" [title]="'global.menu.chats' | translate">
-      <a routerLink="/chat" routerLinkActive="active" class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary">
-        <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+      <a
+        routerLink="/chat"
+        routerLinkActive="active"
+        class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary position-relative"
+      >
+        <div class="position-relative">
+          <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+
+          @if (notificacionService.countPorTipo('MENSAJE') > 0) {
+            <span
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary border border-white"
+              style="font-size: 0.55rem"
+            >
+              {{ notificacionService.countPorTipo('MENSAJE') }}
+            </span>
+          }
+        </div>
         <span class="nav-text ms-3 fw-medium">{{ 'global.menu.chats' | translate }}</span>
       </a>
+    </li>
+
+    <li class="nav-item position-relative" [title]="'Notificaciones'">
+      <div class="dropdown" ngbDropdown placement="end" container="body">
+        <a
+          class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary pointer"
+          ngbDropdownToggle
+          id="notificacionesMenu"
+          (click)="notificacionService.cargarNotificaciones()"
+        >
+          <div class="position-relative">
+            <fa-icon icon="bell" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
+            @if (notificacionService.unreadCount() > 0) {
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem">
+                {{ notificacionService.unreadCount() }}
+              </span>
+            }
+          </div>
+          <span class="nav-text ms-3 fw-medium">Notificaciones</span>
+        </a>
+
+        <div
+          class="dropdown-menu shadow-lg border-0 rounded-4 p-0"
+          ngbDropdownMenu
+          aria-labelledby="notificacionesMenu"
+          style="width: 320px; max-height: 400px; overflow-y: auto; z-index: 1050; margin-left: 10px"
+        >
+          <div
+            class="p-3 border-bottom bg-light rounded-top-4 d-flex justify-content-between align-items-center position-sticky top-0"
+            style="z-index: 10"
+          >
+            <h6 class="m-0 fw-bold text-dark">Tus Notificaciones</h6>
+            <span class="badge bg-primary rounded-pill">{{ notificacionService.unreadCount() }} nuevas</span>
+          </div>
+
+          <div class="list-group list-group-flush">
+            @for (noti of notificacionService.notificacionesGenerales(); track noti.id) {
+              <div class="list-group-item list-group-item-action border-bottom p-3 transition-all hover-shadow">
+                <div class="d-flex w-100 justify-content-between align-items-center">
+                  <div
+                    class="flex-grow-1"
+                    style="cursor: pointer"
+                    [routerLink]="noti.enlace"
+                    (click)="notificacionService.marcarComoLeida(noti.id)"
+                  >
+                    <div class="d-flex align-items-center mb-1">
+                      <fa-icon
+                        [icon]="noti.tipo === 'AVISO' ? 'bullhorn' : 'comments'"
+                        [class]="noti.tipo === 'AVISO' ? 'text-warning me-2' : 'text-primary me-2'"
+                      ></fa-icon>
+                      <h6 class="mb-0 fw-bold text-dark text-truncate" style="max-width: 200px">{{ noti.titulo }}</h6>
+                    </div>
+                    <small class="text-muted d-block">{{ noti.subtitulo }}</small>
+                  </div>
+
+                  <button
+                    class="btn btn-sm btn-light text-danger p-2 ms-2 rounded-circle border-0"
+                    (click)="notificacionService.marcarComoLeida(noti.id); $event.stopPropagation()"
+                    title="Marcar como leída"
+                  >
+                    <fa-icon icon="times-circle"></fa-icon>
+                  </button>
+                </div>
+              </div>
+            } @empty {
+              <div class="p-5 text-center text-muted">
+                <fa-icon icon="bell-slash" class="fs-1 mb-3 opacity-50 text-primary"></fa-icon>
+                <h6 class="fw-bold text-dark">Todo al día</h6>
+                <p class="mb-0 small">No tienes notificaciones pendientes.</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
     </li>
   </ul>
 

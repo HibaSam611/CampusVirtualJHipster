@@ -10,14 +10,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.mapstruct.*;
 
-/**
- * Mapper for the entity {@link Chat} and its DTO {@link ChatDTO}.
- */
 @Mapper(componentModel = "spring")
 public interface ChatMapper extends EntityMapper<ChatDTO, Chat> {
     @Mapping(target = "curso", source = "curso", qualifiedByName = "cursoNombre")
-    @Mapping(target = "admin", source = "admin", qualifiedByName = "userLogin")
-    @Mapping(target = "usuarioses", source = "usuarioses", qualifiedByName = "userLoginSet")
+    @Mapping(target = "admin", source = "admin", qualifiedByName = "userLoginWithImage")
+    @Mapping(target = "usuarioses", source = "usuarioses", qualifiedByName = "userLoginSetWithImage")
     ChatDTO toDto(Chat s);
 
     @Mapping(target = "removeUsuarios", ignore = true)
@@ -29,14 +26,15 @@ public interface ChatMapper extends EntityMapper<ChatDTO, Chat> {
     @Mapping(target = "nombre", source = "nombre")
     CursoDTO toDtoCursoNombre(Curso curso);
 
-    @Named("userLogin")
+    @Named("userLoginWithImage")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
     @Mapping(target = "login", source = "login")
-    UserDTO toDtoUserLogin(User user);
+    @Mapping(target = "imageUrl", source = "imageUrl")
+    UserDTO toDtoUserLoginWithImage(User user);
 
-    @Named("userLoginSet")
-    default Set<UserDTO> toDtoUserLoginSet(Set<User> user) {
-        return user.stream().map(this::toDtoUserLogin).collect(Collectors.toSet());
+    @Named("userLoginSetWithImage")
+    default Set<UserDTO> toDtoUserLoginSetWithImage(Set<User> user) {
+        return user.stream().map(this::toDtoUserLoginWithImage).collect(Collectors.toSet());
     }
 }

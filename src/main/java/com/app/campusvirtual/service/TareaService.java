@@ -9,12 +9,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessageSendingOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Service Implementation for managing {@link com.app.campusvirtual.domain.Tarea}.
- */
 @Service
 @Transactional
 public class TareaService {
@@ -22,33 +20,37 @@ public class TareaService {
     private static final Logger LOG = LoggerFactory.getLogger(TareaService.class);
 
     private final TareaRepository tareaRepository;
-
     private final TareaMapper tareaMapper;
+    private final SimpMessageSendingOperations messagingTemplate;
 
-    public TareaService(TareaRepository tareaRepository, TareaMapper tareaMapper) {
+    public TareaService(TareaRepository tareaRepository, TareaMapper tareaMapper, SimpMessageSendingOperations messagingTemplate) {
         this.tareaRepository = tareaRepository;
         this.tareaMapper = tareaMapper;
+        this.messagingTemplate = messagingTemplate;
     }
 
-    /**
-     * Save a tarea.
-     *
-     * @param tareaDTO the entity to save.
-     * @return the persisted entity.
-     */
     public TareaDTO save(TareaDTO tareaDTO) {
         LOG.debug("Request to save Tarea : {}", tareaDTO);
         Tarea tarea = tareaMapper.toEntity(tareaDTO);
         tarea = tareaRepository.save(tarea);
+
+        tareaRepository
+            .findOneWithEagerRelationships(tarea.getId())
+            .ifPresent(t -> {
+                if (t.getTema() != null && t.getTema().getCurso() != null && t.getTema().getCurso().getAlumnoses() != null) {
+                    t
+                        .getTema()
+                        .getCurso()
+                        .getAlumnoses()
+                        .forEach(u -> {
+                            messagingTemplate.convertAndSend("/topic/notifications/" + u.getLogin(), "NUEVA_TAREA");
+                        });
+                }
+            });
+
         return tareaMapper.toDto(tarea);
     }
 
-    /**
-     * Update a tarea.
-     *
-     * @param tareaDTO the entity to save.
-     * @return the persisted entity.
-     */
     public TareaDTO update(TareaDTO tareaDTO) {
         LOG.debug("Request to update Tarea : {}", tareaDTO);
         Tarea tarea = tareaMapper.toEntity(tareaDTO);
@@ -56,12 +58,6 @@ public class TareaService {
         return tareaMapper.toDto(tarea);
     }
 
-    /**
-     * Partially update a tarea.
-     *
-     * @param tareaDTO the entity to update partially.
-     * @return the persisted entity.
-     */
     public Optional<TareaDTO> partialUpdate(TareaDTO tareaDTO) {
         LOG.debug("Request to partially update Tarea : {}", tareaDTO);
 
@@ -69,39 +65,22 @@ public class TareaService {
             .findById(tareaDTO.getId())
             .map(existingTarea -> {
                 tareaMapper.partialUpdate(existingTarea, tareaDTO);
-
                 return existingTarea;
             })
             .map(tareaRepository::save)
             .map(tareaMapper::toDto);
     }
 
-    /**
-     * Get all the tareas with eager load of many-to-many relationships.
-     *
-     * @return the list of entities.
-     */
     public Page<TareaDTO> findAllWithEagerRelationships(Pageable pageable) {
         return tareaRepository.findAllWithEagerRelationships(pageable).map(tareaMapper::toDto);
     }
 
-    /**
-     * Get one tarea by id.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
-     */
     @Transactional(readOnly = true)
     public Optional<TareaDTO> findOne(Long id) {
         LOG.debug("Request to get Tarea : {}", id);
         return tareaRepository.findOneWithEagerRelationships(id).map(tareaMapper::toDto);
     }
 
-    /**
-     * Delete the tarea by id.
-     *
-     * @param id the id of the entity.
-     */
     public void delete(Long id) {
         LOG.debug("Request to delete Tarea : {}", id);
         tareaRepository.deleteById(id);

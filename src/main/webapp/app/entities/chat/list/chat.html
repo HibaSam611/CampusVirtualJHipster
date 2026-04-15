@@ -1,258 +1,123 @@
-<div class="catalogo-container">
-  <div class="d-flex flex-column flex-grow-1 overflow-hidden"></div>
-
-  <div class="catalogo-header">
+<div class="catalogo-container container py-4">
+  <div class="catalogo-header mb-4 d-flex justify-content-between align-items-end border-bottom pb-3">
     <div>
-      <h2 class="catalogo-title">Mensajería Privada</h2>
-      <p class="catalogo-subtitle">Gestiona tus conversaciones y mensajes personales</p>
+      <h2 class="fw-bold text-dark m-0"><fa-icon icon="comments" class="text-primary me-2"></fa-icon> Mensajería Privada</h2>
+      <p class="text-muted mb-0 mt-1">Gestiona tus conversaciones y mensajes personales</p>
     </div>
-    <div class="catalogo-actions">
-      <button class="btn-refrescar" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        Refrescar
+    <div class="d-flex gap-2">
+      <button class="btn btn-light rounded-pill fw-bold shadow-sm px-4" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon> Refrescar
       </button>
-      <button class="btn-crear" [routerLink]="['/chat/new']">
-        <fa-icon icon="plus" />
-        Nuevo Chat
+      <button class="btn btn-primary rounded-pill fw-bold shadow-sm px-4" [routerLink]="['/chat/new']">
+        <fa-icon icon="plus" class="me-2"></fa-icon> Nuevo Chat
       </button>
     </div>
   </div>
 
-  <jhi-alert-error />
-  <jhi-alert />
+  <jhi-alert-error></jhi-alert-error>
+  <jhi-alert></jhi-alert>
 
   @if (chats().length === 0) {
-    <div class="sin-cursos">
-      <span>No tienes conversaciones activas</span>
+    <div class="text-center p-5 bg-light rounded-4 border border-dashed mt-4">
+      <fa-icon icon="comment-slash" class="fs-1 text-muted mb-3"></fa-icon>
+      <h4 class="text-dark fw-bold">No tienes conversaciones activas</h4>
+      <p class="text-muted">Inicia un nuevo chat privado con un compañero o profesor.</p>
     </div>
   } @else {
-    <div class="cursos-grid">
-      @for (chat of chats(); track trackId(chat)) {
-        <div class="curso-card chat-card-clickable" [routerLink]="['/chat', chat.id, 'view']">
-          <div class="curso-card-header">
-            <span class="badge-publico">
-              {{ chat.curso ? '📚 Foro' : '💬 Privado' }}
-            </span>
-          </div>
-
-          <div class="curso-card-body">
-            <h5 class="curso-nombre text-truncate">{{ getChatDisplayName(chat) }}</h5>
-            <div class="curso-meta mt-2">
-              @if (chat.curso) {
-                <span>👤 <strong>Profesor:</strong> {{ chat.admin?.login }}</span>
-              } @else {
-                <span>👤 <strong>Iniciado por:</strong> {{ chat.admin?.login }}</span>
-              }
-              <span>📅 <strong>Fecha:</strong> {{ chat.fechaCreacion | formatMediumDatetime }}</span>
-            </div>
-
-            <p class="curso-descripcion mt-3 mb-0 text-muted small">Haz clic para entrar en la sala y ver los mensajes.</p>
-          </div>
-
-          <div class="curso-card-footer">
-            <button (click)="$event.stopPropagation(); delete(chat)" class="btn-eliminar">
-              <fa-icon icon="times" />
-              Eliminar
-            </button>
-          </div>
+    <div class="row mb-4">
+      <div class="col-md-6 col-lg-5">
+        <div class="input-group shadow-sm rounded-pill bg-white border border-light overflow-hidden">
+          <span class="input-group-text bg-transparent border-0 text-primary ps-4">
+            <fa-icon icon="search"></fa-icon>
+          </span>
+          <input
+            type="text"
+            class="form-control border-0 bg-transparent shadow-none py-2"
+            placeholder="Buscar conversación..."
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+          />
         </div>
-      }
+      </div>
     </div>
 
-    <div class="paginacion">
-      <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
-      <ngb-pagination
-        [collectionSize]="totalItems()"
-        [page]="page()"
-        [pageSize]="itemsPerPage()"
-        [maxSize]="5"
-        [rotate]="true"
-        [boundaryLinks]="true"
-        (pageChange)="navigateToPage($event)"
-      />
-    </div>
+    @if (filteredChats().length === 0) {
+      <div class="text-center p-5">
+        <fa-icon icon="search" class="fs-1 text-muted opacity-50 mb-3 d-block"></fa-icon>
+        <h5 class="text-muted fw-bold">No hay coincidencias</h5>
+        <p class="text-muted small">No se ha encontrado ninguna conversación que coincida con tu búsqueda.</p>
+      </div>
+    } @else {
+      <div class="d-flex flex-column gap-3">
+        @for (chat of filteredChats(); track trackId(chat)) {
+          <div
+            class="card border-0 shadow-sm transition-all hover-shadow"
+            [class.border-start]="notificacionService.tieneNotificacion(chat.id)"
+            [class.border-primary]="notificacionService.tieneNotificacion(chat.id)"
+            [class.border-5]="notificacionService.tieneNotificacion(chat.id)"
+            [routerLink]="['/chat', chat.id, 'view']"
+            (click)="notificacionService.marcarChatComoLeido(chat.id)"
+            style="cursor: pointer"
+          >
+            <div class="card-body p-4 d-flex align-items-center justify-content-between">
+              <div class="d-flex align-items-center gap-4">
+                <div class="flex-shrink-0">
+                  @if (getChatDisplayImage(chat)) {
+                    <img
+                      [src]="getChatDisplayImage(chat)"
+                      class="rounded-circle shadow-sm object-fit-cover"
+                      style="width: 50px; height: 50px"
+                      alt="Avatar"
+                    />
+                  } @else {
+                    <div
+                      class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4 shadow-sm"
+                      style="width: 50px; height: 50px"
+                    >
+                      {{ getChatDisplayName(chat).charAt(0).toUpperCase() }}
+                    </div>
+                  }
+                </div>
+
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <h5 class="mb-0 text-dark" [class.fw-bold]="notificacionService.tieneNotificacion(chat.id)">
+                      {{ getChatDisplayName(chat) }}
+                    </h5>
+                    @if (notificacionService.tieneNotificacion(chat.id)) {
+                      <span class="badge bg-primary rounded-pill" style="font-size: 0.6rem">NUEVO</span>
+                    }
+                  </div>
+                  <p class="mb-0 text-muted small">
+                    Iniciado por: <strong>{{ chat.admin?.login }}</strong> • {{ chat.fechaCreacion | formatMediumDatetime }}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                (click)="$event.stopPropagation(); delete(chat)"
+                class="btn btn-light text-danger rounded-circle p-2 border-0 shadow-sm transition-all"
+                title="Eliminar Chat"
+              >
+                <fa-icon icon="trash-alt"></fa-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-4 bg-white p-3 rounded-4 shadow-sm border border-light">
+        <jhi-item-count [params]="{ page: page() }"></jhi-item-count>
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [maxSize]="10"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        >
+        </ngb-pagination>
+      </div>
+    }
   }
 </div>
-
-<style>
-  /* Mantenemos tus estilos originales con leves mejoras de consistencia */
-  .chat-card-clickable {
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.3s ease;
-  }
-
-  .chat-card-clickable:hover {
-    border-color: #1a73e8;
-    background-color: #fcfdfe;
-  }
-
-  .catalogo-container {
-    padding: 2rem;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-
-  .catalogo-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 2px solid #e9ecef;
-  }
-
-  .catalogo-title {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #2c3e50;
-    margin: 0;
-  }
-
-  .catalogo-subtitle {
-    color: #6c757d;
-    margin: 0.25rem 0 0 0;
-    font-size: 0.95rem;
-  }
-
-  .catalogo-actions {
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  .btn-refrescar {
-    padding: 0.5rem 1rem;
-    border: 2px solid #6c757d;
-    border-radius: 8px;
-    background: white;
-    color: #6c757d;
-    cursor: pointer;
-    font-weight: 500;
-    transition: all 0.2s;
-  }
-
-  .btn-refrescar:hover {
-    background: #6c757d;
-    color: white;
-  }
-
-  .btn-crear {
-    padding: 0.5rem 1.25rem;
-    border: none;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #1a73e8, #0d47a1);
-    color: white;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.2s;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .btn-crear:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.4);
-  }
-
-  .sin-cursos {
-    text-align: center;
-    padding: 3rem;
-    background: #f8f9fa;
-    border-radius: 12px;
-    color: #6c757d;
-    font-size: 1.1rem;
-  }
-
-  .cursos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .curso-card {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .curso-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  }
-
-  .curso-card-header {
-    padding: 0.75rem 1rem;
-    background: linear-gradient(135deg, #1a73e8, #0d47a1);
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .badge-publico {
-    background: rgba(255, 255, 255, 0.25);
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-
-  .curso-card-body {
-    padding: 1.25rem;
-    flex: 1;
-  }
-
-  .curso-nombre {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #2c3e50;
-    margin-bottom: 0.5rem;
-  }
-
-  .curso-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.85rem;
-    color: #495057;
-  }
-
-  .curso-card-footer {
-    padding: 1rem;
-    border-top: 1px solid #e9ecef;
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-  }
-
-  .btn-eliminar {
-    padding: 0.4rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    background: #dc3545;
-    color: white;
-    transition: all 0.2s;
-  }
-
-  .btn-eliminar:hover {
-    background: #c82333;
-  }
-
-  .paginacion {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 2rem;
-    gap: 1rem;
-  }
-</style>

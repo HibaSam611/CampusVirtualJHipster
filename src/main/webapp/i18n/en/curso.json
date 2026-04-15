@@ -34,6 +34,11 @@
         "name": "E.g.: Web Development with Angular",
         "description": "Brief course summary...",
         "teacher": "Select..."
+      },
+      "privateaccess": {
+        "title": "Restricted Access",
+        "subtitle": "You are not enrolled in this course yet. To view the content and participate in the forum, you must complete your enrollment first.",
+        "button": "View other courses"
       }
     },
     "home": {
