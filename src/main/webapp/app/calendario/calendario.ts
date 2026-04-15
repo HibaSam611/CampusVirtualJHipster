@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/member-ordering */
-import { Component, OnInit, inject, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import dayjs from 'dayjs/esm';
 
 import { FullCalendarModule } from '@fullcalendar/angular';
@@ -37,7 +37,7 @@ interface PaletaEstado {
   standalone: true,
   imports: [CommonModule, FullCalendarModule, FontAwesomeModule, TranslateModule, TranslateDirective],
 })
-export class Calendario implements OnInit {
+export class Calendario implements OnInit, OnDestroy {
   private readonly translateService = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
@@ -50,18 +50,15 @@ export class Calendario implements OnInit {
   readonly cargando = signal(true);
   readonly filtroActivo = signal<FiltroCalendario>('TODAS');
 
-  // Buffer con TODOS los eventos cargados (sin filtrar). Cuando el usuario
-  // pulsa un chip de la leyenda, calculamos qué subconjunto pintar.
+  private langSubscription?: Subscription;
   private todosLosEventos: any[] = [];
 
-  // Paleta visual de cada estado (para la vista de alumno).
   private readonly paleta: Record<EstadoTareaCalendario, PaletaEstado> = {
     ENTREGADA: { bg: '#28a745', border: '#1e7e34', text: '#ffffff', emoji: '✅' },
     PENDIENTE: { bg: '#fd7e14', border: '#c8580c', text: '#ffffff', emoji: '⏳' },
     RETRASADA: { bg: '#dc3545', border: '#a71d2a', text: '#ffffff', emoji: '⚠️' },
   };
 
-  // Color único para la vista de profesor: tono morado del hero, sin emoji.
   private readonly paletaProfesor: PaletaEstado = {
     bg: '#667eea',
     border: '#5568d3',
@@ -69,19 +66,14 @@ export class Calendario implements OnInit {
     emoji: '',
   };
 
+  // Inicializamos opciones básicas
   calendarOptions: CalendarOptions = {
     plugins: [dayGridPlugin, interactionPlugin],
     initialView: 'dayGridMonth',
-    locale: this.translateService.currentLang === 'es' ? esLocale : enLocale,
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
       right: 'dayGridMonth,dayGridWeek',
-    },
-    buttonText: {
-      today: this.translateService.instant('campusVirtualMelitApp.calendario.views.today'),
-      month: this.translateService.instant('campusVirtualMelitApp.calendario.views.month'),
-      week: this.translateService.instant('campusVirtualMelitApp.calendario.views.week'),
     },
     events: [],
     eventClick: this.irADetalleTarea.bind(this),
@@ -93,17 +85,44 @@ export class Calendario implements OnInit {
 
   ngOnInit(): void {
     this.esAlumno.set(!this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']));
+
+    // 1. Configurar idioma inicial
+    this.updateCalendarLanguage(this.translateService.currentLang);
+
+    // 2. Escuchar cambios de idioma en tiempo real
+    this.langSubscription = this.translateService.onLangChange.subscribe(event => {
+      this.updateCalendarLanguage(event.lang);
+      // Re-generamos eventos para traducir títulos como "Tarea por defecto"
+      this.loadEvents();
+    });
+
     this.loadEvents();
+  }
+
+  ngOnDestroy(): void {
+    this.langSubscription?.unsubscribe();
+  }
+
+  /** Actualiza el locale y los textos de los botones sin recargar */
+  private updateCalendarLanguage(lang: string): void {
+    this.calendarOptions = {
+      ...this.calendarOptions,
+      locale: lang === 'es' ? esLocale : enLocale,
+      buttonText: {
+        today: this.translateService.instant('campusVirtualMelitApp.calendario.views.today'),
+        month: this.translateService.instant('campusVirtualMelitApp.calendario.views.month'),
+        week: this.translateService.instant('campusVirtualMelitApp.calendario.views.week'),
+      },
+    };
+    this.cdr.detectChanges();
   }
 
   loadEvents(): void {
     this.cargando.set(true);
-
     const tareasUrl = this.applicationConfigService.getEndpointFor('api/tareas/mis-tareas-calendario');
     const tareas$ = this.http.get<any[]>(tareasUrl);
 
     if (this.esAlumno()) {
-      // Alumno: necesitamos sus entregas para diferenciar entregada/pendiente/retrasada
       forkJoin({
         tareas: tareas$,
         entregas: this.entregaService.queryMisEntregas({ size: 500 }),
@@ -118,7 +137,6 @@ export class Calendario implements OnInit {
         error: () => this.onError(),
       });
     } else {
-      // Profesor / Admin: sin entregas, sin distinción de estado, color único.
       tareas$.subscribe({
         next: tareas => this.construirEventosProfesor(tareas),
         error: () => this.onError(),
@@ -128,20 +146,11 @@ export class Calendario implements OnInit {
 
   private construirEventosAlumno(tareas: any[], misEntregasPorTarea: Map<number, any>): void {
     const ahora = dayjs();
-
     this.todosLosEventos = tareas
       .filter(t => t.fechaLimite)
       .map(t => {
         const entrega = misEntregasPorTarea.get(t.id);
-        let estado: EstadoTareaCalendario;
-        if (entrega) {
-          estado = 'ENTREGADA';
-        } else if (dayjs(t.fechaLimite).isBefore(ahora)) {
-          estado = 'RETRASADA';
-        } else {
-          estado = 'PENDIENTE';
-        }
-
+        const estado: EstadoTareaCalendario = entrega ? 'ENTREGADA' : dayjs(t.fechaLimite).isBefore(ahora) ? 'RETRASADA' : 'PENDIENTE';
         const colores = this.paleta[estado];
         const titulo = t.titulo ?? this.translateService.instant('campusVirtualMelitApp.calendario.taskDefault');
 
@@ -153,7 +162,6 @@ export class Calendario implements OnInit {
           backgroundColor: colores.bg,
           borderColor: colores.border,
           textColor: colores.text,
-          classNames: [`evento-${estado.toLowerCase()}`],
           extendedProps: { estado },
         };
       });
@@ -163,7 +171,6 @@ export class Calendario implements OnInit {
 
   private construirEventosProfesor(tareas: any[]): void {
     const colores = this.paletaProfesor;
-
     this.todosLosEventos = tareas
       .filter(t => t.fechaLimite)
       .map(t => {
@@ -176,23 +183,18 @@ export class Calendario implements OnInit {
           backgroundColor: colores.bg,
           borderColor: colores.border,
           textColor: colores.text,
-          classNames: ['evento-profesor'],
-          extendedProps: {},
         };
       });
 
-    // El profesor no tiene chips, así que siempre se muestran todas.
     this.calendarOptions = { ...this.calendarOptions, events: this.todosLosEventos };
     this.cargando.set(false);
     this.cdr.detectChanges();
   }
 
-  /** Aplica un filtro a la lista de eventos y refresca el calendario. */
   aplicarFiltro(filtro: FiltroCalendario): void {
     this.filtroActivo.set(filtro);
     const eventosVisibles =
       filtro === 'TODAS' ? this.todosLosEventos : this.todosLosEventos.filter(e => e.extendedProps?.estado === filtro);
-
     this.calendarOptions = { ...this.calendarOptions, events: eventosVisibles };
     this.cargando.set(false);
     this.cdr.detectChanges();
@@ -200,7 +202,6 @@ export class Calendario implements OnInit {
 
   private onError(): void {
     this.cargando.set(false);
-    // eslint-disable-next-line no-alert
     alert(this.translateService.instant('campusVirtualMelitApp.calendario.errorLoading'));
   }
 

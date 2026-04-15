@@ -17,7 +17,7 @@
         <div class="calendario-leyenda">
           <button type="button" class="chip chip-todas" [class.activo]="filtroActivo() === 'TODAS'" (click)="aplicarFiltro('TODAS')">
             <span class="punto"></span>
-            <span class="texto">Todas</span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.all">Todas</span>
           </button>
           <button
             type="button"
@@ -26,7 +26,7 @@
             (click)="aplicarFiltro('ENTREGADA')"
           >
             <span class="punto"></span>
-            <span class="texto">Entregadas</span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.submitted">Entregadas</span>
           </button>
           <button
             type="button"
@@ -35,7 +35,7 @@
             (click)="aplicarFiltro('PENDIENTE')"
           >
             <span class="punto"></span>
-            <span class="texto">Pendientes</span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.pending">Pendientes</span>
           </button>
           <button
             type="button"
@@ -44,7 +44,7 @@
             (click)="aplicarFiltro('RETRASADA')"
           >
             <span class="punto"></span>
-            <span class="texto">Retrasadas</span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.overdues">Retrasadas</span>
           </button>
         </div>
       }
