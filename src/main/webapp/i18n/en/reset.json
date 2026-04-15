@@ -2,6 +2,7 @@
   "reset": {
     "request": {
       "title": "Reset your password",
+      "subtitle": "Reset your password to enter the virtual campus",
       "form": {
         "button": "Reset password"
       },

@@ -1,10 +1,15 @@
 {
   "register": {
     "title": "Registration",
+    "subtitle": "Create an account to enter the virtual campus",
+
     "form": {
       "button": "Register"
     },
     "messages": {
+      "info": {
+        "login": "¿Already have an account?"
+      },
       "validate": {
         "login": {
           "required": "Your username is required.",

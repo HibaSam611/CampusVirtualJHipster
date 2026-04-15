@@ -61,6 +61,7 @@
         "pendingTasks": "Tareas pendientes",
         "overdue": "Retrasada (Venció el {{date}})",
         "due": "Vence: {{date}}",
+        "correctedBy": "Corregido por {{ nombre }}",
         "allDone": "¡Todo al día!",
         "noPending": "No tienes tareas pendientes sin entregar.",
         "latestGrades": "Últimas notas",
