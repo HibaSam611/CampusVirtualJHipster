@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 /* eslint-disable @typescript-eslint/member-ordering */
 import { HttpResponse, HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal, computed, Input } from '@angular/core';
@@ -101,6 +102,66 @@ export class CursoUpdate implements OnInit {
     this.alumnosSeleccionadosVista = this.alumnosSeleccionadosVista.filter(a => a.id !== alumnoId);
     const currentAlumnos = this.editForm.get('alumnoses')?.value ?? [];
     this.editForm.get('alumnoses')?.setValue(currentAlumnos.filter((a: IUser) => a.id !== alumnoId));
+  }
+
+  // ========================================================================
+  // IMAGEN DE PORTADA DEL CURSO
+  // ========================================================================
+
+  readonly isUploadingImagen = signal(false);
+  readonly imagenError = signal<string | null>(null);
+
+  /** URL servida por el backend para previsualizar la imagen guardada. */
+  imagenPreviewUrl(): string | null {
+    const ruta = this.editForm.get('rutaImagen')?.value;
+    if (!ruta) return null;
+    return this.applicationConfigService.getEndpointFor(`api/content/cursos/${ruta}`);
+  }
+
+  onImagenSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    // Validaciones cliente (el back también valida, esto es solo feedback rápido)
+    if (!file.type.startsWith('image/')) {
+      this.imagenError.set('El archivo debe ser una imagen.');
+      input.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      this.imagenError.set('La imagen no puede pesar más de 5 MB.');
+      input.value = '';
+      return;
+    }
+
+    this.imagenError.set(null);
+    this.isUploadingImagen.set(true);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const url = this.applicationConfigService.getEndpointFor('api/cursos/upload-imagen');
+    this.http.post<{ rutaImagen: string }>(url, formData).subscribe({
+      next: res => {
+        this.editForm.get('rutaImagen')?.setValue(res.rutaImagen);
+        this.editForm.get('rutaImagen')?.markAsDirty();
+        this.isUploadingImagen.set(false);
+      },
+      error: () => {
+        this.imagenError.set('No se pudo subir la imagen. Inténtalo de nuevo.');
+        this.isUploadingImagen.set(false);
+      },
+    });
+
+    // Reset para poder volver a seleccionar el mismo archivo si hace falta
+    input.value = '';
+  }
+
+  quitarImagen(): void {
+    this.editForm.get('rutaImagen')?.setValue(null);
+    this.editForm.get('rutaImagen')?.markAsDirty();
+    this.imagenError.set(null);
   }
 
   cancel(): void {

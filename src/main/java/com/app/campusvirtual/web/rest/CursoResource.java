@@ -11,11 +11,18 @@ import com.app.campusvirtual.service.mapper.CursoMapper;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +33,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.PaginationUtil;
@@ -197,6 +205,9 @@ public class CursoResource {
                 existingCurso.setDescripcion(cursoDTO.getDescripcion());
                 existingCurso.setEsPublico(cursoDTO.getEsPublico());
                 existingCurso.setContrasenaAcceso(cursoDTO.getContrasenaAcceso());
+                // 🔥 FIX: persistimos también la ruta de la imagen de portada,
+                // que antes se perdía al hacer PUT desde el modal de edición.
+                existingCurso.setRutaImagen(cursoDTO.getRutaImagen());
 
                 if (cursoDTO.getProfesor() != null) {
                     existingCurso.setProfesor(cursoMapper.toEntity(cursoDTO).getProfesor());
@@ -296,5 +307,50 @@ public class CursoResource {
             });
 
         return ResponseEntity.noContent().build();
+    }
+
+    // SUBIDA DE IMAGEN DE PORTADA DEL CURSO
+    // El archivo se sirve vía WebConfigurer en /api/content/cursos/{nombre}
+    private final String DIRECTORIO_IMAGENES_CURSO = "uploads/cursos/";
+
+    @PostMapping("/upload-imagen")
+    @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_ADMIN')")
+    public ResponseEntity<Map<String, String>> uploadImagenCurso(@RequestParam("file") MultipartFile file) {
+        LOG.debug("REST request para subir imagen de curso");
+
+        if (file.isEmpty()) {
+            throw new BadRequestAlertException("Archivo vacío", ENTITY_NAME, "emptyfile");
+        }
+
+        // Solo imágenes
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            throw new BadRequestAlertException("El archivo debe ser una imagen", ENTITY_NAME, "notanimage");
+        }
+
+        // Límite defensivo en servidor (5 MB). El frontend también valida.
+        if (file.getSize() > 5L * 1024L * 1024L) {
+            throw new BadRequestAlertException("La imagen no puede pesar más de 5 MB", ENTITY_NAME, "filetoobig");
+        }
+
+        try {
+            Path directorio = Paths.get(DIRECTORIO_IMAGENES_CURSO);
+            if (!Files.exists(directorio)) {
+                Files.createDirectories(directorio);
+            }
+
+            String nombreOriginal = file.getOriginalFilename() != null ? file.getOriginalFilename() : "curso.jpg";
+            // Sanitizamos el nombre para que no meta slashes ni rarezas
+            nombreOriginal = nombreOriginal.replaceAll("[^a-zA-Z0-9._-]", "_");
+            String nombreUnico = UUID.randomUUID().toString() + "_" + nombreOriginal;
+
+            Path rutaFinal = directorio.resolve(nombreUnico);
+            Files.copy(file.getInputStream(), rutaFinal, StandardCopyOption.REPLACE_EXISTING);
+
+            return ResponseEntity.ok().body(Map.of("rutaImagen", nombreUnico));
+        } catch (IOException e) {
+            LOG.error("Error al guardar la imagen del curso", e);
+            throw new BadRequestAlertException("No se pudo subir la imagen", ENTITY_NAME, "uploaderror");
+        }
     }
 }

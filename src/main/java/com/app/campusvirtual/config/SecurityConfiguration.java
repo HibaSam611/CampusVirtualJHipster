@@ -69,6 +69,14 @@ public class SecurityConfiguration {
                     .requestMatchers("/api/account/upload-avatar")
                     .authenticated()
                     // -----------------------------------------------------------------
+                    // --- REGLA PARA LAS PORTADAS DE LOS CURSOS ---
+                    // Las etiquetas <img> del navegador no envían el token JWT, así que
+                    // el GET de la imagen debe ser público (igual que las fotos de perfil).
+                    // La subida (POST upload-imagen) sí está protegida en el propio CursoResource
+                    // con @PreAuthorize.
+                    .requestMatchers(HttpMethod.GET, "/api/content/cursos/**")
+                    .permitAll()
+                    // -----------------------------------------------------------------
 
                     .requestMatchers("/swagger-ui/**")
                     .permitAll()

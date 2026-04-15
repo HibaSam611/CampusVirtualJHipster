@@ -9,6 +9,7 @@ export interface ICurso {
   esPublico?: boolean | null;
   contrasenaAcceso?: string | null;
   fechaCreacion?: dayjs.Dayjs | null;
+  rutaImagen?: string | null;
   profesor?: Pick<IUser, 'id' | 'login'> | null;
   alumnoses?: Pick<IUser, 'id' | 'login'>[] | null;
 }

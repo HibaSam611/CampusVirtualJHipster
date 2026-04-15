@@ -31,6 +31,9 @@ public class CursoDTO implements Serializable {
     @NotNull
     private Instant fechaCreacion;
 
+    @Size(max = 500)
+    private String rutaImagen;
+
     @NotNull
     private UserDTO profesor;
 
@@ -82,6 +85,14 @@ public class CursoDTO implements Serializable {
 
     public void setFechaCreacion(Instant fechaCreacion) {
         this.fechaCreacion = fechaCreacion;
+    }
+
+    public String getRutaImagen() {
+        return rutaImagen;
+    }
+
+    public void setRutaImagen(String rutaImagen) {
+        this.rutaImagen = rutaImagen;
     }
 
     public UserDTO getProfesor() {

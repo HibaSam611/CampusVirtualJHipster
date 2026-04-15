@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -126,6 +127,41 @@ export class Curso implements OnInit {
 
   hasAnyAuthority(authorities: string[]): boolean {
     return this.accountService.hasAnyAuthority(authorities);
+  }
+
+  // ========================================================================
+  // HELPERS DE TARJETA DE CURSO (imagen + fallback iniciales + color)
+  // ========================================================================
+
+  cursoImagenUrl(curso: ICurso): string | null {
+    if (!curso.rutaImagen) return null;
+    return `api/content/cursos/${curso.rutaImagen}`;
+  }
+
+  cursoIniciales(curso: ICurso): string {
+    const nombre = (curso.nombre ?? '').trim();
+    if (!nombre) return '?';
+    const palabras = nombre.split(/\s+/).filter(p => p.length > 0);
+    const letras = palabras
+      .slice(0, 3)
+      .map(p => p[0].toUpperCase())
+      .join('');
+    return letras || nombre[0].toUpperCase();
+  }
+
+  cursoColor(curso: ICurso): string {
+    const paleta = [
+      'linear-gradient(135deg, #667eea, #764ba2)',
+      'linear-gradient(135deg, #f093fb, #f5576c)',
+      'linear-gradient(135deg, #4facfe, #00f2fe)',
+      'linear-gradient(135deg, #43e97b, #38f9d7)',
+      'linear-gradient(135deg, #fa709a, #fee140)',
+      'linear-gradient(135deg, #30cfd0, #330867)',
+      'linear-gradient(135deg, #11998e, #38ef7d)',
+      'linear-gradient(135deg, #ee0979, #ff6a00)',
+    ];
+    const id = curso.id ?? 0;
+    return paleta[id % paleta.length];
   }
 
   protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
