@@ -247,4 +247,55 @@ export class MisCursos implements OnInit {
   hasAnyAuthority(authorities: string[]): boolean {
     return this.accountService.hasAnyAuthority(authorities);
   }
+
+  // ========================================================================
+  // HELPERS DE TARJETA DE CURSO (imagen + fallback iniciales + color)
+  // Mismos helpers que usamos en el Home para que las cards se vean igual.
+  // ========================================================================
+
+  /** IDs de cursos cuya imagen ha fallado al cargar -> caemos al placeholder. */
+  private readonly imagenesRotas = signal<Set<number>>(new Set());
+
+  /** URL absoluta de la imagen del curso, o null si no tiene o falló al cargar. */
+  cursoImagenUrl(curso: ICurso): string | null {
+    if (!curso.rutaImagen) return null;
+    if (curso.id != null && this.imagenesRotas().has(curso.id)) return null;
+    return `/api/content/cursos/${curso.rutaImagen}`;
+  }
+
+  /** Marca la imagen de un curso como rota para forzar el fallback al placeholder. */
+  marcarImagenRota(curso: ICurso): void {
+    if (curso.id == null) return;
+    const next = new Set(this.imagenesRotas());
+    next.add(curso.id);
+    this.imagenesRotas.set(next);
+  }
+
+  /** Hasta 3 caracteres con las iniciales del nombre del curso. */
+  cursoIniciales(curso: ICurso): string {
+    const nombre = (curso.nombre ?? '').trim();
+    if (!nombre) return '?';
+    const palabras = nombre.split(/\s+/).filter(p => p.length > 0);
+    const letras = palabras
+      .slice(0, 3)
+      .map(p => p[0].toUpperCase())
+      .join('');
+    return letras || nombre[0].toUpperCase();
+  }
+
+  /** Gradiente de fondo estable para el curso (hash del id contra una paleta fija). */
+  cursoColor(curso: ICurso): string {
+    const paleta = [
+      'linear-gradient(135deg, #667eea, #764ba2)',
+      'linear-gradient(135deg, #f093fb, #f5576c)',
+      'linear-gradient(135deg, #4facfe, #00f2fe)',
+      'linear-gradient(135deg, #43e97b, #38f9d7)',
+      'linear-gradient(135deg, #fa709a, #fee140)',
+      'linear-gradient(135deg, #30cfd0, #330867)',
+      'linear-gradient(135deg, #11998e, #38ef7d)',
+      'linear-gradient(135deg, #ee0979, #ff6a00)',
+    ];
+    const id = curso.id ?? 0;
+    return paleta[id % paleta.length];
+  }
 }

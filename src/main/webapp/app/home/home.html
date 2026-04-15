@@ -254,7 +254,7 @@
                 <a [routerLink]="['/cursos', curso.id, 'view']" class="curso-card-modern text-decoration-none">
                   <div class="curso-cover-wrapper">
                     @if (cursoImagenUrl(curso); as imgUrl) {
-                      <img [src]="imgUrl" [alt]="curso.nombre" class="curso-cover-img" />
+                      <img [src]="imgUrl" [alt]="curso.nombre" class="curso-cover-img" (error)="marcarImagenRota(curso)" />
                     } @else {
                       <div class="curso-cover-placeholder" [style.background]="cursoColor(curso)">
                         <span class="curso-iniciales">{{ cursoIniciales(curso) }}</span>
@@ -420,7 +420,7 @@
                     <a [routerLink]="['/cursos', curso.id, 'view']" class="curso-card-modern text-decoration-none">
                       <div class="curso-cover-wrapper">
                         @if (cursoImagenUrl(curso); as imgUrl) {
-                          <img [src]="imgUrl" [alt]="curso.nombre" class="curso-cover-img" />
+                          <img [src]="imgUrl" [alt]="curso.nombre" class="curso-cover-img" (error)="marcarImagenRota(curso)" />
                         } @else {
                           <div class="curso-cover-placeholder" [style.background]="cursoColor(curso)">
                             <span class="curso-iniciales">{{ cursoIniciales(curso) }}</span>

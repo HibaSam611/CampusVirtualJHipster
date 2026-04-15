@@ -259,10 +259,22 @@ export default class Home implements OnInit {
   // HELPERS DE TARJETA DE CURSO (imagen + fallback iniciales + color)
   // ========================================================================
 
-  /** URL relativa de la imagen del curso, o null si no tiene. */
+  /** IDs de cursos cuya imagen ha fallado al cargar -> caemos al placeholder. */
+  private readonly imagenesRotas = signal<Set<number>>(new Set());
+
+  /** URL absoluta de la imagen del curso, o null si no tiene o falló al cargar. */
   cursoImagenUrl(curso: ICurso): string | null {
     if (!curso.rutaImagen) return null;
-    return `api/content/cursos/${curso.rutaImagen}`;
+    if (curso.id != null && this.imagenesRotas().has(curso.id)) return null;
+    return `/api/content/cursos/${curso.rutaImagen}`;
+  }
+
+  /** Marca la imagen de un curso como rota para forzar el fallback al placeholder. */
+  marcarImagenRota(curso: ICurso): void {
+    if (curso.id == null) return;
+    const next = new Set(this.imagenesRotas());
+    next.add(curso.id);
+    this.imagenesRotas.set(next);
   }
 
   /** Hasta 3 caracteres con las iniciales del nombre del curso. */

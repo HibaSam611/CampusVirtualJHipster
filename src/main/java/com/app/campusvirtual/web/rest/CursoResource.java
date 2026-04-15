@@ -205,6 +205,9 @@ public class CursoResource {
                 existingCurso.setDescripcion(cursoDTO.getDescripcion());
                 existingCurso.setEsPublico(cursoDTO.getEsPublico());
                 existingCurso.setContrasenaAcceso(cursoDTO.getContrasenaAcceso());
+                // 🔥 FIX: persistimos también la ruta de la imagen de portada,
+                // que antes se perdía al hacer PUT desde el modal de edición.
+                existingCurso.setRutaImagen(cursoDTO.getRutaImagen());
 
                 if (cursoDTO.getProfesor() != null) {
                     existingCurso.setProfesor(cursoMapper.toEntity(cursoDTO).getProfesor());
@@ -306,12 +309,8 @@ public class CursoResource {
         return ResponseEntity.noContent().build();
     }
 
-    // ======================================================================
     // SUBIDA DE IMAGEN DE PORTADA DEL CURSO
     // El archivo se sirve vía WebConfigurer en /api/content/cursos/{nombre}
-    // (mismo patrón que las fotos de perfil).
-    // ======================================================================
-
     private final String DIRECTORIO_IMAGENES_CURSO = "uploads/cursos/";
 
     @PostMapping("/upload-imagen")
