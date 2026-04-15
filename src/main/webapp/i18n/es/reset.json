@@ -2,6 +2,7 @@
   "reset": {
     "request": {
       "title": "Restablecer su contraseña",
+      "subtitle": "Reestablece tu contraseña para acceder al campus virtual",
       "form": {
         "button": "Restablecer la contraseña"
       },
