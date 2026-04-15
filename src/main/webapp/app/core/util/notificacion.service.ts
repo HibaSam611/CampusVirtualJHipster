@@ -72,7 +72,9 @@ export class NotificacionService implements OnDestroy {
     const stomp = this.trackerService.stompClient;
     if (stomp) {
       this.wsSubscription = stomp.watch(`/topic/notifications/${login}`).subscribe(() => {
-        this.cargarNotificaciones();
+        setTimeout(() => {
+          this.cargarNotificaciones();
+        }, 500);
       });
     }
   }
@@ -213,7 +215,7 @@ export class NotificacionService implements OnDestroy {
     });
 
     if (isAlumno) {
-      this.tareaService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
+      this.tareaService.query({ size: 50, sort: ['id,desc'] }).subscribe(res => {
         const nuevas: Notificacion[] = [];
         (res.body ?? []).forEach((t: any) => {
           if (!t.id) return;
@@ -223,7 +225,7 @@ export class NotificacionService implements OnDestroy {
               id,
               tipo: 'TAREA',
               titulo: `Nueva Tarea: ${t.titulo || 'Sin título'}`,
-              subtitulo: t.tema?.curso?.nombre ? `Curso: ${t.tema.curso.nombre}` : 'Revisa el temario',
+              subtitulo: 'Revisa el temario',
               enlace: t.tema?.id ? ['/tema', t.tema.id, 'view'] : ['/'],
               fecha: t.fechaLimite ? t.fechaLimite.toString() : 'Reciente',
               leida: false,
@@ -233,7 +235,7 @@ export class NotificacionService implements OnDestroy {
         this.añadirNotificacionesSeguras(nuevas);
       });
 
-      this.materialService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
+      this.materialService.query({ size: 50, sort: ['id,desc'] }).subscribe(res => {
         const nuevas: Notificacion[] = [];
         (res.body ?? []).forEach((m: any) => {
           if (!m.id) return;
@@ -243,7 +245,7 @@ export class NotificacionService implements OnDestroy {
               id,
               tipo: 'MATERIAL',
               titulo: `Nuevo Material: ${m.titulo || m.nombre || 'Documento'}`,
-              subtitulo: m.tema?.orden ? `Añadido al Tema ${m.tema.orden}` : 'Nuevo archivo',
+              subtitulo: 'Nuevo archivo disponible',
               enlace: m.tema?.id ? ['/tema', m.tema.id, 'view'] : ['/'],
               fecha: 'Reciente',
               leida: false,
@@ -253,17 +255,17 @@ export class NotificacionService implements OnDestroy {
         this.añadirNotificacionesSeguras(nuevas);
       });
 
-      this.entregaService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
+      this.entregaService.query({ size: 50, sort: ['id,desc'] }).subscribe(res => {
         const nuevas: Notificacion[] = [];
         (res.body ?? []).forEach((e: any) => {
-          if (e.alumno?.login === loginActual && e.calificacion != null) {
-            const id = `nota-${e.id}-${e.calificacion}`;
+          if (e.alumno?.login === loginActual && e.nota != null) {
+            const id = `nota-${e.id}-${e.nota}`;
             if (!leidosLocal.includes(id)) {
               nuevas.push({
                 id,
                 tipo: 'TAREA',
                 titulo: `¡Tarea Calificada!`,
-                subtitulo: `Has sacado un ${e.calificacion} en ${e.tarea?.titulo}`,
+                subtitulo: `Has sacado un ${e.nota}`,
                 enlace: ['/calificaciones'],
                 fecha: 'Reciente',
                 leida: false,
@@ -276,20 +278,20 @@ export class NotificacionService implements OnDestroy {
     }
 
     if (isProfesor) {
-      this.entregaService.query({ eagerload: true, size: 50, sort: ['id,desc'] }).subscribe(res => {
+      this.entregaService.query({ size: 50, sort: ['id,desc'] }).subscribe(res => {
         const nuevas: Notificacion[] = [];
         (res.body ?? []).forEach((e: any) => {
           if (!e.id) return;
-          if (e.tarea?.tema?.curso?.profesor?.login === loginActual) {
+          if (e.alumno?.login !== loginActual && e.nota == null) {
             const id = `entrega-${e.id}`;
             if (!leidosLocal.includes(id)) {
               nuevas.push({
                 id,
                 tipo: 'ENTREGA',
                 titulo: `Nueva entrega recibida`,
-                subtitulo: `${e.alumno?.login || 'Un alumno'} ha entregado la tarea`,
+                subtitulo: `${e.alumno?.login || 'Un alumno'} ha entregado una tarea`,
                 enlace: e.tarea?.id ? ['/tarea', e.tarea.id, 'view'] : ['/'],
-                fecha: e.fechaEntrega ? e.fechaEntrega.toString() : 'Reciente',
+                fecha: 'Reciente',
                 leida: false,
               });
             }
