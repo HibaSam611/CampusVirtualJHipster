@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core'; // Añadido ChangeDetectorRef
+import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
@@ -37,7 +37,6 @@ export default class Settings implements OnInit {
       validators: [Validators.required, Validators.minLength(5), Validators.maxLength(254), Validators.email],
     }),
     langKey: new FormControl(initialAccount.langKey, { nonNullable: true }),
-
     activated: new FormControl(initialAccount.activated, { nonNullable: true }),
     authorities: new FormControl(initialAccount.authorities, { nonNullable: true }),
     imageUrl: new FormControl(initialAccount.imageUrl, { nonNullable: true }),
@@ -47,15 +46,27 @@ export default class Settings implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly translateService = inject(TranslateService);
   private readonly http = inject(HttpClient);
-  private readonly cdr = inject(ChangeDetectorRef); // Inyectamos el detector de cambios
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     this.accountService.identity().subscribe(account => {
       if (account) {
         this.settingsForm.patchValue(account);
-        this.cdr.detectChanges(); // Forzamos detección de cambios tras cargar los datos
+        this.cdr.detectChanges();
       }
     });
+  }
+
+  /**
+   * Cambia el idioma de la aplicación en tiempo real al seleccionar una opción.
+   * Esto permite que el Sidebar y otros componentes se actualicen sin esperar a guardar.
+   */
+  onLanguageChange(newLang: string): void {
+    this.translateService.use(newLang);
+    // Guardamos la preferencia en el navegador por si el usuario recarga antes de pulsar "Guardar"
+    localStorage.setItem('locale', newLang);
+    sessionStorage.setItem('locale', newLang);
+    this.cdr.detectChanges();
   }
 
   onFileSelected(event: any): void {
@@ -69,7 +80,7 @@ export default class Settings implements OnInit {
           this.settingsForm.patchValue({
             imageUrl: res.url,
           });
-          this.cdr.detectChanges(); // Forzamos detección para que la vista refleje la nueva imagen inmediatamente
+          this.cdr.detectChanges();
         },
         error: () => alert('Hubo un error al subir la imagen. Por favor, inténtalo de nuevo.'),
       });
@@ -88,10 +99,11 @@ export default class Settings implements OnInit {
           if (updatedAccount) {
             this.accountService.authenticate(updatedAccount);
 
-            if (updatedAccount.langKey !== this.translateService.getCurrentLang()) {
+            // Sincronización final del idioma tras el guardado
+            if (updatedAccount.langKey !== this.translateService.currentLang) {
               this.translateService.use(updatedAccount.langKey);
             }
-            this.cdr.detectChanges(); // Aseguramos que los mensajes de éxito se muestren sin problemas
+            this.cdr.detectChanges();
           }
         });
       },

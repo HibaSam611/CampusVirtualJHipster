@@ -192,6 +192,7 @@
                     name="langKey"
                     formControlName="langKey"
                     data-cy="langKey"
+                    (change)="onLanguageChange($any($event.target).value)"
                   >
                     @for (language of languages; track $index) {
                       <option [value]="language">{{ language | findLanguageFromKey }}</option>
