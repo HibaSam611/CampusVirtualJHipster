@@ -14,10 +14,16 @@ import dayjs from 'dayjs/esm';
 import { AlertService } from 'app/core/util/alert.service';
 import { faCheck, faCheckDouble, faPaperPlane, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import { Subscription } from 'rxjs';
+import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
+import { ChatDeleteDialog } from '../delete/chat-delete-dialog';
+import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
+import { filter, tap } from 'rxjs';
 
 @Component({
   selector: 'jhi-chat-detail',
   templateUrl: './chat-detail.html',
+  styleUrl: './chat-detail.scss',
   standalone: true,
   imports: [RouterLink, FontAwesomeModule, FormatMediumDatetimePipe, FormsModule, CommonModule],
 })
@@ -33,11 +39,13 @@ export class ChatDetail implements OnDestroy {
   faCheckDouble = faCheckDouble;
   faPaperPlane = faPaperPlane;
   faChevronLeft = faChevronLeft;
+  faTrash = faTrash;
 
   protected mensajeService = inject(MensajeService);
   protected chatService = inject(ChatService);
   protected accountService = inject(AccountService);
   protected alertService = inject(AlertService);
+  protected modalService = inject(NgbModal);
 
   private wsSubscription?: Subscription;
 

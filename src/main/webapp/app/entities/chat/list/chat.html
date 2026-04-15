@@ -37,11 +37,22 @@
         >
           <div class="card-body p-4 d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-4">
-              <div
-                class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                style="width: 50px; height: 50px"
-              >
-                <fa-icon icon="user" class="fs-4"></fa-icon>
+              <div class="flex-shrink-0">
+                @if (getChatDisplayImage(chat)) {
+                  <img
+                    [src]="getChatDisplayImage(chat)"
+                    class="rounded-circle shadow-sm object-fit-cover"
+                    style="width: 50px; height: 50px"
+                    alt="Avatar"
+                  />
+                } @else {
+                  <div
+                    class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4"
+                    style="width: 50px; height: 50px"
+                  >
+                    {{ getChatDisplayName(chat).charAt(0).toUpperCase() }}
+                  </div>
+                }
               </div>
 
               <div>

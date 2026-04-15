@@ -8,9 +8,6 @@ import com.app.campusvirtual.service.dto.MensajeDTO;
 import com.app.campusvirtual.service.dto.UserDTO;
 import org.mapstruct.*;
 
-/**
- * Mapper for the entity {@link Mensaje} and its DTO {@link MensajeDTO}.
- */
 @Mapper(componentModel = "spring")
 public interface MensajeMapper extends EntityMapper<MensajeDTO, Mensaje> {
     @Mapping(target = "chat", source = "chat", qualifiedByName = "chatId")
@@ -26,5 +23,6 @@ public interface MensajeMapper extends EntityMapper<MensajeDTO, Mensaje> {
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
     @Mapping(target = "login", source = "login")
+    @Mapping(target = "imageUrl", source = "imageUrl")
     UserDTO toDtoUserLogin(User user);
 }
