@@ -1,15 +1,52 @@
 {
   "register": {
     "title": "Registration",
-    "subtitle": "Create an account to enter the virtual campus",
-
+    "heroTitle": "Create your account",
+    "heroSubtitle": "Join the MELIT virtual campus in less than a minute",
+    "creating": "Creating your account…",
+    "alreadyAccount": "Already have an account?",
+    "goLogin": "Sign in",
     "form": {
-      "button": "Register"
+      "button": "Create account"
+    },
+    "success": {
+      "title": "Registration completed!",
+      "message": "We've sent you an email to confirm your account. Check your inbox.",
+      "goLogin": "Go to sign in"
+    },
+    "errors": {
+      "fail": "Registration could not be completed.",
+      "failDetail": "Please try again later.",
+      "userexists": "The username is already registered. Please choose another one.",
+      "emailexists": "The email is already in use. Please choose another one.",
+      "doNotMatch": "The passwords do not match."
+    },
+    "validate": {
+      "login": {
+        "required": "Username is required.",
+        "minlength": "Username must be at least 1 character.",
+        "maxlength": "Username cannot be longer than 50 characters.",
+        "pattern": "Username is invalid."
+      },
+      "email": {
+        "required": "Email is required.",
+        "invalid": "Email is not valid."
+      }
+    },
+    "aria": {
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "brand": {
+      "badge": "Join the campus",
+      "headline": "your journey starts here.",
+      "tagline": "Create your account to access all our courses, materials and tech training tools.",
+      "benefit1": "Instant access to the course catalog",
+      "benefit2": "Personalized progress tracking",
+      "benefit3": "Tasks, forums and submissions in one place",
+      "benefit4": "Direct support from teachers and classmates"
     },
     "messages": {
-      "info": {
-        "login": "¿Already have an account?"
-      },
       "validate": {
         "login": {
           "required": "Your username is required.",
@@ -23,7 +60,15 @@
         "fail": "<strong>Registration failed!</strong> Please try again later.",
         "userexists": "<strong>Login name already registered!</strong> Please choose another one.",
         "emailexists": "<strong>Email is already in use!</strong> Please choose another one."
+      },
+      "info": {
+        "login": "Already have an account?"
       }
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
     }
   }
 }

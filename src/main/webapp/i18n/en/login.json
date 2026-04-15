@@ -1,21 +1,49 @@
 {
   "login": {
-    "title": "Sign in",
+    "title": "Sign In",
     "subtitle": "Sign in to access your campus",
+    "heroTitle": "Sign In",
+    "heroSubtitle": "Access with your campus credentials",
+    "loading": "Signing in…",
+    "noAccount": "Don't have an account yet?",
+    "requestAccess": "Request access",
     "form": {
-      "username.placeholder": "Your username",
+      "username.placeholder": "Your username or email",
       "password": "Password",
       "password.placeholder": "Your password",
       "rememberme": "Remember me",
-      "button": "Sign in"
+      "button": "Access the Campus"
     },
     "messages": {
       "error": {
         "authentication": "<strong>Failed to sign in!</strong> Please check your credentials and try again."
       }
     },
+    "errors": {
+      "title": "Invalid credentials.",
+      "detail": "Check your username and password and try again."
+    },
     "password": {
-      "forgot": "Did you forget your password?"
+      "forgot": "Forgot your password?"
+    },
+    "aria": {
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "brand": {
+      "badge": "Virtual Campus",
+      "headline": "learn without limits.",
+      "tagline": "Educational platform by <strong>MELIT Technologies</strong>. Innovation, training and advanced technology at the service of your professional future.",
+      "stats": {
+        "students": "Students trained",
+        "satisfaction": "Satisfaction",
+        "access": "Campus access"
+      }
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
     }
   }
 }

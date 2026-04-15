@@ -1,15 +1,8 @@
-// ============================================================================
-// CONTENEDOR
-// ============================================================================
 .calendario-container {
   padding: 2rem;
   max-width: 1200px;
   margin: 0 auto;
 }
-
-// ============================================================================
-// HERO HEADER con gradiente y leyenda
-// ============================================================================
 .calendario-hero {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 20px;
@@ -88,9 +81,6 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-// ============================================================================
-// LEYENDA con chips (filtros clicables para alumno)
-// ============================================================================
 .calendario-leyenda {
   display: flex;
   gap: 0.6rem;
@@ -124,7 +114,6 @@
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
   }
 
-  // Chip activo: fondo blanco sólido, texto en color, escala ligera
   &.activo {
     background: rgba(255, 255, 255, 0.95);
     color: #2c3e50;
@@ -160,9 +149,6 @@
   background: conic-gradient(#28a745 0% 33%, #fd7e14 33% 66%, #dc3545 66% 100%);
 }
 
-// ============================================================================
-// WRAPPER del calendario
-// ============================================================================
 .calendario-wrapper {
   background: white;
   border-radius: 20px;
@@ -184,10 +170,7 @@
   border-radius: 20px;
 }
 
-// ============================================================================
 // OVERRIDES de FullCalendar para que case con el resto del campus
-// ============================================================================
-
 // Cabecera (botones + título)
 :host ::ng-deep {
   .fc {
@@ -314,9 +297,6 @@
     overflow: hidden;
   }
 
-  // ==========================================================================
-  // EVENTOS (las píldoras de las tareas)
-  // ==========================================================================
   .fc-event {
     border-radius: 8px !important;
     padding: 3px 8px !important;
@@ -393,9 +373,7 @@
   }
 }
 
-// ============================================================================
 // RESPONSIVE
-// ============================================================================
 @media (max-width: 768px) {
   .calendario-container {
     padding: 1rem;
