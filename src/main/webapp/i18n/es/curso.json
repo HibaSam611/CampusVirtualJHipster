@@ -34,6 +34,11 @@
         "name": "Ej: Desarrollo Web con Angular",
         "description": "Breve resumen del curso...",
         "teacher": "Seleccionar..."
+      },
+      "privateaccess": {
+        "title": "Acceso Restringido",
+        "subtitle": "Aún no estás matriculado en este curso. Para ver el temario y participar en el foro, debes realizar la matriculación primero.",
+        "button": "Ver otros cursos"
       }
     },
     "home": {

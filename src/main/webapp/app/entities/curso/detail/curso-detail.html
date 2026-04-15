@@ -272,12 +272,12 @@
       } @else if (nivelAcceso() === 'DENEGADO') {
         <div class="alert alert-warning border-0 shadow-sm rounded-4 text-center p-5 mt-4">
           <fa-icon icon="lock" class="text-warning mb-3" style="font-size: 3rem"></fa-icon>
-          <h3 class="fw-bold text-dark">Acceso Restringido</h3>
-          <p class="text-muted fs-5 mb-4">
+          <h3 class="fw-bold text-dark" jhiTranslate="curso.modal.privateaccess.title">Acceso Restringido</h3>
+          <p class="text-muted fs-5 mb-4" jhiTranslate="curso.modal.privateaccess.subtitle">
             Aún no estás matriculado en este curso. Para ver el temario y participar en el foro, debes realizar la matriculación primero.
           </p>
           <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" (click)="irAMatriculacion()">
-            <fa-icon icon="search" class="me-2"></fa-icon> Ver Otros Cursos
+            <fa-icon icon="search" class="me-2"></fa-icon><span jhiTranslate="curso.modal.privateaccess.button">Ver Otros Cursos</span>
           </button>
         </div>
       }
