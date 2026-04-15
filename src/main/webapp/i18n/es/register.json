@@ -1,10 +1,14 @@
 {
   "register": {
     "title": "Registro",
+    "subtitle": "Crea una cuenta para acceder al campus virtual",
     "form": {
       "button": "Crear la cuenta"
     },
     "messages": {
+      "info": {
+        "login": "¿Ya tienes cuenta?"
+      },
       "validate": {
         "login": {
           "required": "Su nombre de usuario es obligatorio.",

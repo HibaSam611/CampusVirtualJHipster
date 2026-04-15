@@ -37,22 +37,19 @@
           <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
             <th scope="col" jhiSortBy="id">
               <div class="d-flex">
-                <span jhiTranslate="global.field.id">ID</span>
-
+                <span jhiTranslate="campusVirtualMelitApp.entrega.id">ID</span>
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
             <th scope="col" jhiSortBy="fechaInicio">
               <div class="d-flex">
                 <span jhiTranslate="campusVirtualMelitApp.entrega.fechaInicio">Fecha Inicio</span>
-
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
             <th scope="col" jhiSortBy="fechaEntrega">
               <div class="d-flex">
                 <span jhiTranslate="campusVirtualMelitApp.entrega.fechaEntrega">Fecha Entrega</span>
-
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
@@ -65,21 +62,18 @@
             <th scope="col" jhiSortBy="nota">
               <div class="d-flex">
                 <span jhiTranslate="campusVirtualMelitApp.entrega.nota">Nota</span>
-
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
             <th scope="col" jhiSortBy="feedbackProfesor">
               <div class="d-flex">
                 <span jhiTranslate="campusVirtualMelitApp.entrega.feedbackProfesor">Feedback Profesor</span>
-
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
             <th scope="col" jhiSortBy="estado">
               <div class="d-flex">
                 <span jhiTranslate="campusVirtualMelitApp.entrega.estado">Estado</span>
-
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
@@ -118,10 +112,11 @@
                     (click)="descargarArchivo(entrega.rutaArchivo)"
                     class="btn btn-sm btn-outline-primary fw-bold rounded-pill shadow-sm"
                   >
-                    <fa-icon icon="file-download" class="me-1"></fa-icon> Descargar
+                    <fa-icon icon="file-download" class="me-1"></fa-icon>
+                    <span jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Descargar</span>
                   </button>
                 } @else {
-                  <span class="text-muted small fst-italic">Sin archivo</span>
+                  <span class="text-muted small fst-italic" jhiTranslate="campusVirtualMelitApp.entrega.home.notFound">Sin archivo</span>
                 }
               </td>
 
@@ -130,7 +125,7 @@
               </td>
               <td>
                 <span class="text-muted small line-clamp-2" title="{{ entrega.feedbackProfesor }}">
-                  {{ entrega.feedbackProfesor || 'Sin feedback' }}
+                  {{ entrega.feedbackProfesor || ('campusVirtualMelitApp.entrega.home.notFound' | translate) }}
                 </span>
               </td>
               <td>
@@ -164,12 +159,21 @@
 
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/entrega', entrega.id, 'edit']" class="btn btn-outline-primary btn-sm" title="Calificar Entrega">
+                  <a
+                    [routerLink]="['/entrega', entrega.id, 'edit']"
+                    class="btn btn-outline-primary btn-sm"
+                    [title]="'entity.action.edit' | translate"
+                  >
                     <fa-icon icon="check-double" />
-                    <span class="d-none d-md-inline ms-1">Calificar</span>
+                    <span class="d-none d-md-inline ms-1" jhiTranslate="entity.action.edit">Calificar</span>
                   </a>
 
-                  <button type="submit" (click)="delete(entrega)" class="btn btn-outline-danger btn-sm" title="Eliminar Entrega">
+                  <button
+                    type="submit"
+                    (click)="delete(entrega)"
+                    class="btn btn-outline-danger btn-sm"
+                    [title]="'entity.action.delete' | translate"
+                  >
                     <fa-icon icon="trash-alt" />
                   </button>
                 </div>

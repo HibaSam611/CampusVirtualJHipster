@@ -1,0 +1,148 @@
+// Importamos las variables de color si usas JHipster/Sass
+// @import 'app/variables';
+
+:host {
+  display: block; // Importante para componentes standalone
+}
+
+.fixed-bottom {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1050; // Por encima de casi todo
+  background-color: #ffffff;
+  border-top: 1px solid #dee2e6;
+  box-shadow: 0 -0.5rem 1rem rgba(0, 0, 0, 0.15);
+  animation: fadeInUp 0.5s ease-out; // Animación de entrada
+}
+
+.container {
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+  margin-right: auto;
+  margin-left: auto;
+
+  // Media queries para que sea responsive (anchos estándar de Bootstrap)
+  @media (min-width: 576px) {
+    max-width: 540px;
+  }
+  @media (min-width: 768px) {
+    max-width: 720px;
+  }
+  @media (min-width: 992px) {
+    max-width: 960px;
+  }
+  @media (min-width: 1200px) {
+    max-width: 1140px;
+  }
+}
+
+.cookie-content {
+  display: flex;
+  flex-direction: column; // Por defecto en móvil, uno debajo de otro
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+
+  @media (min-width: 992px) {
+    flex-direction: row; // En pantallas grandes, uno al lado del otro
+    justify-content: space-between;
+    padding: 1.5rem 0;
+  }
+}
+
+.cookie-text {
+  flex-grow: 1;
+  color: #6c757d; // text-muted
+  font-size: 0.875rem; // small
+  line-height: 1.6;
+  text-align: center;
+
+  @media (min-width: 992px) {
+    text-align: left;
+    padding-right: 2rem;
+  }
+
+  h6 {
+    font-weight: 700;
+    color: #212529;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.cookie-buttons {
+  display: flex;
+  flex-direction: column; // Botones uno debajo de otro en móvil
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 1rem;
+
+  @media (min-width: 576px) {
+    flex-direction: row; // Uno al lado del otro a partir de sm
+    justify-content: center;
+  }
+
+  @media (min-width: 992px) {
+    width: auto;
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+}
+
+// Estilos para los botones (usando el color de MELIT)
+.btn-cookie {
+  display: inline-block;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  border: 1px solid transparent;
+  padding: 0.5rem 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 50rem; // rounded-pill
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+  width: 100%;
+
+  @media (min-width: 576px) {
+    width: auto;
+  }
+}
+
+.btn-cookie-primary {
+  color: #fff;
+  background-color: #4834d4; // Color corporativo MELIT que vi en tus botones
+  border-color: #4834d4;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+
+  &:hover {
+    background-color: darken(#4834d4, 10%);
+    border-color: darken(#4834d4, 10%);
+  }
+}
+
+.btn-cookie-outline {
+  color: #6c757d;
+  background-color: transparent;
+  border-color: #6c757d;
+
+  &:hover {
+    color: #fff;
+    background-color: #6c757d;
+  }
+}
+
+// Animación de entrada (fadeInUp)
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}

@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 /* eslint-disable @typescript-eslint/member-ordering */
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -48,7 +50,9 @@ export default class Home implements OnInit {
 
   readonly misCursosAlumno = signal<ICurso[]>([]);
   readonly tareasPendientes = signal<ITarea[]>([]);
-  readonly ultimasNotas = signal<IEntrega[]>([]);
+  // Cada fila lleva la entrega + el login del profe que corrigió (resuelto client-side
+  // siguiendo la cadena tarea → tema → curso → profesor).
+  readonly ultimasNotas = signal<(IEntrega & { nombreProfesor?: string | null })[]>([]);
 
   readonly misCursosProfesor = signal<ICurso[]>([]);
   readonly entregasParaCorregir = signal<IEntrega[]>([]);
@@ -158,29 +162,52 @@ export default class Home implements OnInit {
                   t => t.fechaLimite && dayjs(t.fechaLimite).isAfter(haceDosSemanas) && t.tema && misTemasIds.includes(t.tema.id),
                 );
 
-                this.entregaService.query({ eagerload: true, size: 200 }).subscribe({
-                  next: resEntregas => {
-                    const entregasTotales = resEntregas.body ?? [];
-                    const miLogin = this.account()?.login;
-                    const misEntregas = entregasTotales.filter(e => e.alumno?.login === miLogin);
+                // 🔥 FIX últimas notas: usamos /api/entregas/mis-entregas (backend filtra por
+                // alumno autenticado) y resolvemos el nombre del profe cruzando tarea→tema→curso
+                // con los datos que ya tenemos cargados arriba, sin llamadas extra.
+                this.entregaService.queryMisEntregas({ size: 200, sort: 'fechaEntrega,desc' }).subscribe({
+                  next: resMisEntregas => {
+                    const misEntregas = resMisEntregas.body ?? [];
 
+                    // Lookup tareaId → cursoId (vía tema)
+                    const tareaToCurso = new Map<number, number | undefined>();
+                    for (const t of todasLasTareas) {
+                      if (t.id != null && t.tema?.id != null) {
+                        const tema = todosLosTemas.find(tm => tm.id === t.tema!.id);
+                        tareaToCurso.set(t.id, tema?.curso?.id);
+                      }
+                    }
+                    // Lookup cursoId → profesor login
+                    const cursoToProfesor = new Map<number, string | null | undefined>();
+                    for (const c of todosMisCursos) {
+                      if (c.id != null) cursoToProfesor.set(c.id, c.profesor?.login);
+                    }
+
+                    // Filtrar calificadas, enriquecer con profesor, y quedarnos con las 3 más recientes
+                    const ultimas = misEntregas
+                      .filter(e => e.estado === 'CALIFICADO' && e.nota != null)
+                      .slice(0, 3)
+                      .map(e => {
+                        const cursoId = e.tarea?.id != null ? tareaToCurso.get(e.tarea.id) : undefined;
+                        const nombreProfesor = cursoId != null ? cursoToProfesor.get(cursoId) : undefined;
+                        return { ...e, nombreProfesor: nombreProfesor ?? null };
+                      });
+
+                    this.ultimasNotas.set(ultimas);
+
+                    // Tareas pendientes: las tareas activas que no tienen entrega mía todavía
                     const tareasSinEntregar = tareasActivas.filter(tarea => !misEntregas.some(entrega => entrega.tarea?.id === tarea.id));
                     this.tareasPendientes.set(tareasSinEntregar.slice(0, 5));
+
+                    this.isLoading.set(false);
                   },
+                  error: () => this.isLoading.set(false),
                 });
               },
             });
           },
         });
       },
-    });
-
-    this.entregaService.query({ 'estado.equals': 'CALIFICADO', size: 3, sort: ['fechaEntrega,desc'] }).subscribe({
-      next: res => {
-        this.ultimasNotas.set(res.body ?? []);
-        this.isLoading.set(false);
-      },
-      error: () => this.isLoading.set(false),
     });
   }
 
@@ -226,6 +253,56 @@ export default class Home implements OnInit {
   esRetrasada(fechaLimite: any): boolean {
     if (!fechaLimite) return false;
     return dayjs(fechaLimite).isBefore(dayjs());
+  }
+
+  // ========================================================================
+  // HELPERS DE TARJETA DE CURSO (imagen + fallback iniciales + color)
+  // ========================================================================
+
+  /** IDs de cursos cuya imagen ha fallado al cargar -> caemos al placeholder. */
+  private readonly imagenesRotas = signal<Set<number>>(new Set());
+
+  /** URL absoluta de la imagen del curso, o null si no tiene o falló al cargar. */
+  cursoImagenUrl(curso: ICurso): string | null {
+    if (!curso.rutaImagen) return null;
+    if (curso.id != null && this.imagenesRotas().has(curso.id)) return null;
+    return `/api/content/cursos/${curso.rutaImagen}`;
+  }
+
+  /** Marca la imagen de un curso como rota para forzar el fallback al placeholder. */
+  marcarImagenRota(curso: ICurso): void {
+    if (curso.id == null) return;
+    const next = new Set(this.imagenesRotas());
+    next.add(curso.id);
+    this.imagenesRotas.set(next);
+  }
+
+  /** Hasta 3 caracteres con las iniciales del nombre del curso. */
+  cursoIniciales(curso: ICurso): string {
+    const nombre = (curso.nombre ?? '').trim();
+    if (!nombre) return '?';
+    const palabras = nombre.split(/\s+/).filter(p => p.length > 0);
+    const letras = palabras
+      .slice(0, 3)
+      .map(p => p[0].toUpperCase())
+      .join('');
+    return letras || nombre[0].toUpperCase();
+  }
+
+  /** Gradiente de fondo estable para el curso (hash del id contra una paleta fija). */
+  cursoColor(curso: ICurso): string {
+    const paleta = [
+      'linear-gradient(135deg, #667eea, #764ba2)',
+      'linear-gradient(135deg, #f093fb, #f5576c)',
+      'linear-gradient(135deg, #4facfe, #00f2fe)',
+      'linear-gradient(135deg, #43e97b, #38f9d7)',
+      'linear-gradient(135deg, #fa709a, #fee140)',
+      'linear-gradient(135deg, #30cfd0, #330867)',
+      'linear-gradient(135deg, #11998e, #38ef7d)',
+      'linear-gradient(135deg, #ee0979, #ff6a00)',
+    ];
+    const id = curso.id ?? 0;
+    return paleta[id % paleta.length];
   }
 
   login(): void {

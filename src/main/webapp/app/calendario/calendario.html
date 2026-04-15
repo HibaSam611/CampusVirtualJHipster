@@ -1,12 +1,64 @@
 <div class="calendario-container">
-  <div class="calendario-header">
-    <h2>
-      <fa-icon icon="calendar-alt" class="me-2"></fa-icon>
-      <span jhiTranslate="campusVirtualMelitApp.calendario.title">Mi Calendario</span>
-    </h2>
-    <p jhiTranslate="campusVirtualMelitApp.calendario.subtitle">Consulta las fechas límite de tus tareas</p>
+  <!-- HERO HEADER con gradiente y leyenda interactiva (solo alumnos) -->
+  <div class="calendario-hero">
+    <div class="calendario-hero-content">
+      <div class="calendario-titulo">
+        <div class="icono-circulo">
+          <fa-icon icon="calendar-alt"></fa-icon>
+        </div>
+        <div>
+          <h2 jhiTranslate="campusVirtualMelitApp.calendario.title">Mi Calendario</h2>
+          <p jhiTranslate="campusVirtualMelitApp.calendario.subtitle">Consulta las fechas límite de tus tareas</p>
+        </div>
+      </div>
+
+      @if (esAlumno()) {
+        <!-- Leyenda como filtros: pulsa un chip para ver solo ese tipo -->
+        <div class="calendario-leyenda">
+          <button type="button" class="chip chip-todas" [class.activo]="filtroActivo() === 'TODAS'" (click)="aplicarFiltro('TODAS')">
+            <span class="punto"></span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.all">Todas</span>
+          </button>
+          <button
+            type="button"
+            class="chip chip-entregada"
+            [class.activo]="filtroActivo() === 'ENTREGADA'"
+            (click)="aplicarFiltro('ENTREGADA')"
+          >
+            <span class="punto"></span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.submitted">Entregadas</span>
+          </button>
+          <button
+            type="button"
+            class="chip chip-pendiente"
+            [class.activo]="filtroActivo() === 'PENDIENTE'"
+            (click)="aplicarFiltro('PENDIENTE')"
+          >
+            <span class="punto"></span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.pending">Pendientes</span>
+          </button>
+          <button
+            type="button"
+            class="chip chip-retrasada"
+            [class.activo]="filtroActivo() === 'RETRASADA'"
+            (click)="aplicarFiltro('RETRASADA')"
+          >
+            <span class="punto"></span>
+            <span class="texto" jhiTranslate="campusVirtualMelitApp.calendario.filter.overdues">Retrasadas</span>
+          </button>
+        </div>
+      }
+    </div>
   </div>
+
+  <!-- WRAPPER del calendario -->
   <div class="calendario-wrapper">
+    @if (cargando()) {
+      <div class="calendario-loading">
+        <fa-icon icon="circle-notch" animation="spin" class="text-primary fs-2"></fa-icon>
+        <span class="ms-3 fs-5 text-muted fw-bold">Cargando tu calendario…</span>
+      </div>
+    }
     <full-calendar [options]="calendarOptions" />
   </div>
 </div>

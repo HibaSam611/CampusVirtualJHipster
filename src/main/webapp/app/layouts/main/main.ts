@@ -8,12 +8,13 @@ import { AppPageTitleStrategy } from 'app/app-page-title-strategy';
 import { AccountService } from 'app/core/auth/account.service';
 
 import SidebarComponent from '../sidebar/sidebar';
+import { CookieBannerComponent } from 'app/shared/cookie-banner/cookie-banner';
 
 @Component({
   selector: 'jhi-main',
   templateUrl: './main.html',
   providers: [AppPageTitleStrategy],
-  imports: [RouterOutlet, RouterModule, SidebarComponent],
+  imports: [RouterOutlet, RouterModule, SidebarComponent, CookieBannerComponent],
 })
 export default class Main implements OnInit {
   // 1. CAMPOS PÚBLICOS PRIMERO (ESLint feliz)

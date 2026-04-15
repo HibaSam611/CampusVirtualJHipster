@@ -1,0 +1,29 @@
+@if (mostrarBanner()) {
+  <div class="fixed-bottom">
+    <div class="container">
+      <div class="cookie-content">
+        <div class="cookie-text">
+          <h6>
+            <fa-icon icon="cookie-bite" style="color: #4834d4; margin-right: 0.5rem"></fa-icon>
+            Privacidad y Cookies
+          </h6>
+          <strong>MELIT</strong> utiliza cookies propias y de terceros para fines analíticos, técnicos y para mostrarte publicidad
+          personalizada en base a un perfil elaborado a partir de tus hábitos de navegación. Puedes aceptar todas las cookies pulsando el
+          botón "Aceptar", o rechazarlas pulsando "Rechazar". Obtén más información en nuestra
+          <a
+            href="https://www.melit.es/politica-de-cookies"
+            target="_blank"
+            style="color: #4834d4; font-weight: 700; text-decoration: none"
+          >
+            Política de Cookies </a
+          >.
+        </div>
+
+        <div class="cookie-buttons">
+          <button type="button" class="btn-cookie btn-cookie-outline" (click)="rechazarTodas()">Rechazar</button>
+          <button type="button" class="btn-cookie btn-cookie-primary" (click)="aceptarTodas()">Aceptar todas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -2,17 +2,17 @@
   "campusVirtualMelitApp": {
     "entrega": {
       "home": {
-        "title": "Entregas",
+        "title": "Submits",
         "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Entrega",
-        "createOrEditLabel": "Create or edit a Entrega",
-        "notFound": "No Entregas found"
+        "createLabel": "Create a new submit",
+        "createOrEditLabel": "Create or edit a submit",
+        "notFound": "No submits found"
       },
-      "created": "A new Entrega is created with identifier {{ param }}",
-      "updated": "A Entrega is updated with identifier {{ param }}",
-      "deleted": "A Entrega is deleted with identifier {{ param }}",
+      "created": "A new submit is created with identifier {{ param }}",
+      "updated": "A submit is updated with identifier {{ param }}",
+      "deleted": "A submit is deleted with identifier {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Entrega {{ id }}?"
+        "question": "Are you sure you want to delete Submit {{ id }}?"
       },
       "detail": {
         "title": "Submission"
@@ -30,14 +30,14 @@
         }
       },
       "id": "ID",
-      "fechaInicio": "Fecha Inicio",
-      "fechaEntrega": "Fecha Entrega",
-      "rutaArchivo": "Ruta Archivo",
-      "nota": "Nota",
-      "feedbackProfesor": "Feedback Profesor",
-      "estado": "Estado",
-      "tarea": "Tarea",
-      "alumno": "Alumno"
+      "fechaInicio": "Start Date",
+      "fechaEntrega": "Due Date",
+      "rutaArchivo": "File Path",
+      "nota": "Grade",
+      "feedbackProfesor": "Teacher's Feedback",
+      "estado": "Status",
+      "tarea": "Task",
+      "alumno": "Student"
     }
   }
 }

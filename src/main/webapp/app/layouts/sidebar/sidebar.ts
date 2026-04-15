@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core'; // Añadido OnDestroy
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
@@ -27,7 +27,7 @@ import {
 import { LoginService } from 'app/login/login.service';
 import { AccountService } from 'app/core/auth/account.service';
 import { Account } from 'app/core/auth/account.model';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateService, LangChangeEvent } from '@ngx-translate/core'; // Añadido LangChangeEvent
 import { LANGUAGES } from 'app/config/language.constants';
 import FindLanguageFromKeyPipe from '../../shared/language/find-language-from-key.pipe';
 import { NgbDropdown, NgbDropdownMenu, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
@@ -50,13 +50,14 @@ import { NotificacionService } from 'app/core/util/notificacion.service';
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
 })
-export default class SidebarComponent implements OnInit {
+export default class SidebarComponent implements OnInit, OnDestroy {
   account: Account | null = null;
   isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
   isProfileMenuOpen = false;
   languages = LANGUAGES;
   currentLanguage = '';
 
+  // 2. CAMPOS PRIVADOS (Debajo de los públicos y con "readonly" para SonarQube)
   private readonly loginService = inject(LoginService);
   private readonly router = inject(Router);
   private readonly accountService = inject(AccountService);
@@ -91,19 +92,24 @@ export default class SidebarComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.currentLanguage = this.translateService.getCurrentLang();
+    // 1. Establecer el idioma inicial
+    this.currentLanguage = this.translateService.currentLang ?? this.translateService.defaultLang;
+
+    // 2. ESCUCHAR CAMBIOS GLOBALES: Esto es lo que sincroniza el perfil con el sidebar
+    this.langChangeSubscription = this.translateService.onLangChange.subscribe((event: LangChangeEvent) => {
+      this.currentLanguage = event.lang;
+    });
+
     this.accountService.identity().subscribe((account: Account | null) => {
       this.account = account;
-      if (account) {
-        this.notificacionService.cargarNotificaciones();
-      }
     });
   }
 
   changeLanguage(languageKey: string): void {
     this.stateStorageService.storeLocale(languageKey);
     this.translateService.use(languageKey);
-    this.currentLanguage = languageKey;
+    // Ya no hace falta asignar this.currentLanguage aquí manualmente,
+    // porque el .subscribe de arriba lo hará por nosotros de forma centralizada.
   }
 
   toggleSidebar(): void {

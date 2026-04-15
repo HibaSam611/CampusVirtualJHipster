@@ -48,15 +48,25 @@
                 [routerLink]="['/cursos', curso.id, 'view']"
                 style="cursor: pointer; text-decoration: none; color: inherit; z-index: 1"
               >
-                <div class="curso-card-header p-3 pb-0">
-                  @if (curso.esPublico) {
-                    <span class="badge-publico"
-                      ><fa-icon icon="globe" class="me-1"></fa-icon> <span jhiTranslate="curso.publico">Público</span></span
-                    >
+                <div class="curso-cover-wrapper">
+                  @if (cursoImagenUrl(curso); as imgUrl) {
+                    <img [src]="imgUrl" [alt]="curso.nombre" class="curso-cover-img" (error)="marcarImagenRota(curso)" />
                   } @else {
-                    <span class="badge-privado"
-                      ><fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.privado">Privado</span></span
-                    >
+                    <div class="curso-cover-placeholder" [style.background]="cursoColor(curso)">
+                      <span class="curso-iniciales">{{ cursoIniciales(curso) }}</span>
+                    </div>
+                  }
+                  <div class="curso-cover-overlay"></div>
+                  @if (curso.esPublico) {
+                    <span class="curso-badge curso-badge-publico">
+                      <fa-icon icon="globe" class="me-1"></fa-icon>
+                      <span jhiTranslate="curso.publico">Público</span>
+                    </span>
+                  } @else {
+                    <span class="curso-badge curso-badge-privado">
+                      <fa-icon icon="lock" class="me-1"></fa-icon>
+                      <span jhiTranslate="curso.privado">Privado</span>
+                    </span>
                   }
                 </div>
 

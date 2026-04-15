@@ -38,6 +38,7 @@ type CursoFormGroupContent = {
   esPublico: FormControl<CursoFormRawValue['esPublico']>;
   contrasenaAcceso: FormControl<CursoFormRawValue['contrasenaAcceso']>;
   fechaCreacion: FormControl<CursoFormRawValue['fechaCreacion']>;
+  rutaImagen: FormControl<CursoFormRawValue['rutaImagen']>;
   profesor: FormControl<CursoFormRawValue['profesor']>;
   alumnoses: FormControl<CursoFormRawValue['alumnoses']>;
 };
@@ -75,6 +76,7 @@ export class CursoFormService {
       fechaCreacion: new FormControl(cursoRawValue.fechaCreacion, {
         validators: [Validators.required],
       }),
+      rutaImagen: new FormControl(cursoRawValue.rutaImagen),
       profesor: new FormControl(cursoRawValue.profesor, {
         validators: [Validators.required],
       }),

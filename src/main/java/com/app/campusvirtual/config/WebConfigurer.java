@@ -88,7 +88,11 @@ public class WebConfigurer implements ServletContextInitializer, WebServerFactor
         // He añadido la subcarpeta 'uploads/' que mencionaste
         registry.addResourceHandler("/api/content/fotos-perfil/**").addResourceLocations("file:uploads/fotosPerfil/").setCachePeriod(0); // Para que los cambios de foto se vean al instante sin caché
 
+        // Imágenes de portada de cursos (subidas por el profe al crear/editar el curso)
+        registry.addResourceHandler("/api/content/cursos/**").addResourceLocations("file:uploads/cursos/").setCachePeriod(3600);
+
         LOG.info("Recursos estáticos configurados: /api/content/fotos-perfil/** -> file:uploads/fotosPerfil/");
+        LOG.info("Recursos estáticos configurados: /api/content/cursos/** -> file:uploads/cursos/");
     }
 
     @Bean

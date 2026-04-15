@@ -11,6 +11,8 @@ const entregaRoute: Routes = [
     loadComponent: () => import('./list/entrega').then(m => m.Entrega),
     data: {
       defaultSort: `id,${ASC}`,
+      // AÑADIR ESTO:
+      pageTitle: 'campusVirtualMelitApp.entrega.home.title',
     },
     canActivate: [UserRouteAccessService],
   },
@@ -20,6 +22,10 @@ const entregaRoute: Routes = [
     resolve: {
       entrega: EntregaResolve,
     },
+    data: {
+      // AÑADIR ESTO:
+      pageTitle: 'campusVirtualMelitApp.entrega.detail.title',
+    },
     canActivate: [UserRouteAccessService],
   },
   {
@@ -28,6 +34,10 @@ const entregaRoute: Routes = [
     resolve: {
       entrega: EntregaResolve,
     },
+    data: {
+      // AÑADIR ESTO:
+      pageTitle: 'campusVirtualMelitApp.entrega.home.createOrEditLabel',
+    },
     canActivate: [UserRouteAccessService],
   },
   {
@@ -35,6 +45,10 @@ const entregaRoute: Routes = [
     loadComponent: () => import('./update/entrega-update').then(m => m.EntregaUpdate),
     resolve: {
       entrega: EntregaResolve,
+    },
+    data: {
+      // AÑADIR ESTO:
+      pageTitle: 'campusVirtualMelitApp.entrega.home.createOrEditLabel',
     },
     canActivate: [UserRouteAccessService],
   },

@@ -57,7 +57,7 @@
     },
     "calificaciones": {
       "title": {
-        "cursos": "Courses",
+        "cursos": "Grades",
         "alumnos": "Students: {{ curso }}",
         "notas": "Grades: {{ alumno }}"
       },
@@ -68,7 +68,8 @@
         "average": "Average",
         "action": "View",
         "task": "Task",
-        "grade": "Grade"
+        "grade": "Grade",
+        "button": "View task"
       },
       "finalAverage": "Final Average Grade",
       "noGrade": "--"

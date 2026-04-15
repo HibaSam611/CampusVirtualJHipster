@@ -34,7 +34,17 @@
           </div>
         }
 
-        <div class="curso-hero mb-5">
+        <div
+          class="curso-hero mb-5"
+          [class.curso-hero-con-imagen]="!!cursoRef.rutaImagen"
+          [style.background-image]="
+            cursoRef.rutaImagen
+              ? 'linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 55%, rgba(0, 0, 0, 0) 100%), url(/api/content/cursos/' +
+                cursoRef.rutaImagen +
+                ')'
+              : null
+          "
+        >
           <div class="hero-content">
             <div class="d-flex justify-content-between align-items-start mb-3">
               <span class="badge" [class.bg-success]="cursoRef.esPublico" [class.bg-secondary]="!cursoRef.esPublico">
@@ -274,12 +284,12 @@
       } @else if (nivelAcceso() === 'DENEGADO') {
         <div class="alert alert-warning border-0 shadow-sm rounded-4 text-center p-5 mt-4">
           <fa-icon icon="lock" class="text-warning mb-3" style="font-size: 3rem"></fa-icon>
-          <h3 class="fw-bold text-dark">Acceso Restringido</h3>
-          <p class="text-muted fs-5 mb-4">
+          <h3 class="fw-bold text-dark" jhiTranslate="curso.modal.privateaccess.title">Acceso Restringido</h3>
+          <p class="text-muted fs-5 mb-4" jhiTranslate="curso.modal.privateaccess.subtitle">
             Aún no estás matriculado en este curso. Para ver el temario y participar en el foro, debes realizar la matriculación primero.
           </p>
           <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" (click)="irAMatriculacion()">
-            <fa-icon icon="search" class="me-2"></fa-icon> Ver Otros Cursos
+            <fa-icon icon="search" class="me-2"></fa-icon><span jhiTranslate="curso.modal.privateaccess.button">Ver Otros Cursos</span>
           </button>
         </div>
       }

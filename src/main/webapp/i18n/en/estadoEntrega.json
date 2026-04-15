@@ -2,9 +2,9 @@
   "campusVirtualMelitApp": {
     "EstadoEntrega": {
       "null": "",
-      "PENDIENTE": "PENDIENTE",
-      "ENTREGADO": "ENTREGADO",
-      "CALIFICADO": "CALIFICADO"
+      "PENDIENTE": "PENDING",
+      "ENTREGADO": "SUBMITTED",
+      "CALIFICADO": "GRADED"
     }
   }
 }

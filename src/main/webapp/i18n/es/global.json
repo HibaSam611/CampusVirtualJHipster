@@ -57,7 +57,7 @@
     },
     "calificaciones": {
       "title": {
-        "cursos": "Cursos",
+        "cursos": "Notas",
         "alumnos": "Alumnos: {{ curso }}",
         "notas": "Notas: {{ alumno }}"
       },
@@ -68,7 +68,8 @@
         "average": "Media",
         "action": "Ver",
         "task": "Tarea",
-        "grade": "Nota"
+        "grade": "Nota",
+        "button": "Ver tarea"
       },
       "finalAverage": "Nota Media Final",
       "noGrade": "--"

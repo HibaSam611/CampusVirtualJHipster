@@ -5,6 +5,12 @@
       "subtitle": "Check your task deadlines",
       "errorLoading": "Error loading calendar tasks",
       "taskDefault": "Task",
+      "filter": {
+        "all": "All",
+        "submitted": "Submitted",
+        "pending": "Pending",
+        "overdues": "Overdues"
+      },
       "views": {
         "month": "Month",
         "week": "Week",

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd">
+
+    <!--
+        Añade la columna ruta_imagen a curso. Guarda el nombre (UUID + nombre original)
+        del archivo subido por el profe a la carpeta uploads/cursos/.
+        Si es null, la UI muestra un placeholder con las iniciales del curso.
+    -->
+    <changeSet id="20260414000002-1" author="jhipster">
+        <addColumn tableName="curso">
+            <column name="ruta_imagen" type="varchar(500)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>
