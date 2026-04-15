@@ -1,4 +1,5 @@
 export interface IUser {
   id: number;
-  login?: string | null;
+  login?: string;
+  imageUrl?: string | null;
 }

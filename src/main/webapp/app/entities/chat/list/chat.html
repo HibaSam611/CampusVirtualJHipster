@@ -24,75 +24,100 @@
       <p class="text-muted">Inicia un nuevo chat privado con un compañero o profesor.</p>
     </div>
   } @else {
-    <div class="d-flex flex-column gap-3 mt-4">
-      @for (chat of chats(); track trackId(chat)) {
-        <div
-          class="card border-0 shadow-sm transition-all hover-shadow"
-          [class.border-start]="notificacionService.tieneNotificacion(chat.id)"
-          [class.border-primary]="notificacionService.tieneNotificacion(chat.id)"
-          [class.border-5]="notificacionService.tieneNotificacion(chat.id)"
-          [routerLink]="['/chat', chat.id, 'view']"
-          (click)="notificacionService.marcarChatComoLeido(chat.id)"
-          style="cursor: pointer"
-        >
-          <div class="card-body p-4 d-flex align-items-center justify-content-between">
-            <div class="d-flex align-items-center gap-4">
-              <div class="flex-shrink-0">
-                @if (getChatDisplayImage(chat)) {
-                  <img
-                    [src]="getChatDisplayImage(chat)"
-                    class="rounded-circle shadow-sm object-fit-cover"
-                    style="width: 50px; height: 50px"
-                    alt="Avatar"
-                  />
-                } @else {
-                  <div
-                    class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4"
-                    style="width: 50px; height: 50px"
-                  >
-                    {{ getChatDisplayName(chat).charAt(0).toUpperCase() }}
-                  </div>
-                }
-              </div>
+    <div class="row mb-4">
+      <div class="col-md-6 col-lg-5">
+        <div class="input-group shadow-sm rounded-pill bg-white border border-light overflow-hidden">
+          <span class="input-group-text bg-transparent border-0 text-primary ps-4">
+            <fa-icon icon="search"></fa-icon>
+          </span>
+          <input
+            type="text"
+            class="form-control border-0 bg-transparent shadow-none py-2"
+            placeholder="Buscar conversación..."
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+          />
+        </div>
+      </div>
+    </div>
 
-              <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                  <h5 class="mb-0 text-dark" [class.fw-bold]="notificacionService.tieneNotificacion(chat.id)">
-                    {{ getChatDisplayName(chat) }}
-                  </h5>
-                  @if (notificacionService.tieneNotificacion(chat.id)) {
-                    <span class="badge bg-primary rounded-pill" style="font-size: 0.6rem">NUEVO</span>
+    @if (filteredChats().length === 0) {
+      <div class="text-center p-5">
+        <fa-icon icon="search" class="fs-1 text-muted opacity-50 mb-3 d-block"></fa-icon>
+        <h5 class="text-muted fw-bold">No hay coincidencias</h5>
+        <p class="text-muted small">No se ha encontrado ninguna conversación que coincida con tu búsqueda.</p>
+      </div>
+    } @else {
+      <div class="d-flex flex-column gap-3">
+        @for (chat of filteredChats(); track trackId(chat)) {
+          <div
+            class="card border-0 shadow-sm transition-all hover-shadow"
+            [class.border-start]="notificacionService.tieneNotificacion(chat.id)"
+            [class.border-primary]="notificacionService.tieneNotificacion(chat.id)"
+            [class.border-5]="notificacionService.tieneNotificacion(chat.id)"
+            [routerLink]="['/chat', chat.id, 'view']"
+            (click)="notificacionService.marcarChatComoLeido(chat.id)"
+            style="cursor: pointer"
+          >
+            <div class="card-body p-4 d-flex align-items-center justify-content-between">
+              <div class="d-flex align-items-center gap-4">
+                <div class="flex-shrink-0">
+                  @if (getChatDisplayImage(chat)) {
+                    <img
+                      [src]="getChatDisplayImage(chat)"
+                      class="rounded-circle shadow-sm object-fit-cover"
+                      style="width: 50px; height: 50px"
+                      alt="Avatar"
+                    />
+                  } @else {
+                    <div
+                      class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4 shadow-sm"
+                      style="width: 50px; height: 50px"
+                    >
+                      {{ getChatDisplayName(chat).charAt(0).toUpperCase() }}
+                    </div>
                   }
                 </div>
-                <p class="mb-0 text-muted small">
-                  Iniciado por: <strong>{{ chat.admin?.login }}</strong> • {{ chat.fechaCreacion | formatMediumDatetime }}
-                </p>
+
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <h5 class="mb-0 text-dark" [class.fw-bold]="notificacionService.tieneNotificacion(chat.id)">
+                      {{ getChatDisplayName(chat) }}
+                    </h5>
+                    @if (notificacionService.tieneNotificacion(chat.id)) {
+                      <span class="badge bg-primary rounded-pill" style="font-size: 0.6rem">NUEVO</span>
+                    }
+                  </div>
+                  <p class="mb-0 text-muted small">
+                    Iniciado por: <strong>{{ chat.admin?.login }}</strong> • {{ chat.fechaCreacion | formatMediumDatetime }}
+                  </p>
+                </div>
               </div>
+
+              <button
+                (click)="$event.stopPropagation(); delete(chat)"
+                class="btn btn-light text-danger rounded-circle p-2 border-0 shadow-sm transition-all"
+                title="Eliminar Chat"
+              >
+                <fa-icon icon="trash-alt"></fa-icon>
+              </button>
             </div>
-
-            <button
-              (click)="$event.stopPropagation(); delete(chat)"
-              class="btn btn-light text-danger rounded-circle p-2 border-0 shadow-sm transition-all"
-              title="Eliminar Chat"
-            >
-              <fa-icon icon="trash-alt"></fa-icon>
-            </button>
           </div>
-        </div>
-      }
-    </div>
+        }
+      </div>
 
-    <div class="d-flex justify-content-between align-items-center mt-4 bg-white p-3 rounded-4 shadow-sm border border-light">
-      <jhi-item-count [params]="{ page: page() }"></jhi-item-count>
-      <ngb-pagination
-        [collectionSize]="totalItems()"
-        [page]="page()"
-        [maxSize]="10"
-        [rotate]="true"
-        [boundaryLinks]="true"
-        (pageChange)="navigateToPage($event)"
-      >
-      </ngb-pagination>
-    </div>
+      <div class="d-flex justify-content-between align-items-center mt-4 bg-white p-3 rounded-4 shadow-sm border border-light">
+        <jhi-item-count [params]="{ page: page() }"></jhi-item-count>
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [maxSize]="10"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        >
+        </ngb-pagination>
+      </div>
+    }
   }
 </div>

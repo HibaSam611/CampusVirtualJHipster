@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 import { HttpHeaders } from '@angular/common/http';
-import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked, computed } from '@angular/core'; // <-- Añadido 'computed'
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
@@ -50,6 +50,15 @@ import { AccountService } from 'app/core/auth/account.service';
 export class Chat implements OnInit {
   subscription: Subscription | null = null;
   readonly chats = signal<IChat[]>([]);
+
+  // 🔍 Variables para el buscador instantáneo
+  readonly searchTerm = signal('');
+  readonly filteredChats = computed(() => {
+    const term = this.searchTerm().toLowerCase().trim();
+    if (!term) return this.chats();
+    // Filtramos usando el mismo nombre que se muestra en pantalla
+    return this.chats().filter(chat => this.getChatDisplayName(chat).toLowerCase().includes(term));
+  });
 
   sortState = sortStateSignal({});
   filters: IFilterOptions = new FilterOptions();
