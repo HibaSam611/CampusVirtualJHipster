@@ -356,7 +356,13 @@
                         <div>
                           <h6 class="mb-1 fw-bold text-dark">{{ entrega.tarea?.titulo }}</h6>
                           @if (entrega.nombreProfesor) {
-                            <small class="text-muted">Corregido por {{ entrega.nombreProfesor }}</small>
+                            <small
+                              class="text-muted"
+                              jhiTranslate="home.dashboard.student.correctedBy"
+                              [translateValues]="{ nombre: entrega.nombreProfesor }"
+                            >
+                              Corregido por {{ entrega.nombreProfesor }}
+                            </small>
                           }
                         </div>
                         <span

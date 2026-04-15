@@ -60,6 +60,7 @@
         "exploreBtn": "Explore courses",
         "pendingTasks": "Pending tasks",
         "overdue": "Overdue (Passed on {{date}})",
+        "correctedBy": "Graded by {{ nombre }}",
         "due": "Due: {{date}}",
         "allDone": "All caught up!",
         "noPending": "You have no pending tasks to submit.",
