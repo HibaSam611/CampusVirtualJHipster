@@ -208,7 +208,7 @@
                 <tbody>
                   @for (item of dashboardEntregas(); track item.alumno.id) {
                     <tr>
-                      <!-- 1. Nombre del Alumno -->
+                      <!--Nombre del Alumno -->
                       <td class="fw-bold">{{ item.alumno.login }}</td>
                       <td>
                         @let estado = item.entrega?.estado;
@@ -222,7 +222,7 @@
                         }
                       </td>
 
-                      <!-- 3. Nota -->
+                      <!--Nota -->
                       <td>
                         @if (item.entrega?.nota !== null && item.entrega?.nota !== undefined) {
                           <span class="badge" [ngClass]="item.entrega!.nota! < 5 ? 'bg-danger' : 'bg-success'">
@@ -233,7 +233,7 @@
                         }
                       </td>
 
-                      <!-- 4. Fecha -->
+                      <!--Fecha -->
                       <td>
                         @if (item.entrega?.fechaEntrega && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
                           <span class="small">{{ item.entrega!.fechaEntrega | formatMediumDatetime }}</span>
@@ -242,7 +242,7 @@
                         }
                       </td>
 
-                      <!-- 5. Archivo -->
+                      <!--Archivo -->
                       <td>
                         @if (item.entrega?.rutaArchivo && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
                           <button
@@ -293,7 +293,6 @@
       Estás calificando la entrega de <strong>{{ entregaACalificar()?.alumno?.login }}</strong>
     </div>
 
-    <!-- Campo para la nota -->
     <div class="mb-4">
       <label for="notaInput" class="form-label fw-bold text-dark">
         <fa-icon icon="graduation-cap" class="me-2 text-primary"></fa-icon> Nota (sobre 10) <span class="text-danger">*</span>

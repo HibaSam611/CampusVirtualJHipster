@@ -103,7 +103,6 @@ export class Calendario implements OnInit {
     const tareas$ = this.http.get<any[]>(tareasUrl);
 
     if (this.esAlumno()) {
-      // Alumno: necesitamos sus entregas para diferenciar entregada/pendiente/retrasada
       forkJoin({
         tareas: tareas$,
         entregas: this.entregaService.queryMisEntregas({ size: 500 }),
@@ -187,7 +186,6 @@ export class Calendario implements OnInit {
     this.cdr.detectChanges();
   }
 
-  /** Aplica un filtro a la lista de eventos y refresca el calendario. */
   aplicarFiltro(filtro: FiltroCalendario): void {
     this.filtroActivo.set(filtro);
     const eventosVisibles =

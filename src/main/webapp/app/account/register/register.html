@@ -1,128 +1,265 @@
-<div class="auth-card card shadow-lg border-0 rounded-4 w-100 mx-3 my-4" style="max-width: 420px">
-  <div class="card-body p-4 p-md-5">
-    <div class="text-center mb-4">
-      <img src="content/images/melit-logo.png" alt="MELIT Campus Virtual" class="img-fluid mb-3" style="max-height: 85px" />
-      <h4 class="fw-bold text-dark mb-1" jhiTranslate="register.title">Crea tu cuenta</h4>
-      <p class="text-muted small" jhiTranslate="register.subtitle">Únete a nuestro campus virtual</p>
-    </div>
+<!-- eslint-disable @angular-eslint/template/no-autofocus -->
+<div class="register-fullscreen">
+  <section class="register-form-side">
+    <div class="form-shell">
+      <div class="form-header">
+        <img src="content/images/melit-logo.png" alt="MELIT" class="form-logo-mobile" />
+        <h2 class="form-title" jhiTranslate="register.heroTitle">Crea tu cuenta</h2>
+        <p class="form-subtitle" jhiTranslate="register.heroSubtitle">Únete al campus virtual de MELIT en menos de un minuto</p>
+      </div>
 
-    @if (success()) {
-      <div class="alert alert-success rounded-3 small py-3 d-flex align-items-center mb-4">
-        <fa-icon icon="check-circle" class="me-2"></fa-icon>
-        <div>
-          <strong jhiTranslate="register.messages.success.title">¡Registro guardado!</strong>
-          <p class="mb-0" jhiTranslate="register.messages.success.message">Revisa tu correo para confirmar.</p>
+      <!-- Estado de éxito tras enviar -->
+      @if (success()) {
+        <div class="success-state">
+          <div class="success-icon">
+            <fa-icon icon="check-circle"></fa-icon>
+          </div>
+          <h3 jhiTranslate="register.success.title">¡Registro completado!</h3>
+          <p jhiTranslate="register.success.message">Te hemos enviado un correo para confirmar tu cuenta. Revisa tu bandeja de entrada.</p>
+          <a routerLink="/login" class="btn-submit" jhiTranslate="register.success.goLogin">Ir a iniciar sesión</a>
+        </div>
+      } @else {
+        <!-- Alertas de error -->
+        @if (error()) {
+          <div class="alert-error">
+            <fa-icon icon="exclamation-circle" class="alert-icon"></fa-icon>
+            <div>
+              <strong jhiTranslate="register.errors.fail">No se pudo completar el registro.</strong>
+              <span class="d-block small mt-1 opacity-75" jhiTranslate="register.errors.failDetail">Inténtalo de nuevo más tarde.</span>
+            </div>
+          </div>
+        }
+        @if (errorUserExists()) {
+          <div class="alert-warning">
+            <fa-icon icon="exclamation-triangle" class="alert-icon"></fa-icon>
+            <span jhiTranslate="register.errors.userexists">El nombre de usuario ya está registrado.</span>
+          </div>
+        }
+        @if (errorEmailExists()) {
+          <div class="alert-warning">
+            <fa-icon icon="envelope" class="alert-icon"></fa-icon>
+            <span jhiTranslate="register.errors.emailexists">El email ya está en uso.</span>
+          </div>
+        }
+        @if (doNotMatch()) {
+          <div class="alert-warning">
+            <fa-icon icon="exclamation-triangle" class="alert-icon"></fa-icon>
+            <span jhiTranslate="register.errors.doNotMatch">Las contraseñas no coinciden.</span>
+          </div>
+        }
+
+        <form name="form" role="form" (ngSubmit)="register()" [formGroup]="registerForm" novalidate>
+          <!-- USUARIO -->
+          <div class="form-field">
+            <label for="login" jhiTranslate="global.form.username.label">Usuario</label>
+            <div class="field-input-wrapper">
+              <fa-icon icon="user" class="field-icon"></fa-icon>
+              <input
+                #login
+                type="text"
+                id="login"
+                formControlName="login"
+                [placeholder]="'global.form.username.placeholder' | translate"
+                autocomplete="username"
+                autofocus
+              />
+            </div>
+            @if (registerForm.get('login')!.invalid && (registerForm.get('login')!.dirty || registerForm.get('login')!.touched)) {
+              <div class="field-error">
+                @if (registerForm.get('login')?.errors?.['required']) {
+                  <span jhiTranslate="register.validate.login.required">El usuario es obligatorio.</span>
+                }
+                @if (registerForm.get('login')?.errors?.['minlength']) {
+                  <span jhiTranslate="register.validate.login.minlength">El usuario es demasiado corto.</span>
+                }
+                @if (registerForm.get('login')?.errors?.['maxlength']) {
+                  <span jhiTranslate="register.validate.login.maxlength">El usuario es demasiado largo.</span>
+                }
+                @if (registerForm.get('login')?.errors?.['pattern']) {
+                  <span jhiTranslate="register.validate.login.pattern">El usuario no es válido.</span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- EMAIL -->
+          <div class="form-field">
+            <label for="email" jhiTranslate="global.form.email.label">Email</label>
+            <div class="field-input-wrapper">
+              <fa-icon icon="envelope" class="field-icon"></fa-icon>
+              <input
+                type="email"
+                id="email"
+                formControlName="email"
+                [placeholder]="'global.form.email.placeholder' | translate"
+                autocomplete="email"
+              />
+            </div>
+            @if (registerForm.get('email')!.invalid && (registerForm.get('email')!.dirty || registerForm.get('email')!.touched)) {
+              <div class="field-error">
+                @if (registerForm.get('email')?.errors?.['required']) {
+                  <span jhiTranslate="register.validate.email.required">El email es obligatorio.</span>
+                }
+                @if (registerForm.get('email')?.errors?.['email']) {
+                  <span jhiTranslate="register.validate.email.invalid">El email no es válido.</span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- CONTRASEÑA -->
+          <div class="form-field">
+            <label for="password" jhiTranslate="global.form.newpassword.label">Contraseña</label>
+            <div class="field-input-wrapper">
+              <fa-icon icon="lock" class="field-icon"></fa-icon>
+              <input
+                [type]="mostrarPassword() ? 'text' : 'password'"
+                id="password"
+                formControlName="password"
+                [placeholder]="'global.form.newpassword.placeholder' | translate"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="field-toggle"
+                (click)="togglePassword()"
+                tabindex="-1"
+                [attr.aria-label]="
+                  mostrarPassword() ? ('register.aria.hidePassword' | translate) : ('register.aria.showPassword' | translate)
+                "
+              >
+                <fa-icon [icon]="mostrarPassword() ? 'eye-slash' : 'eye'"></fa-icon>
+              </button>
+            </div>
+            <jhi-password-strength-bar [passwordToCheck]="registerForm.get('password')!.value"></jhi-password-strength-bar>
+          </div>
+
+          <!-- CONFIRMAR CONTRASEÑA -->
+          <div class="form-field">
+            <label for="confirmPassword" jhiTranslate="global.form.confirmpassword.label">Confirmar Contraseña</label>
+            <div class="field-input-wrapper">
+              <fa-icon icon="shield-alt" class="field-icon"></fa-icon>
+              <input
+                [type]="mostrarConfirmPassword() ? 'text' : 'password'"
+                id="confirmPassword"
+                formControlName="confirmPassword"
+                [placeholder]="'global.form.confirmpassword.placeholder' | translate"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="field-toggle"
+                (click)="toggleConfirmPassword()"
+                tabindex="-1"
+                [attr.aria-label]="
+                  mostrarConfirmPassword() ? ('register.aria.hidePassword' | translate) : ('register.aria.showPassword' | translate)
+                "
+              >
+                <fa-icon [icon]="mostrarConfirmPassword() ? 'eye-slash' : 'eye'"></fa-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- BOTÓN PRINCIPAL -->
+          <button type="submit" class="btn-submit" [disabled]="registerForm.invalid || cargando()">
+            @if (cargando()) {
+              <fa-icon icon="circle-notch" animation="spin"></fa-icon>
+              <span class="ms-2" jhiTranslate="register.creating">Creando tu cuenta…</span>
+            } @else {
+              <span jhiTranslate="register.form.button">Crear cuenta</span>
+              <fa-icon icon="arrow-right" class="ms-2 btn-arrow"></fa-icon>
+            }
+          </button>
+        </form>
+
+        <div class="form-divider">
+          <span jhiTranslate="register.alreadyAccount">¿Ya tienes cuenta?</span>
+        </div>
+
+        <a routerLink="/login" class="btn-secondary">
+          <fa-icon icon="sign-in-alt" class="me-2"></fa-icon>
+          <span jhiTranslate="register.goLogin">Iniciar sesión</span>
+        </a>
+      }
+
+      <!-- Footer del formulario -->
+      <div class="form-footer">
+        <div class="form-language">
+          <fa-icon icon="globe" class="me-2"></fa-icon>
+          <select (change)="cambiarIdioma($any($event.target).value)" [value]="idiomaActual">
+            <option value="es">🇪🇸 Español</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+        </div>
+        <div class="form-copyright">© 2026 MELIT Technologies, S.L.</div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="register-brand-side">
+    <div class="brand-bg-gradient"></div>
+    <canvas #particlesCanvas class="brand-particles"></canvas>
+    <div class="brand-grid"></div>
+    <div class="brand-glow brand-glow-cyan"></div>
+    <div class="brand-glow brand-glow-purple"></div>
+
+    <div class="brand-inner">
+      <div class="brand-top">
+        <div class="brand-logo">
+          <img src="content/images/melit-logo.png" alt="MELIT Technologies" />
+        </div>
+        <div class="brand-badge">
+          <span class="badge-dot"></span>
+          <span jhiTranslate="register.brand.badge">Únete al campus</span>
         </div>
       </div>
-      <a routerLink="/login" class="btn btn-primary btn-lg w-100 fw-bold rounded-3 auth-btn" jhiTranslate="global.menu.account.login">
-        Entrar al Campus
-      </a>
-    } @else {
-      @if (error()) {
-        <div class="alert alert-danger rounded-3 small py-2 d-flex align-items-center mb-3">
-          <fa-icon icon="exclamation-circle" class="me-2"></fa-icon>
-          <span jhiTranslate="register.messages.error.fail">Error al registrar.</span>
-        </div>
-      }
-      @if (errorUserExists()) {
-        <div class="alert alert-warning rounded-3 small py-2 d-flex align-items-center mb-3">
-          <fa-icon icon="exclamation-triangle" class="me-2"></fa-icon>
-          <span jhiTranslate="register.messages.error.userexists">El usuario ya existe.</span>
-        </div>
-      }
-      @if (errorEmailExists()) {
-        <div class="alert alert-warning rounded-3 small py-2 d-flex align-items-center mb-3">
-          <fa-icon icon="envelope" class="me-2"></fa-icon>
-          <span jhiTranslate="register.messages.error.emailexists">El email ya existe.</span>
-        </div>
-      }
 
-      <form name="form" role="form" (ngSubmit)="register()" [formGroup]="registerForm">
-        <div class="mb-3">
-          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.username.label">Usuario</label>
-          <div class="input-group">
-            <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="user"></fa-icon></span>
-            <input
-              type="text"
-              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
-              formControlName="login"
-              [placeholder]="'global.form.username.placeholder' | translate"
-            />
-          </div>
+      <div class="brand-hero">
+        <div class="brand-eyebrow">
+          <fa-icon icon="rocket"></fa-icon>
+          <span>MELIT Technologies</span>
         </div>
 
-        <div class="mb-3">
-          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.email.label">Email</label>
-          <div class="input-group">
-            <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="envelope"></fa-icon></span>
-            <input
-              type="email"
-              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
-              formControlName="email"
-              [placeholder]="'global.form.email.placeholder' | translate"
-            />
-          </div>
-        </div>
+        <h1 class="brand-headline">
+          {{ saludo }},<br />
+          <span class="gradient-text" jhiTranslate="register.brand.headline">empieza tu viaje aquí.</span>
+        </h1>
 
-        <div class="mb-3">
-          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.newpassword.label">Contraseña</label>
-          <div class="input-group">
-            <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="lock"></fa-icon></span>
-            <input
-              type="password"
-              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
-              formControlName="password"
-              [placeholder]="'global.form.newpassword.placeholder' | translate"
-            />
-          </div>
-        </div>
+        <p class="brand-tagline" jhiTranslate="register.brand.tagline">
+          Crea tu cuenta para acceder a todos nuestros cursos, materiales y herramientas de formación tecnológica.
+        </p>
 
-        <div class="mb-4">
-          <label class="form-label fw-medium text-secondary small" jhiTranslate="global.form.confirmpassword.label"
-            >Confirmar Contraseña</label
-          >
-          <div class="input-group">
-            <span class="input-group-text bg-white border-end-0 text-muted"><fa-icon icon="shield-alt"></fa-icon></span>
-            <input
-              type="password"
-              class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
-              formControlName="confirmPassword"
-              [placeholder]="'global.form.confirmpassword.placeholder' | translate"
-            />
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          [disabled]="registerForm.invalid"
-          class="btn btn-primary btn-lg w-100 fw-bold rounded-3 mb-3 auth-btn"
-          jhiTranslate="register.form.button"
-        >
-          Registrarme
-        </button>
-      </form>
-
-      <div class="text-center mt-2 small">
-        <span class="text-muted" jhiTranslate="register.messages.info.login">¿Ya tienes cuenta?</span>
-        <a routerLink="/login" class="text-primary fw-bold text-decoration-none ms-1 auth-link" jhiTranslate="global.menu.account.login"
-          >Inicia sesión</a
-        >
+        <!-- Lista de beneficios al registrarse -->
+        <ul class="brand-benefits">
+          <li>
+            <span class="benefit-check"><fa-icon icon="check"></fa-icon></span>
+            <span jhiTranslate="register.brand.benefit1">Acceso instantáneo al catálogo de cursos</span>
+          </li>
+          <li>
+            <span class="benefit-check"><fa-icon icon="check"></fa-icon></span>
+            <span jhiTranslate="register.brand.benefit2">Seguimiento personalizado de tu progreso</span>
+          </li>
+          <li>
+            <span class="benefit-check"><fa-icon icon="check"></fa-icon></span>
+            <span jhiTranslate="register.brand.benefit3">Tareas, foros y entregas en un único lugar</span>
+          </li>
+          <li>
+            <span class="benefit-check"><fa-icon icon="check"></fa-icon></span>
+            <span jhiTranslate="register.brand.benefit4">Soporte directo con profesores y compañeros</span>
+          </li>
+        </ul>
       </div>
-    }
 
-    <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-center align-items-center">
-      <fa-icon icon="globe" class="text-muted me-2 small"></fa-icon>
-      <span class="text-muted small me-2" jhiTranslate="global.menu.language">Idioma:</span>
-
-      <select
-        class="form-select form-select-sm border-0 bg-transparent text-secondary shadow-none w-auto py-0 fw-semibold"
-        style="outline: none; cursor: pointer"
-        (change)="cambiarIdioma($any($event.target).value)"
-        [value]="idiomaActual"
-      >
-        <option value="es">🇪🇸 Español</option>
-        <option value="en">🇬🇧 English</option>
-      </select>
+      <div class="brand-footer">
+        <div class="footer-block">
+          <fa-icon icon="map-marker-alt" class="footer-icon"></fa-icon>
+          <span>Madrid · España</span>
+        </div>
+        <div class="footer-block footer-clock">
+          <fa-icon icon="clock" class="footer-icon"></fa-icon>
+          <span>{{ horaActual() }}</span>
+        </div>
+      </div>
     </div>
-  </div>
+  </aside>
 </div>

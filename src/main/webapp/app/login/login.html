@@ -1,96 +1,180 @@
 <!-- eslint-disable @angular-eslint/template/no-autofocus -->
-<div class="auth-card card shadow-lg border-0 rounded-4 w-100 mx-3" style="max-width: 420px">
-  <div class="card-body p-4 p-md-5">
-    <div class="text-center mb-4">
-      <img src="content/images/melit-logo.png" alt="MELIT Campus Virtual" class="img-fluid mb-3" style="max-height: 85px" />
-      <h4 class="fw-bold text-dark mb-1" jhiTranslate="global.menu.account.login">Bienvenido de nuevo</h4>
-      <p class="text-muted small" jhiTranslate="login.subtitle">Inicia sesión para acceder a tu campus</p>
-    </div>
+<div class="login-fullscreen">
+  <aside class="login-brand-side">
+    <div class="brand-bg-gradient"></div>
+    <canvas #particlesCanvas class="brand-particles"></canvas>
+    <div class="brand-grid"></div>
+    <div class="brand-glow brand-glow-cyan"></div>
+    <div class="brand-glow brand-glow-purple"></div>
 
-    <form [formGroup]="loginForm" (ngSubmit)="login()">
-      @if (authenticationError()) {
-        <div class="alert alert-danger rounded-3 small py-2 d-flex align-items-center">
-          <fa-icon icon="exclamation-circle" class="me-2"></fa-icon>
-          <span jhiTranslate="login.messages.error.authentication"><strong>Error:</strong> Credenciales incorrectas.</span>
+    <div class="brand-inner">
+      <div class="brand-top">
+        <div class="brand-logo">
+          <img src="content/images/melit-logo.png" alt="MELIT Technologies" />
         </div>
-      }
-
-      <div class="mb-3">
-        <label class="form-label fw-medium text-secondary small" for="username" jhiTranslate="global.form.username.label">Usuario</label>
-        <div class="input-group">
-          <span class="input-group-text bg-white border-end-0 text-muted">
-            <fa-icon icon="user"></fa-icon>
-          </span>
-          <input
-            type="text"
-            class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
-            id="username"
-            formControlName="username"
-            [placeholder]="'login.form.username.placeholder' | translate"
-            autofocus
-          />
+        <div class="brand-badge">
+          <span class="badge-dot"></span>
+          <span jhiTranslate="login.brand.badge">Campus Virtual</span>
         </div>
       </div>
 
-      <div class="mb-4">
-        <label class="form-label fw-medium text-secondary small" for="password" jhiTranslate="global.form.currentpassword.label"
-          >Contraseña</label
-        >
-        <div class="input-group">
-          <span class="input-group-text bg-white border-end-0 text-muted">
-            <fa-icon icon="lock"></fa-icon>
-          </span>
-          <input
-            type="password"
-            class="form-control form-control-lg border-start-0 rounded-end-3 fs-6 ps-0"
-            id="password"
-            formControlName="password"
-            [placeholder]="'login.form.password.placeholder' | translate"
-          />
+      <div class="brand-hero">
+        <div class="brand-eyebrow">
+          <fa-icon icon="rocket"></fa-icon>
+          <span>MELIT Technologies</span>
+        </div>
+
+        <h1 class="brand-headline">
+          {{ saludo }},<br />
+          <span class="gradient-text" jhiTranslate="login.brand.headline">aprende sin límites.</span>
+        </h1>
+
+        <p class="brand-tagline" jhiTranslate="login.brand.tagline">
+          Plataforma educativa de MELIT Technologies. Innovación, formación y tecnología avanzada al servicio de tu futuro profesional.
+        </p>
+
+        <div class="brand-stats">
+          <div class="stat-item">
+            <div class="stat-icon"><fa-icon icon="users"></fa-icon></div>
+            <div class="stat-info">
+              <div class="stat-value">+2.500</div>
+              <div class="stat-label" jhiTranslate="login.brand.stats.students">Alumnos formados</div>
+            </div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-icon"><fa-icon icon="award"></fa-icon></div>
+            <div class="stat-info">
+              <div class="stat-value">98%</div>
+              <div class="stat-label" jhiTranslate="login.brand.stats.satisfaction">Satisfacción</div>
+            </div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-icon"><fa-icon icon="code"></fa-icon></div>
+            <div class="stat-info">
+              <div class="stat-value">24/7</div>
+              <div class="stat-label" jhiTranslate="login.brand.stats.access">Acceso al campus</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="d-flex justify-content-between align-items-center mb-4 small">
-        <div class="form-check">
-          <input class="form-check-input custom-checkbox" type="checkbox" id="rememberMe" formControlName="rememberMe" />
-          <label class="form-check-label text-muted" for="rememberMe" jhiTranslate="login.form.rememberme">Recordarme</label>
+      <div class="brand-footer">
+        <div class="footer-block">
+          <fa-icon icon="map-marker-alt" class="footer-icon"></fa-icon>
+          <span>Madrid · España</span>
         </div>
-        <a
-          routerLink="/account/reset/request"
-          class="text-primary text-decoration-none fw-medium auth-link"
-          jhiTranslate="login.password.forgot"
-          >¿Olvidaste tu clave?</a
-        >
+        <div class="footer-block footer-clock">
+          <fa-icon icon="clock" class="footer-icon"></fa-icon>
+          <span>{{ horaActual() }}</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="login-form-side">
+    <div class="form-shell">
+      <div class="form-header">
+        <img src="content/images/melit-logo.png" alt="MELIT" class="form-logo-mobile" />
+        <h2 class="form-title" jhiTranslate="login.heroTitle">Iniciar Sesión</h2>
+        <p class="form-subtitle" jhiTranslate="login.heroSubtitle">Accede con tus credenciales del campus</p>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold rounded-3 mb-3 auth-btn" [disabled]="loginForm.invalid">
-        <span jhiTranslate="global.menu.account.login">Entrar al Campus</span>
-      </button>
-    </form>
+      <form [formGroup]="loginForm" (ngSubmit)="login()" novalidate>
+        @if (authenticationError()) {
+          <div class="alert-error">
+            <fa-icon icon="exclamation-circle" class="alert-icon"></fa-icon>
+            <div>
+              <strong jhiTranslate="login.errors.title">Credenciales incorrectas.</strong>
+              <span class="d-block small mt-1 opacity-75" jhiTranslate="login.errors.detail"
+                >Revisa tu usuario y contraseña e inténtalo de nuevo.</span
+              >
+            </div>
+          </div>
+        }
 
-    <div class="text-center mt-2 small">
-      <span class="text-muted" jhiTranslate="global.messages.info.register.noaccount">¿No tienes cuenta?</span>
-      <a
-        routerLink="/account/register"
-        class="text-primary fw-bold text-decoration-none ms-1 auth-link"
-        jhiTranslate="global.messages.info.register.link"
-        >Regístrate aquí</a
-      >
+        <!-- USUARIO -->
+        <div class="form-field">
+          <label for="username" jhiTranslate="global.form.username.label">Usuario</label>
+          <div class="field-input-wrapper">
+            <fa-icon icon="user" class="field-icon"></fa-icon>
+            <input
+              #username
+              type="text"
+              id="username"
+              formControlName="username"
+              [placeholder]="'login.form.username.placeholder' | translate"
+              autocomplete="username"
+              autofocus
+            />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="password" jhiTranslate="login.form.password">Contraseña</label>
+          <div class="field-input-wrapper">
+            <fa-icon icon="lock" class="field-icon"></fa-icon>
+            <input
+              [type]="mostrarPassword() ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              [placeholder]="'login.form.password.placeholder' | translate"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="field-toggle"
+              (click)="togglePassword()"
+              tabindex="-1"
+              [attr.aria-label]="mostrarPassword() ? ('login.aria.hidePassword' | translate) : ('login.aria.showPassword' | translate)"
+            >
+              <fa-icon [icon]="mostrarPassword() ? 'eye-slash' : 'eye'"></fa-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- EXTRAS -->
+        <div class="form-extras">
+          <label class="remember-me">
+            <input type="checkbox" formControlName="rememberMe" />
+            <span class="checkmark"></span>
+            <span jhiTranslate="login.form.rememberme">Recordar sesión</span>
+          </label>
+          <a routerLink="/account/reset/request" class="forgot-link" jhiTranslate="login.password.forgot">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <!-- BOTÓN PRINCIPAL -->
+        <button type="submit" class="btn-submit" [disabled]="loginForm.invalid || cargandoLogin()">
+          @if (cargandoLogin()) {
+            <fa-icon icon="circle-notch" animation="spin"></fa-icon>
+            <span class="ms-2" jhiTranslate="login.loading">Accediendo…</span>
+          } @else {
+            <span jhiTranslate="login.form.button">Acceder al Campus</span>
+            <fa-icon icon="arrow-right" class="ms-2 btn-arrow"></fa-icon>
+          }
+        </button>
+      </form>
+
+      <div class="form-divider">
+        <span jhiTranslate="login.noAccount">¿Aún no tienes cuenta?</span>
+      </div>
+
+      <a routerLink="/account/register" class="btn-register">
+        <fa-icon icon="user-plus" class="me-2"></fa-icon>
+        <span jhiTranslate="login.requestAccess">Solicita acceso</span>
+      </a>
+
+      <div class="form-footer">
+        <div class="form-language">
+          <fa-icon icon="globe" class="me-2"></fa-icon>
+          <select (change)="cambiarIdioma($any($event.target).value)" [value]="idiomaActual">
+            <option value="es">🇪🇸 Español</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+        </div>
+        <div class="form-copyright">© 2026 MELIT Technologies, S.L.</div>
+      </div>
     </div>
-
-    <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-center align-items-center">
-      <fa-icon icon="globe" class="text-muted me-2 small"></fa-icon>
-      <span class="text-muted small me-2" jhiTranslate="global.menu.language">Idioma:</span>
-
-      <select
-        class="form-select form-select-sm border-0 bg-transparent text-secondary shadow-none w-auto py-0 fw-semibold"
-        style="outline: none; cursor: pointer"
-        (change)="cambiarIdioma($any($event.target).value)"
-        [value]="idiomaActual"
-      >
-        <option value="es">🇪🇸 Español</option>
-        <option value="en">🇬🇧 English</option>
-      </select>
-    </div>
-  </div>
+  </section>
 </div>

@@ -1,5 +1,4 @@
 <div class="calendario-container">
-  <!-- HERO HEADER con gradiente y leyenda interactiva (solo alumnos) -->
   <div class="calendario-hero">
     <div class="calendario-hero-content">
       <div class="calendario-titulo">
@@ -13,7 +12,6 @@
       </div>
 
       @if (esAlumno()) {
-        <!-- Leyenda como filtros: pulsa un chip para ver solo ese tipo -->
         <div class="calendario-leyenda">
           <button type="button" class="chip chip-todas" [class.activo]="filtroActivo() === 'TODAS'" (click)="aplicarFiltro('TODAS')">
             <span class="punto"></span>
