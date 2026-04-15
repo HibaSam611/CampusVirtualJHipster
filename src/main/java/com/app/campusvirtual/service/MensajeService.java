@@ -1,7 +1,11 @@
 package com.app.campusvirtual.service;
 
+import com.app.campusvirtual.domain.Chat;
 import com.app.campusvirtual.domain.Mensaje;
+import com.app.campusvirtual.domain.User;
+import com.app.campusvirtual.repository.ChatRepository;
 import com.app.campusvirtual.repository.MensajeRepository;
+import com.app.campusvirtual.repository.UserRepository;
 import com.app.campusvirtual.service.dto.MensajeDTO;
 import com.app.campusvirtual.service.mapper.MensajeMapper;
 import java.util.Optional;
@@ -9,12 +13,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessageSendingOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Service Implementation for managing {@link com.app.campusvirtual.domain.Mensaje}.
- */
 @Service
 @Transactional
 public class MensajeService {
@@ -22,44 +24,70 @@ public class MensajeService {
     private static final Logger LOG = LoggerFactory.getLogger(MensajeService.class);
 
     private final MensajeRepository mensajeRepository;
-
     private final MensajeMapper mensajeMapper;
 
-    public MensajeService(MensajeRepository mensajeRepository, MensajeMapper mensajeMapper) {
+    private final ChatRepository chatRepository;
+    private final UserRepository userRepository;
+    private final SimpMessageSendingOperations messagingTemplate;
+
+    public MensajeService(
+        MensajeRepository mensajeRepository,
+        MensajeMapper mensajeMapper,
+        ChatRepository chatRepository,
+        UserRepository userRepository,
+        SimpMessageSendingOperations messagingTemplate
+    ) {
         this.mensajeRepository = mensajeRepository;
         this.mensajeMapper = mensajeMapper;
+        this.chatRepository = chatRepository;
+        this.userRepository = userRepository;
+        this.messagingTemplate = messagingTemplate;
     }
 
-    /**
-     * Marcar como leídos los mensajes de un chat que no pertenecen al usuario actual.
-     *
-     * @param chatId el ID del chat.
-     * @param currentUserLogin el login del usuario que está leyendo.
-     */
     public void marcarComoLeidos(Long chatId, String currentUserLogin) {
         LOG.debug("Request to mark messages as read for chat : {}", chatId);
         mensajeRepository.marcarMensajesComoLeidos(chatId, currentUserLogin);
     }
 
-    /**
-     * Save a mensaje.
-     *
-     * @param mensajeDTO the entity to save.
-     * @return the persisted entity.
-     */
     public MensajeDTO save(MensajeDTO mensajeDTO) {
         LOG.debug("Request to save Mensaje : {}", mensajeDTO);
         Mensaje mensaje = mensajeMapper.toEntity(mensajeDTO);
+
+        if (mensajeDTO.getChat() != null && mensajeDTO.getChat().getId() != null) {
+            chatRepository.findById(mensajeDTO.getChat().getId()).ifPresent(mensaje::setChat);
+        }
+        if (mensajeDTO.getCreador() != null && mensajeDTO.getCreador().getId() != null) {
+            userRepository.findById(mensajeDTO.getCreador().getId()).ifPresent(mensaje::setCreador);
+        }
+
         mensaje = mensajeRepository.save(mensaje);
+
+        if (mensaje.getChat() != null) {
+            String creadorLogin = mensaje.getCreador() != null ? mensaje.getCreador().getLogin() : "";
+
+            // Avisamos a todos los usuarios invitados a la sala
+            if (mensaje.getChat().getUsuarioses() != null) {
+                mensaje
+                    .getChat()
+                    .getUsuarioses()
+                    .forEach(u -> {
+                        if (!u.getLogin().equals(creadorLogin)) {
+                            messagingTemplate.convertAndSend("/topic/notifications/" + u.getLogin(), "NUEVO_MENSAJE");
+                        }
+                    });
+            }
+            // Avisamos también al administrador de la sala
+            if (mensaje.getChat().getAdmin() != null) {
+                String adminLogin = mensaje.getChat().getAdmin().getLogin();
+                if (!adminLogin.equals(creadorLogin)) {
+                    messagingTemplate.convertAndSend("/topic/notifications/" + adminLogin, "NUEVO_MENSAJE");
+                }
+            }
+        }
+
         return mensajeMapper.toDto(mensaje);
     }
 
-    /**
-     * Update a mensaje.
-     *
-     * @param mensajeDTO the entity to save.
-     * @return the persisted entity.
-     */
     public MensajeDTO update(MensajeDTO mensajeDTO) {
         LOG.debug("Request to update Mensaje : {}", mensajeDTO);
         Mensaje mensaje = mensajeMapper.toEntity(mensajeDTO);
@@ -67,12 +95,6 @@ public class MensajeService {
         return mensajeMapper.toDto(mensaje);
     }
 
-    /**
-     * Partially update a mensaje.
-     *
-     * @param mensajeDTO the entity to update partially.
-     * @return the persisted entity.
-     */
     public Optional<MensajeDTO> partialUpdate(MensajeDTO mensajeDTO) {
         LOG.debug("Request to partially update Mensaje : {}", mensajeDTO);
 
@@ -80,39 +102,22 @@ public class MensajeService {
             .findById(mensajeDTO.getId())
             .map(existingMensaje -> {
                 mensajeMapper.partialUpdate(existingMensaje, mensajeDTO);
-
                 return existingMensaje;
             })
             .map(mensajeRepository::save)
             .map(mensajeMapper::toDto);
     }
 
-    /**
-     * Get all the mensajes with eager load of many-to-many relationships.
-     *
-     * @return the list of entities.
-     */
     public Page<MensajeDTO> findAllWithEagerRelationships(Pageable pageable) {
         return mensajeRepository.findAllWithEagerRelationships(pageable).map(mensajeMapper::toDto);
     }
 
-    /**
-     * Get one mensaje by id.
-     *
-     * @param id the id of the entity.
-     * @return the entity.
-     */
     @Transactional(readOnly = true)
     public Optional<MensajeDTO> findOne(Long id) {
         LOG.debug("Request to get Mensaje : {}", id);
         return mensajeRepository.findOneWithEagerRelationships(id).map(mensajeMapper::toDto);
     }
 
-    /**
-     * Delete the mensaje by id.
-     *
-     * @param id the id of the entity.
-     */
     public void delete(Long id) {
         LOG.debug("Request to delete Mensaje : {}", id);
         mensajeRepository.deleteById(id);

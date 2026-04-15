@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, OnDestroy, effect } from '@angular/core';
+import { Component, inject, input, signal, OnDestroy, effect, ViewChild, ElementRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
@@ -13,10 +13,17 @@ import { HttpResponse } from '@angular/common/http';
 import dayjs from 'dayjs/esm';
 import { AlertService } from 'app/core/util/alert.service';
 import { faCheck, faCheckDouble, faPaperPlane, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+import { Subscription } from 'rxjs';
+import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
+import { ChatDeleteDialog } from '../delete/chat-delete-dialog';
+import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
+import { filter, tap } from 'rxjs';
 
 @Component({
   selector: 'jhi-chat-detail',
   templateUrl: './chat-detail.html',
+  styleUrl: './chat-detail.scss',
   standalone: true,
   imports: [RouterLink, FontAwesomeModule, FormatMediumDatetimePipe, FormsModule, CommonModule],
 })
@@ -25,16 +32,22 @@ export class ChatDetail implements OnDestroy {
   mensajes = signal<IMensaje[]>([]);
   nuevoMensajeTexto = signal<string>('');
 
+  @ViewChild('scrollMe') private myScrollContainer!: ElementRef;
+
   // Iconos
   faCheck = faCheck;
   faCheckDouble = faCheckDouble;
   faPaperPlane = faPaperPlane;
   faChevronLeft = faChevronLeft;
+  faTrash = faTrash;
 
   protected mensajeService = inject(MensajeService);
   protected chatService = inject(ChatService);
   protected accountService = inject(AccountService);
   protected alertService = inject(AlertService);
+  protected modalService = inject(NgbModal);
+
+  private wsSubscription?: Subscription;
 
   constructor() {
     effect(() => {
@@ -42,7 +55,6 @@ export class ChatDetail implements OnDestroy {
       if (chatActual?.id) {
         this.loadMensajes(chatActual.id);
         this.setupWebsocket(chatActual.id);
-        // MARCAMOS COMO LEÍDOS AL ENTRAR AL CHAT
         this.marcarMisMensajesComoLeidos(chatActual.id);
       }
     });
@@ -53,26 +65,50 @@ export class ChatDetail implements OnDestroy {
     if (chatActual?.id) {
       this.chatService.unsubscribeFromChat(chatActual.id);
     }
+    if (this.wsSubscription) {
+      this.wsSubscription.unsubscribe();
+    }
+  }
+
+  // 🔥 MAGIA 1: Bajar el scroll dándole tiempo a Angular a pintar el HTML
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      try {
+        if (this.myScrollContainer) {
+          this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
+        }
+      } catch (err) {}
+    }, 100);
   }
 
   loadMensajes(chatId: number): void {
     this.mensajeService.query({ 'chatId.equals': chatId, sort: ['fechaEnvio,asc'] }).subscribe({
       next: (res: HttpResponse<IMensaje[]>) => {
         this.mensajes.set(res.body ?? []);
+        this.scrollToBottom(); // Bajamos al entrar
       },
     });
   }
 
-  /**
-   * Llama al backend para marcar los mensajes recibidos como leídos
-   */
   marcarMisMensajesComoLeidos(chatId: number): void {
     this.mensajeService.marcarComoLeidos(chatId).subscribe({
       next: () => {
-        // Actualizamos el estado visual localmente para no esperar a recargar
         this.mensajes.update(list =>
           list.map(m => (m.creador?.login !== this.accountService.account()?.login ? { ...m, leido: true } : m)),
         );
+
+        // 🔥 MAGIA 2: PING FANTASMA.
+        // Avisamos a la otra pantalla (si está abierta) de que hemos entrado a leer
+        const account = this.accountService.account();
+        if (account) {
+          const pingSilencioso: any = {
+            id: -1,
+            contenido: '[PING_LEIDO]',
+            chat: { id: chatId },
+            creador: { login: account.login },
+          };
+          this.chatService.sendMessage(chatId, pingSilencioso);
+        }
       },
       error: err => console.error('Error al marcar como leídos:', err),
     });
@@ -80,24 +116,47 @@ export class ChatDetail implements OnDestroy {
 
   setupWebsocket(chatId: number): void {
     this.chatService.subscribeToChat(chatId);
-    this.chatService.onNewMessage().subscribe((msg: IMensaje) => {
-      // Si recibo un mensaje de otra persona estando dentro del chat, lo marco como leído
+
+    if (this.wsSubscription) {
+      this.wsSubscription.unsubscribe();
+    }
+
+    this.wsSubscription = this.chatService.onNewMessage().subscribe((data: any) => {
+      let msg: IMensaje;
+      if (Array.isArray(data)) {
+        msg = data[data.length - 1];
+      } else {
+        msg = data;
+      }
+
+      if (!msg) return;
+
+      // 🔥 INTERCEPTAMOS EL PING FANTASMA
+      if (msg.contenido === '[PING_LEIDO]') {
+        // Si el que envía el ping NO soy yo, significa que el otro acaba de entrar
+        if (msg.creador?.login !== this.accountService.account()?.login) {
+          this.mensajes.update(list => list.map(m => ({ ...m, leido: true }))); // Todo azul
+        }
+        return; // MATA EL MENSAJE AQUÍ. Así no se imprime en pantalla.
+      }
+
+      if (msg.fechaEnvio) {
+        msg.fechaEnvio = dayjs(msg.fechaEnvio);
+      }
+
       if (msg.creador?.login !== this.accountService.account()?.login) {
         this.marcarMisMensajesComoLeidos(chatId);
+        this.mensajes.update(list => list.map(m => ({ ...m, leido: true })));
       }
 
       this.mensajes.update(list => {
-        const index = list.findIndex(m => !m.id && m.contenido === msg.contenido && m.creador?.login === msg.creador?.login);
-        if (index !== -1) {
-          const newList = [...list];
-          newList[index] = msg;
-          return newList;
+        if (msg.id && list.some(m => m.id === msg.id)) {
+          return list;
         }
-        if (!list.some(m => m.id === msg.id)) {
-          return [...list, msg];
-        }
-        return list;
+        return [...list, msg];
       });
+
+      this.scrollToBottom(); // Bajamos el scroll al recibir un mensaje
     });
   }
 
@@ -112,9 +171,11 @@ export class ChatDetail implements OnDestroy {
         id: null,
         contenido,
         fechaEnvio: dayjs(),
-        leido: false, // Por defecto sale con un solo tick (gris)
+        leido: false,
         chat: { id: chatRef.id },
         creador: { id: userId, login: account.login },
+        autor: { id: userId, login: account.login },
+        user: { id: userId, login: account.login },
       };
 
       this.nuevoMensajeTexto.set('');
@@ -124,33 +185,22 @@ export class ChatDetail implements OnDestroy {
           this.alertService.clear();
           this.mensajes.update(list => [...list, mensajeGuardado]);
           this.chatService.sendMessage(chatRef.id, mensajeGuardado);
+          this.scrollToBottom(); // Bajamos el scroll al enviar
         },
-        error(err) {
-          console.error('Error al enviar:', err);
-        },
+        error: err => console.error('Error enviando mensaje', err),
       });
     }
   }
+
   obtenerNombreChat(): string {
     const chatActual = this.chat();
     if (!chatActual) return 'Cargando...';
-
-    // Si tiene curso, mostramos el nombre del chat/curso
-    if (chatActual.curso) {
-      return chatActual.nombre ?? chatActual.curso.nombre ?? 'Foro';
-    }
-
+    if (chatActual.curso) return chatActual.nombre ?? chatActual.curso.nombre ?? 'Foro';
     const myLogin = this.accountService.account()?.login;
-
-    // Caso 1: Yo creé el chat (soy el admin)
     if (chatActual.admin?.login === myLogin) {
-      // Buscamos en la lista de usuarios al que NO soy yo
       const interlocutor = chatActual.usuarioses?.find(u => u.login !== myLogin);
       return interlocutor?.login ?? 'Usuario';
     }
-
-    // Caso 2: Alguien me invitó (yo no soy el admin)
-    // El nombre que quiero ver es el de la persona que me invitó
     return chatActual.admin?.login ?? 'Usuario';
   }
 

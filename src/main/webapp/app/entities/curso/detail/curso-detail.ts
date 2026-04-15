@@ -173,6 +173,19 @@ export class CursoDetail {
       error: () => this.hilosBruto.set([]),
     });
   }
+  borrarForo(id: number): void {
+    if (confirm('¿Estás seguro de que quieres eliminar este debate permanentemente? Se perderán todos sus mensajes.')) {
+      this.chatService.delete(id).subscribe({
+        next: () => {
+          const currentCurso = this.curso();
+          if (currentCurso?.id) {
+            this.loadForo(currentCurso.id);
+          }
+        },
+        error: () => alert('Hubo un error al eliminar el debate.'),
+      });
+    }
+  }
 
   borrarAnuncio(id: number): void {
     if (confirm('¿Estás seguro de que quieres eliminar este anuncio permanentemente?')) {
