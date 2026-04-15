@@ -48,6 +48,10 @@ public class Curso implements Serializable {
     @Column(name = "fecha_creacion", nullable = false)
     private Instant fechaCreacion;
 
+    @Size(max = 500)
+    @Column(name = "ruta_imagen", length = 500)
+    private String rutaImagen;
+
     @ManyToOne(optional = false)
     @NotNull
     private User profesor;
@@ -145,6 +149,19 @@ public class Curso implements Serializable {
 
     public void setFechaCreacion(Instant fechaCreacion) {
         this.fechaCreacion = fechaCreacion;
+    }
+
+    public String getRutaImagen() {
+        return this.rutaImagen;
+    }
+
+    public Curso rutaImagen(String rutaImagen) {
+        this.setRutaImagen(rutaImagen);
+        return this;
+    }
+
+    public void setRutaImagen(String rutaImagen) {
+        this.rutaImagen = rutaImagen;
     }
 
     public User getProfesor() {

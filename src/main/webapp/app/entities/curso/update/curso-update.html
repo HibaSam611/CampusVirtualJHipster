@@ -72,6 +72,58 @@
             </div>
           </div>
 
+          <div class="col-12">
+            <div class="info-group border rounded-3 p-3 bg-light-subtle">
+              <label class="text-muted small fw-bold text-uppercase d-block mb-2">
+                <fa-icon icon="image" class="me-1 text-primary"></fa-icon> Imagen de portada
+              </label>
+
+              @if (imagenPreviewUrl(); as previewUrl) {
+                <div class="d-flex align-items-center gap-3 mt-2">
+                  <img
+                    [src]="previewUrl"
+                    alt="Portada del curso"
+                    style="width: 160px; height: 90px; object-fit: cover; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12)"
+                  />
+                  <div class="d-flex flex-column gap-2">
+                    <label class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold mb-0" style="cursor: pointer">
+                      <fa-icon icon="sync" class="me-1"></fa-icon> Cambiar
+                      <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onImagenSelected($event)" />
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" (click)="quitarImagen()">
+                      <fa-icon icon="times" class="me-1"></fa-icon> Quitar
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <label
+                  class="btn btn-outline-primary rounded-3 w-100 py-4 d-flex flex-column align-items-center justify-content-center mb-0"
+                  style="cursor: pointer; border-style: dashed !important"
+                >
+                  @if (isUploadingImagen()) {
+                    <fa-icon icon="spinner" [animation]="'spin'" class="fs-3 mb-2"></fa-icon>
+                    <span class="fw-semibold">Subiendo imagen…</span>
+                  } @else {
+                    <fa-icon icon="cloud-upload-alt" class="fs-3 mb-2"></fa-icon>
+                    <span class="fw-semibold">Subir imagen de portada</span>
+                    <small class="text-muted mt-1">JPG, PNG o WebP · Máx. 5 MB</small>
+                  }
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                    (change)="onImagenSelected($event)"
+                    [disabled]="isUploadingImagen()"
+                  />
+                </label>
+              }
+
+              @if (imagenError(); as err) {
+                <div class="text-danger mt-2 small fw-semibold"><fa-icon icon="exclamation-triangle" class="me-1"></fa-icon> {{ err }}</div>
+              }
+            </div>
+          </div>
+
           <div class="col-md-6">
             <div class="info-group border rounded-3 p-3 bg-light-subtle">
               <label class="text-muted small fw-bold text-uppercase d-block mb-2">

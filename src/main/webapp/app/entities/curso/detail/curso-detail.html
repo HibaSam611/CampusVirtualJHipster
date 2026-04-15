@@ -34,7 +34,17 @@
           </div>
         }
 
-        <div class="curso-hero mb-5">
+        <div
+          class="curso-hero mb-5"
+          [class.curso-hero-con-imagen]="!!cursoRef.rutaImagen"
+          [style.background-image]="
+            cursoRef.rutaImagen
+              ? 'linear-gradient(135deg, rgba(20, 30, 55, 0.82) 0%, rgba(42, 82, 152, 0.72) 100%), url(api/content/cursos/' +
+                cursoRef.rutaImagen +
+                ')'
+              : null
+          "
+        >
           <div class="hero-content">
             <div class="d-flex justify-content-between align-items-start mb-3">
               <span class="badge" [class.bg-success]="cursoRef.esPublico" [class.bg-secondary]="!cursoRef.esPublico">

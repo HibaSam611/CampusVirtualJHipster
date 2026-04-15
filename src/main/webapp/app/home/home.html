@@ -1,3 +1,4 @@
+<!-- eslint-disable @angular-eslint/template/eqeqeq -->
 <div class="home-wrapper bg-light min-vh-100 pb-5">
   <section class="hero-compact shadow-sm">
     <video class="hero-video" autoplay muted loop playsinline>
@@ -250,11 +251,27 @@
           @if (misCursosAlumno().length > 0) {
             @for (curso of misCursosAlumno(); track curso.id) {
               <div class="col-md-4">
-                <a [routerLink]="['/cursos', curso.id, 'view']" class="card dashboard-card h-100 border-0 shadow-sm text-decoration-none">
-                  <div class="curso-cover bg-gradient-primary rounded-top-4"></div>
-                  <div class="card-body p-4">
-                    <h5 class="fw-bold text-dark mb-1">{{ curso.nombre }}</h5>
-                    <p class="text-muted small mb-0">{{ curso.descripcion || ('home.dashboard.student.noDescription' | translate) }}</p>
+                <a [routerLink]="['/cursos', curso.id, 'view']" class="curso-card-modern text-decoration-none">
+                  <div class="curso-cover-wrapper">
+                    @if (cursoImagenUrl(curso); as imgUrl) {
+                      <img [src]="imgUrl" [alt]="curso.nombre" class="curso-cover-img" />
+                    } @else {
+                      <div class="curso-cover-placeholder" [style.background]="cursoColor(curso)">
+                        <span class="curso-iniciales">{{ cursoIniciales(curso) }}</span>
+                      </div>
+                    }
+                    <div class="curso-cover-overlay"></div>
+                    @if (curso.esPublico) {
+                      <span class="curso-badge curso-badge-publico">🌐 Público</span>
+                    } @else {
+                      <span class="curso-badge curso-badge-privado">🔒 Privado</span>
+                    }
+                  </div>
+                  <div class="curso-card-body">
+                    <h5 class="curso-card-title">{{ curso.nombre }}</h5>
+                    <p class="curso-card-subtitle">
+                      {{ curso.descripcion || ('home.dashboard.student.noDescription' | translate) }}
+                    </p>
                   </div>
                 </a>
               </div>
@@ -361,7 +378,7 @@
                         </div>
                         <span
                           class="badge fs-6 rounded-pill"
-                          [ngClass]="entrega.nota != null && entrega.nota < 5 ? 'bg-danger' : 'bg-success'"
+                          [ngClass]="entrega.nota != null && entrega.nota! < 5 ? 'bg-danger' : 'bg-success'"
                         >
                           {{ entrega.nota }} / 10
                         </span>
@@ -400,16 +417,25 @@
               @if (misCursosProfesor().length > 0) {
                 @for (curso of misCursosProfesor(); track curso.id) {
                   <div class="col-md-6">
-                    <a
-                      [routerLink]="['/cursos', curso.id, 'view']"
-                      class="card dashboard-card h-100 border-0 shadow-sm text-decoration-none"
-                    >
-                      <div class="curso-cover bg-gradient-info rounded-top-4"></div>
-                      <div class="card-body p-4">
-                        <h5 class="fw-bold text-dark mb-1">{{ curso.nombre }}</h5>
-                        <p class="text-muted small mb-0" jhiTranslate="home.dashboard.teacher.manageCourse">
-                          Gestionar temas y materiales →
-                        </p>
+                    <a [routerLink]="['/cursos', curso.id, 'view']" class="curso-card-modern text-decoration-none">
+                      <div class="curso-cover-wrapper">
+                        @if (cursoImagenUrl(curso); as imgUrl) {
+                          <img [src]="imgUrl" [alt]="curso.nombre" class="curso-cover-img" />
+                        } @else {
+                          <div class="curso-cover-placeholder" [style.background]="cursoColor(curso)">
+                            <span class="curso-iniciales">{{ cursoIniciales(curso) }}</span>
+                          </div>
+                        }
+                        <div class="curso-cover-overlay"></div>
+                        @if (curso.esPublico) {
+                          <span class="curso-badge curso-badge-publico">🌐 Público</span>
+                        } @else {
+                          <span class="curso-badge curso-badge-privado">🔒 Privado</span>
+                        }
+                      </div>
+                      <div class="curso-card-body">
+                        <h5 class="curso-card-title">{{ curso.nombre }}</h5>
+                        <p class="curso-card-subtitle" jhiTranslate="home.dashboard.teacher.manageCourse">Gestionar temas y materiales →</p>
                       </div>
                     </a>
                   </div>
