@@ -1,43 +1,72 @@
-<!-- eslint-disable prettier/prettier -->
-<div class="catalogo-container">
-  <jhi-topbar></jhi-topbar>
-  <div class="catalogo-header">
-    <div class="cursos-content"></div>
-    <div>
-      <h2 class="catalogo-title">
-        <fa-icon icon="book" class="text-primary"></fa-icon> <span jhiTranslate="curso.home.title">Catálogo de Cursos</span>
+<div class="catalogo-container container py-4">
+  <nav aria-label="breadcrumb" class="mb-2 mt-3">
+    <ol class="breadcrumb mb-0 bg-transparent px-0">
+      <li class="breadcrumb-item">
+        <a routerLink="/" class="text-decoration-none text-muted opacity-75">
+          <fa-icon icon="home" class="me-1"></fa-icon>
+          <span jhiTranslate="curso.misCursos.breadcrumbInicio">Inicio</span>
+        </a>
+      </li>
+      <li class="breadcrumb-item active fw-medium text-primary" aria-current="page">
+        <span jhiTranslate="curso.home.title">Catálogo de Cursos</span>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="header-section d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+    <div class="title-group">
+      <h2 class="display-6 fw-bold mb-1 text-dark">
+        <fa-icon icon="book" class="text-primary me-2 opacity-75"></fa-icon>
+        <span jhiTranslate="curso.home.title">Catálogo de Cursos</span>
       </h2>
-      <p class="catalogo-subtitle" jhiTranslate="curso.home.subtitle">Explora todos los cursos disponibles</p>
+      <p class="text-muted mb-0 fs-6" jhiTranslate="curso.home.subtitle">Explora todos los cursos disponibles</p>
     </div>
-    <div class="catalogo-actions">
-      <button class="btn btn-fill-light rounded-pill fw-bold shadow-sm px-4" (click)="load()" [disabled]="isLoading()">
+
+    <div class="action-group d-flex gap-2">
+      <button class="btn btn-outline-secondary rounded-pill fw-bold px-4 transition-all" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon>
         <span jhiTranslate="curso.home.refreshListLabel">Refrescar</span>
       </button>
+
       @if (hasAnyAuthority(['ROLE_ADMIN'])) {
-        <button (click)="openNuevoCursoModal()" class="btn btn-fill-success rounded-pill fw-bold px-4 py-2">
-          <fa-icon icon="folder-plus" class="me-2"></fa-icon>
+        <button class="btn btn-primary rounded-pill fw-bold shadow-sm px-4 transition-all" (click)="openNuevoCursoModal()">
+          <fa-icon icon="plus" class="me-2"></fa-icon>
           <span jhiTranslate="home.dashboard.admin.newCourse">Crear Curso</span>
         </button>
       }
     </div>
   </div>
 
+  <div class="row mb-4">
+    <div class="col-md-6 col-lg-5">
+      <div class="search-capsule-container shadow-sm border border-light bg-white d-flex align-items-center">
+        <fa-icon icon="search" class="text-primary ps-4"></fa-icon>
+        <jhi-topbar class="flex-grow-1 buscador-integrado"></jhi-topbar>
+      </div>
+    </div>
+  </div>
+
+  <hr class="opacity-10 mb-4" />
+
   <jhi-alert-error />
   <jhi-alert />
 
   @if (matriculacionExitosa()) {
-    <div class="alerta-exito">
+    <div class="alerta-exito alert alert-success rounded-4 shadow-sm mb-4">
+      <fa-icon icon="check-circle" class="me-2"></fa-icon>
       {{ matriculacionExitosa() }}
     </div>
   }
 
   @if (cursos().length === 0) {
-    <div class="sin-cursos">
-      <span jhiTranslate="curso.home.notFound">No hay cursos disponibles</span>
+    <div class="sin-cursos py-5 text-center">
+      <div class="display-1 text-muted opacity-25 mb-3">
+        <fa-icon icon="frown"></fa-icon>
+      </div>
+      <h4 class="text-muted" jhiTranslate="curso.home.notFound">No hay cursos disponibles</h4>
     </div>
   } @else {
-    <div class="row g-4 mt-3">
+    <div class="row g-4 mt-2">
       @for (curso of cursos(); track trackId(curso)) {
         @if (curso.nombre) {
           <div class="col-md-6 col-lg-4">
@@ -79,11 +108,11 @@
 
                   <div class="curso-meta mt-3 pt-3 border-top border-light">
                     <span class="d-block small text-secondary mb-1">
-                      <fa-icon icon="user" class="me-1"></fa-icon> <strong jhiTranslate="curso.profesor">Profe:</strong>
+                      <fa-icon icon="user" class="me-1"></fa-icon> <strong>Profe:</strong>
                       {{ curso.profesor?.login || ('curso.sinAsignar' | translate) }}
                     </span>
                     <span class="d-block small text-secondary">
-                      <fa-icon icon="calendar-alt" class="me-1"></fa-icon> <strong jhiTranslate="curso.creado">Creado:</strong>
+                      <fa-icon icon="calendar-alt" class="me-1"></fa-icon> <strong>Creado:</strong>
                       {{ curso.fechaCreacion | formatMediumDatetime }}
                     </span>
                   </div>
@@ -97,7 +126,7 @@
                 @if (!hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
                   <button
                     (click)="matricular(curso); $event.stopPropagation()"
-                    class="btn btn-fill-primary w-100 fw-bold rounded-pill shadow-sm"
+                    class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm"
                   >
                     <fa-icon icon="user-plus" class="me-1"></fa-icon>
                     <span jhiTranslate="curso.matricularse">Matricularse</span>
@@ -107,11 +136,11 @@
                 @if (hasAnyAuthority(['ROLE_ADMIN'])) {
                   <button
                     (click)="delete(curso); $event.stopPropagation()"
-                    class="btn btn-fill-danger px-3 py-1 rounded-pill"
-                    style="font-size: 0.85rem"
+                    class="btn btn-light text-danger rounded-circle p-2 border-0 shadow-sm transition-all"
+                    style="width: 38px; height: 38px"
+                    title="Eliminar"
                   >
-                    <fa-icon icon="times" class="me-1"></fa-icon>
-                    <span jhiTranslate="entity.action.delete">Eliminar</span>
+                    <fa-icon icon="trash-alt"></fa-icon>
                   </button>
                 }
               </div>
@@ -121,57 +150,59 @@
       }
     </div>
 
-    <div class="paginacion">
-      <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
-      <ngb-pagination
-        [collectionSize]="totalItems()"
-        [page]="page()"
-        [pageSize]="itemsPerPage()"
-        [maxSize]="5"
-        [rotate]="true"
-        [boundaryLinks]="true"
-        (pageChange)="navigateToPage($event)"
-      />
+    <div class="paginacion mt-5">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 bg-white p-3 rounded-4 shadow-sm border border-light">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+          class="mb-0"
+        />
+      </div>
+    </div>
+  }
+
+  @if (modalAbierto()) {
+    <div class="modal-overlay" (click)="cerrarModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h5 class="modal-titulo">
+            <fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.modal.titulo">Curso Privado</span>
+          </h5>
+          <button class="modal-cerrar" (click)="cerrarModal()"><fa-icon icon="times" /></button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-descripcion">
+            <span jhiTranslate="curso.modal.descripcion">Introduce la contraseña para acceder a</span>
+            <strong>{{ cursoSeleccionado()?.nombre }}</strong>
+          </p>
+          <input
+            type="password"
+            class="modal-input"
+            [placeholder]="'curso.modal.placeholder' | translate"
+            [value]="contrasenaInput()"
+            (input)="contrasenaInput.set($any($event.target).value)"
+            (keyup.enter)="confirmarMatriculaPrivada()"
+          />
+          @if (errorContrasena()) {
+            <p class="modal-error">{{ errorContrasena() }}</p>
+          }
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-fill-light rounded-pill px-4" (click)="cerrarModal()">
+            <span jhiTranslate="entity.action.cancel">Cancelar</span>
+          </button>
+          <button class="btn btn-fill-success rounded-pill px-4" (click)="confirmarMatriculaPrivada()">
+            <fa-icon icon="check" class="me-1"></fa-icon>
+            <span jhiTranslate="curso.modal.confirmar">Confirmar</span>
+          </button>
+        </div>
+      </div>
     </div>
   }
 </div>
-
-<!-- MODAL CONTRASEÑA CURSO PRIVADO -->
-@if (modalAbierto()) {
-  <div class="modal-overlay" (click)="cerrarModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h5 class="modal-titulo">
-          <fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.modal.titulo">Curso Privado</span>
-        </h5>
-        <button class="modal-cerrar" (click)="cerrarModal()"><fa-icon icon="times" /></button>
-      </div>
-      <div class="modal-body">
-        <p class="modal-descripcion">
-          <span jhiTranslate="curso.modal.descripcion">Introduce la contraseña para acceder a</span>
-          <strong>{{ cursoSeleccionado()?.nombre }}</strong>
-        </p>
-        <input
-          type="password"
-          class="modal-input"
-          [placeholder]="'curso.modal.placeholder' | translate"
-          [value]="contrasenaInput()"
-          (input)="contrasenaInput.set($any($event.target).value)"
-          (keyup.enter)="confirmarMatriculaPrivada()"
-        />
-        @if (errorContrasena()) {
-          <p class="modal-error">{{ errorContrasena() }}</p>
-        }
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-fill-light rounded-pill px-4" (click)="cerrarModal()">
-          <span jhiTranslate="entity.action.cancel">Cancelar</span>
-        </button>
-        <button class="btn btn-fill-success rounded-pill px-4" (click)="confirmarMatriculaPrivada()">
-          <fa-icon icon="check" class="me-1"></fa-icon>
-          <span jhiTranslate="curso.modal.confirmar">Confirmar</span>
-        </button>
-      </div>
-    </div>
-  </div>
-}
