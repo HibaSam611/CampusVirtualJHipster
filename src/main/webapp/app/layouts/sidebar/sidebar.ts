@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
+/* eslint-disable @typescript-eslint/member-ordering */
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -21,6 +23,8 @@ import {
   faCheck,
   faUser,
   faPowerOff,
+  faMoon,
+  faSun,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { LoginService } from 'app/login/login.service';
@@ -32,6 +36,7 @@ import FindLanguageFromKeyPipe from '../../shared/language/find-language-from-ke
 import { NgbDropdown, NgbDropdownMenu, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { StateStorageService } from 'app/core/auth/state-storage.service';
 import { NotificacionService } from 'app/core/util/notificacion.service';
+import { ThemeService } from 'app/core/util/theme.service';
 import { Subscription } from 'rxjs'; // <-- Esto es necesario para el langChangeSubscription
 
 @Component({
@@ -66,6 +71,7 @@ export default class SidebarComponent implements OnInit, OnDestroy {
   private translateService = inject(TranslateService);
   private stateStorageService = inject(StateStorageService);
   public notificacionService = inject(NotificacionService);
+  public themeService = inject(ThemeService);
 
   private library = inject(FaIconLibrary);
 
@@ -88,6 +94,8 @@ export default class SidebarComponent implements OnInit, OnDestroy {
       faCheck,
       faUser,
       faPowerOff,
+      faMoon,
+      faSun,
     );
   }
 
@@ -127,6 +135,10 @@ export default class SidebarComponent implements OnInit, OnDestroy {
 
   toggleProfileMenu(): void {
     this.isProfileMenuOpen = !this.isProfileMenuOpen;
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggle();
   }
 
   logout(): void {

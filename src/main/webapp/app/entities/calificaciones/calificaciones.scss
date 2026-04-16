@@ -1,44 +1,683 @@
-.card-curso {
-  transition: all 0.3s ease;
+/* ============================================================================
+   CALIFICACIONES — diseño moderno con modo claro/oscuro
+   ============================================================================ */
+
+:host {
+  display: block;
+  --cali-bg-card: #ffffff;
+  --cali-bg-soft: #f8f9fa;
+  --cali-border: #e9ecef;
+  --cali-text: #1e2124;
+  --cali-text-muted: #6c757d;
+  --cali-primary: #0d6efd;
+  --cali-primary-soft: rgba(13, 110, 253, 0.08);
+  --cali-success: #16a34a;
+  --cali-success-soft: rgba(22, 163, 74, 0.12);
+  --cali-danger: #dc2626;
+  --cali-danger-soft: rgba(220, 38, 38, 0.12);
+  --cali-warn: #f59e0b;
+  --cali-warn-soft: rgba(245, 158, 11, 0.15);
+  --cali-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  --cali-shadow-hover: 0 14px 32px rgba(15, 23, 42, 0.12);
+}
+
+:host-context(html.melit-dark) {
+  --cali-bg-card: #1e1f24;
+  --cali-bg-soft: #26282f;
+  --cali-border: #2c2e35;
+  --cali-text: #e6e7ea;
+  --cali-text-muted: #9ba1a9;
+  --cali-primary-soft: rgba(13, 110, 253, 0.18);
+  --cali-success-soft: rgba(22, 163, 74, 0.22);
+  --cali-danger-soft: rgba(220, 38, 38, 0.22);
+  --cali-warn-soft: rgba(245, 158, 11, 0.22);
+  --cali-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --cali-shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.6);
+}
+
+.cali-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: var(--cali-text);
+}
+
+/* ---------------- HEADER ---------------- */
+.cali-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.cali-icon-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0d6efd 0%, #4834d4 100%);
+  color: #fff;
+  font-size: 1.3rem;
+  box-shadow: 0 6px 18px rgba(13, 110, 253, 0.35);
+  flex-shrink: 0;
+}
+
+.cali-back-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--cali-border);
+  background: var(--cali-bg-card);
+  color: var(--cali-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
 
   &:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
-    border-color: var(--bs-primary) !important;
+    background: var(--cali-primary-soft);
+    border-color: var(--cali-primary);
+    color: var(--cali-primary);
+    transform: translateX(-2px);
   }
 }
 
-.bg-success-light {
-  background-color: rgba(40, 167, 69, 0.1);
-  color: #28a745;
+.cali-titles {
+  flex: 1;
+  min-width: 0;
 }
 
-.bg-danger-light {
-  background-color: rgba(220, 53, 69, 0.1);
-  color: #dc3545;
+.cali-eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cali-text-muted);
 }
 
-.btn-white {
-  background-color: white;
+.cali-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--cali-text);
+  line-height: 1.15;
+}
+
+/* ---------------- EMPTY ---------------- */
+.cali-empty {
+  background: var(--cali-bg-card);
+  border: 1px dashed var(--cali-border);
+  border-radius: 18px;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  color: var(--cali-text-muted);
+
+  fa-icon {
+    font-size: 3rem;
+    color: var(--cali-primary);
+    opacity: 0.55;
+    display: block;
+    margin-bottom: 1rem;
+  }
+  h4 {
+    color: var(--cali-text);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  p {
+    margin: 0;
+  }
+}
+
+/* ==========  VISTA CURSOS  ========== */
+.cali-cursos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.cali-curso-card {
+  --card-accent: #0d6efd;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--cali-bg-card);
+  border: 1px solid var(--cali-border);
+  border-radius: 16px;
+  text-align: left;
+  color: var(--cali-text);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--cali-shadow);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--card-accent) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--cali-shadow-hover);
+    border-color: var(--card-accent);
+
+    &::before {
+      opacity: 0.07;
+    }
+    .cali-curso-arrow {
+      transform: translateX(4px);
+      color: var(--card-accent);
+    }
+    .cali-curso-icon {
+      transform: scale(1.06) rotate(-4deg);
+    }
+  }
+}
+
+.cali-curso-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--card-accent) 0%, #4834d4 100%);
+  color: #fff;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+  box-shadow: 0 4px 14px rgba(13, 110, 253, 0.3);
+}
+
+.cali-curso-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cali-curso-name {
+  margin: 0 0 0.15rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cali-text);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cali-curso-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--cali-text-muted);
+}
+
+.cali-curso-arrow {
+  color: var(--cali-text-muted);
+  font-size: 1rem;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+/* ==========  VISTA ALUMNOS  ========== */
+.cali-alumnos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+
+.cali-alumno-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--cali-bg-card);
+  border: 1px solid var(--cali-border);
+  border-radius: 16px;
+  box-shadow: var(--cali-shadow);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--cali-text-muted);
+    transition: background 0.25s ease;
+  }
+  &.aprobado::before {
+    background: linear-gradient(180deg, var(--cali-success), #10b981);
+  }
+  &.suspenso::before {
+    background: linear-gradient(180deg, var(--cali-danger), #f43f5e);
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--cali-shadow-hover);
+  }
+}
+
+.cali-alumno-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d6efd 0%, #4834d4 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(13, 110, 253, 0.35);
+}
+
+.cali-alumno-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cali-alumno-nombre {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cali-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cali-alumno-meta {
+  font-size: 0.78rem;
+  color: var(--cali-text-muted);
+  display: inline-flex;
+  align-items: center;
+
+  .cali-alumno-card.aprobado & {
+    color: var(--cali-success);
+  }
+  .cali-alumno-card.suspenso & {
+    color: var(--cali-danger);
+  }
+}
+
+.cali-alumno-nota {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  line-height: 1;
+
+  .cali-alumno-card.aprobado & {
+    background: var(--cali-success-soft);
+    color: var(--cali-success);
+  }
+  .cali-alumno-card.suspenso & {
+    background: var(--cali-danger-soft);
+    color: var(--cali-danger);
+  }
+
+  .nota-val {
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .nota-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+}
+
+/* Botón "Ver" reutilizable */
+.cali-btn-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--cali-primary);
+  color: #fff;
   border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+
   &:hover {
-    background-color: #f8f9fa;
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(13, 110, 253, 0.35);
+    color: #fff;
   }
 }
 
-table tr {
-  transition: background-color 0.2s;
+/* ==========  VISTA NOTAS — hero + stats + lista  ========== */
+.cali-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 1.25rem 1.5rem;
+  align-items: center;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #0d6efd 0%, #4834d4 100%);
+  color: #fff;
+  box-shadow: 0 18px 40px rgba(13, 110, 253, 0.25);
+  position: relative;
+  overflow: hidden;
+
+  &.aprobado {
+    background: linear-gradient(135deg, #10b981 0%, #0d6efd 100%);
+    box-shadow: 0 18px 40px rgba(16, 185, 129, 0.3);
+  }
+  &.suspenso {
+    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);
+    box-shadow: 0 18px 40px rgba(239, 68, 68, 0.3);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -10%;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 65%);
+    pointer-events: none;
+  }
 }
 
-.fw-black {
-  font-weight: 900;
+.cali-hero-ring {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  grid-row: 1 / span 2;
 }
-.list-group-item {
-  border-left: 0;
-  border-right: 0;
+
+.cali-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+
+  .ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 10;
+  }
+  .ring-fg {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+  }
 }
-.list-group-item:first-child {
-  border-top: 0;
+
+.cali-ring-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+
+  .cali-ring-val {
+    font-size: 2.3rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+  .cali-ring-max {
+    font-size: 0.8rem;
+    opacity: 0.75;
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+}
+
+.cali-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.cali-hero-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  opacity: 0.85;
+}
+
+.cali-hero-label {
+  margin: 0.3rem 0 0.4rem;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cali-hero-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.88;
+}
+
+.cali-hero-stats {
+  grid-column: 2;
+  display: flex;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cali-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(6px);
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  flex: 1;
+  min-width: 110px;
+}
+
+.cali-stat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.9);
+
+  &.ok {
+    color: #16a34a;
+  }
+  &.ko {
+    color: #dc2626;
+  }
+  &.wait {
+    color: #f59e0b;
+  }
+}
+
+.cali-stat-body {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  color: #fff;
+
+  strong {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  small {
+    font-size: 0.7rem;
+    opacity: 0.8;
+    letter-spacing: 0.04em;
+  }
+}
+
+.cali-subheader {
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cali-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cali-tareas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.cali-tarea-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--cali-bg-card);
+  border: 1px solid var(--cali-border);
+  border-radius: 14px;
+  box-shadow: var(--cali-shadow);
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateX(3px);
+    box-shadow: var(--cali-shadow-hover);
+  }
+}
+
+.cali-tarea-status {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+
+  .aprobada & {
+    background: var(--cali-success-soft);
+    color: var(--cali-success);
+  }
+  .suspensa & {
+    background: var(--cali-danger-soft);
+    color: var(--cali-danger);
+  }
+  .pendiente & {
+    background: var(--cali-warn-soft);
+    color: var(--cali-warn);
+  }
+}
+
+.cali-tarea-info {
+  min-width: 0;
+}
+
+.cali-tarea-titulo {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--cali-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cali-tarea-estado {
+  font-size: 0.76rem;
+  color: var(--cali-text-muted);
+  text-transform: capitalize;
+}
+
+.cali-tarea-nota {
+  min-width: 60px;
+  text-align: center;
+
+  .cali-tarea-val {
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+
+    .cali-tarea-row.aprobada & {
+      color: var(--cali-success);
+    }
+    .cali-tarea-row.suspensa & {
+      color: var(--cali-danger);
+    }
+  }
+  .pendiente-dash {
+    font-size: 1.3rem;
+    color: var(--cali-warn);
+    font-weight: 700;
+  }
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 720px) {
+  .cali-page {
+    padding: 1rem;
+  }
+  .cali-title {
+    font-size: 1.4rem;
+  }
+  .cali-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .cali-hero-ring {
+    grid-row: auto;
+    margin: 0 auto;
+  }
+  .cali-hero-stats {
+    grid-column: 1;
+    flex-wrap: wrap;
+  }
+  .cali-stat {
+    min-width: 0;
+    flex: 1 1 calc(33% - 0.5rem);
+  }
+  .cali-tarea-row {
+    grid-template-columns: auto 1fr auto;
+    .cali-tarea-action {
+      grid-column: 1 / -1;
+      justify-self: end;
+    }
+  }
 }
