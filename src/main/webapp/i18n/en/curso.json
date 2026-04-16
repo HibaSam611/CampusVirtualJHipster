@@ -2,7 +2,7 @@
   "curso": {
     "nombre": "Course Name",
     "descripcion": "Description",
-    "profesor": "Lead Teacher",
+    "profesor": "Lead Professor",
     "contrasenaAcceso": "Access Password",
     "modal": {
       "title": {
@@ -11,11 +11,11 @@
       },
       "delete": {
         "title": "Delete Course",
-        "question": "Are you absolutely sure you want to delete the course?",
-        "warning": "This action cannot be undone. All data, topics and enrolled students will be lost forever.",
+        "question": "Are you absolutely sure you want to delete the course",
+        "warning": "This action cannot be undone. All data, topics, and enrolled students will be lost forever.",
         "action": "Yes, delete course"
       },
-      "subtitle": "Configure the content and enrolled students.",
+      "subtitle": "Configure content and enrolled students.",
       "access": {
         "title": "Access",
         "public": "Public",
@@ -37,7 +37,7 @@
       },
       "privateaccess": {
         "title": "Restricted Access",
-        "subtitle": "You are not enrolled in this course yet. To view the content and participate in the forum, you must complete your enrollment first.",
+        "subtitle": "You are not enrolled in this course yet. To view the syllabus and participate in the forum, you must enroll first.",
         "button": "View other courses"
       }
     },
@@ -53,13 +53,13 @@
     "privado": "Private",
     "creado": "Created",
     "sinDescripcion": "No description",
-    "sinAsignar": "No teacher",
+    "sinAsignar": "Unassigned",
     "matricularse": "Enroll",
     "misCursos": {
       "breadcrumbInicio": "Home",
       "breadcrumbMisCursos": "My Courses",
       "title": "My Courses",
-      "subtitle": "Explore all courses you are enrolled in"
+      "subtitle": "Explore all the courses you are enrolled in"
     },
     "mensajes": {
       "matriculaExito": "✅ Successfully enrolled in \"{{ curso }}\"",
@@ -74,6 +74,14 @@
       "noDescription": "No description available.",
       "alumnos": "Students:",
       "matriculados": "{{ count }} enrolled",
+      "readOnly": {
+        "title": "Read-Only Mode:",
+        "message": "You are a teacher, but this is not your course. You can view the syllabus and consult the forum, but you cannot make modifications or write in discussions."
+      },
+      "tabs": {
+        "foro": "FORUM (DISCUSSIONS)",
+        "anuncios": "ANNOUNCEMENTS (NOTICES)"
+      },
       "temario": {
         "title": "Course Syllabus",
         "add": "Add Topic",
@@ -84,7 +92,27 @@
         "title": "Discussion Forum",
         "openDebate": "Open Debate",
         "startedBy": "Started by",
-        "empty": "No open debates yet. Be the first to ask!"
+        "empty": "No debates opened yet. Be the first to ask!",
+        "deleteTitle": "Delete debate",
+        "deleteConfirm": "Are you sure you want to permanently delete this debate? All its messages will be lost.",
+        "deleteError": "There was an error deleting the debate."
+      },
+      "anuncios": {
+        "title": "Official Announcements",
+        "new": "New Announcement",
+        "publishedBy": "Published by",
+        "delete": "Delete announcement",
+        "empty": "No official announcements published yet.",
+        "deleteConfirm": "Are you sure you want to permanently delete this announcement?",
+        "deleteError": "There was an error deleting the announcement."
+      },
+      "alumnosModal": {
+        "title": "Enrolled Students",
+        "role": "Enrolled student",
+        "expel": "Expel",
+        "empty": "There are no students enrolled in this course yet.",
+        "expulsarConfirm": "Are you sure you want to expel {{ username }} from the course?",
+        "expulsarError": "Error expelling the student."
       }
     }
   }

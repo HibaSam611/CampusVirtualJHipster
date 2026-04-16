@@ -1,6 +1,14 @@
+jhi-sidebar {
+  display: block;
+  height: 100vh;
+  max-height: 100vh;
+  flex-shrink: 0;
+  z-index: 1050;
+}
+
 .nav-pills .nav-link.active {
-  background-color: #ebf5ff; /* Azul muy clarito */
-  color: #0d6efd !important; /* Azul MELIT */
+  background-color: #ebf5ff;
+  color: #0d6efd !important;
   font-weight: 600;
 }
 
