@@ -80,6 +80,14 @@
       "noDescription": "Sin descripción disponible.",
       "alumnos": "Alumnos:",
       "matriculados": "{{ count }} matriculados",
+      "readOnly": {
+        "title": "Modo de Solo Lectura:",
+        "message": "Eres profesor, pero este no es tu curso. Puedes ver el temario y consultar el foro, pero no puedes realizar modificaciones ni escribir en los debates."
+      },
+      "tabs": {
+        "foro": "FORO (DISCUSIONES)",
+        "anuncios": "ANUNCIOS (AVISOS)"
+      },
       "temario": {
         "title": "Temario del Curso",
         "add": "Añadir Tema",
@@ -90,7 +98,27 @@
         "title": "Foro de Discusión",
         "openDebate": "Abrir Debate",
         "startedBy": "Iniciado por",
-        "empty": "Aún no hay debates abiertos. ¡Sé el primero en preguntar!"
+        "empty": "Aún no hay debates abiertos. ¡Sé el primero en preguntar!",
+        "deleteTitle": "Borrar debate",
+        "deleteConfirm": "¿Estás seguro de que quieres eliminar este debate permanentemente? Se perderán todos sus mensajes.",
+        "deleteError": "Hubo un error al eliminar el debate."
+      },
+      "anuncios": {
+        "title": "Anuncios Oficiales",
+        "new": "Nuevo Anuncio",
+        "publishedBy": "Publicado por",
+        "delete": "Borrar anuncio",
+        "empty": "No hay anuncios oficiales publicados todavía.",
+        "deleteConfirm": "¿Estás seguro de que quieres eliminar este anuncio permanentemente?",
+        "deleteError": "Hubo un error al eliminar el anuncio."
+      },
+      "alumnosModal": {
+        "title": "Alumnos Matriculados",
+        "role": "Alumno matriculado",
+        "expel": "Expulsar",
+        "empty": "Aún no hay ningún alumno matriculado en este curso.",
+        "expulsarConfirm": "¿Estás seguro de que quieres expulsar a {{ username }} del curso?",
+        "expulsarError": "Error al expulsar al alumno."
       }
     }
   }

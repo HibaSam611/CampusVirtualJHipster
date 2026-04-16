@@ -28,8 +28,11 @@
           <div class="alert alert-info shadow-sm rounded-3 d-flex align-items-center mb-4">
             <fa-icon icon="eye" class="fs-4 me-3 text-info"></fa-icon>
             <div>
-              <strong>Modo de Solo Lectura:</strong> Eres profesor, pero este no es tu curso. Puedes ver el temario y consultar el foro,
-              pero no puedes realizar modificaciones ni escribir en los debates.
+              <strong jhiTranslate="curso.detail.readOnly.title">Modo de Solo Lectura:</strong>
+              <span jhiTranslate="curso.detail.readOnly.message"
+                >Eres profesor, pero este no es tu curso. Puedes ver el temario y consultar el foro, pero no puedes realizar modificaciones
+                ni escribir en los debates.</span
+              >
             </div>
           </div>
         }
@@ -127,7 +130,13 @@
                   style="cursor: pointer; text-decoration: none; color: inherit"
                 >
                   <div class="tema-info">
-                    <div class="text-primary fw-bold mb-1 small text-uppercase tracking-wide">Tema {{ tema.orden }}</div>
+                    <div
+                      class="text-primary fw-bold mb-1 small text-uppercase tracking-wide"
+                      jhiTranslate="curso.detail.temario.temaNumber"
+                      [translateValues]="{ number: tema.orden }"
+                    >
+                      Tema {{ tema.orden }}
+                    </div>
                     <h5 class="m-0 text-dark fw-semibold">{{ tema.titulo }}</h5>
                   </div>
                   <fa-icon icon="chevron-right" class="text-muted opacity-50 fs-5"></fa-icon>
@@ -146,14 +155,14 @@
                   [ngClass]="activeTab() === 'FORO' ? 'btn-primary' : 'btn-light text-muted border-0'"
                   (click)="activeTab.set('FORO')"
                 >
-                  <fa-icon icon="comments" class="me-2"></fa-icon> FORO (DISCUSIONES)
+                  <fa-icon icon="comments" class="me-2"></fa-icon> <span jhiTranslate="curso.detail.tabs.foro">FORO (DISCUSIONES)</span>
                 </button>
                 <button
                   class="btn flex-fill rounded-pill fw-bold"
                   [ngClass]="activeTab() === 'ANUNCIOS' ? 'btn-primary bg-gradient text-white' : 'btn-light text-muted border-0'"
                   (click)="activeTab.set('ANUNCIOS')"
                 >
-                  <fa-icon icon="bell" class="me-2"></fa-icon> ANUNCIOS (AVISOS)
+                  <fa-icon icon="bell" class="me-2"></fa-icon> <span jhiTranslate="curso.detail.tabs.anuncios">ANUNCIOS (AVISOS)</span>
                 </button>
               </div>
             </div>
@@ -203,7 +212,7 @@
                             <button
                               class="btn btn-sm btn-outline-danger border-0 rounded-circle shadow-none"
                               (click)="$event.stopPropagation(); borrarForo(hilo.id)"
-                              title="Borrar debate"
+                              [title]="'curso.detail.foro.deleteTitle' | translate"
                             >
                               <fa-icon icon="trash-alt"></fa-icon>
                             </button>
@@ -230,7 +239,7 @@
               <div class="d-flex justify-content-between align-items-end border-bottom pb-3 mb-4">
                 <h3 class="fw-bold text-dark mb-0">
                   <fa-icon icon="bullhorn" class="text-primary me-2"></fa-icon>
-                  Anuncios Oficiales
+                  <span jhiTranslate="curso.detail.anuncios.title">Anuncios Oficiales</span>
                 </h3>
 
                 @if (isProfesorOrAdmin) {
@@ -239,7 +248,7 @@
                     [queryParams]="{ cursoId: cursoRef.id, isAviso: true }"
                     class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm"
                   >
-                    <fa-icon icon="plus" class="me-1"></fa-icon> Nuevo Anuncio
+                    <fa-icon icon="plus" class="me-1"></fa-icon> <span jhiTranslate="curso.detail.anuncios.new">Nuevo Anuncio</span>
                   </a>
                 }
               </div>
@@ -259,14 +268,15 @@
                             <button
                               class="btn btn-sm btn-outline-danger border-0 rounded-circle"
                               (click)="borrarAnuncio(anuncio.id)"
-                              title="Borrar anuncio"
+                              [title]="'curso.detail.anuncios.delete' | translate"
                             >
                               <fa-icon icon="trash-alt"></fa-icon>
                             </button>
                           }
                         </div>
                         <p class="text-muted small mb-0 fw-bold">
-                          Publicado por {{ anuncio.admin?.login }} · {{ anuncio.fechaCreacion | formatMediumDatetime }}
+                          <span jhiTranslate="curso.detail.anuncios.publishedBy">Publicado por</span> {{ anuncio.admin?.login }} ·
+                          {{ anuncio.fechaCreacion | formatMediumDatetime }}
                         </p>
                       </div>
                     </div>
@@ -274,7 +284,7 @@
                 } @empty {
                   <div class="text-center p-5 bg-light rounded-4 border border-dashed">
                     <fa-icon icon="bell-slash" class="fs-1 text-muted mb-2"></fa-icon>
-                    <p class="text-muted mb-0">No hay anuncios oficiales publicados todavía.</p>
+                    <p class="text-muted mb-0" jhiTranslate="curso.detail.anuncios.empty">No hay anuncios oficiales publicados todavía.</p>
                   </div>
                 }
               </div>
@@ -301,7 +311,7 @@
   <div class="modal-header bg-light border-bottom-0 pb-0">
     <h5 class="modal-title fw-bold text-dark">
       <fa-icon icon="users" class="text-primary me-2"></fa-icon>
-      Alumnos Matriculados
+      <span jhiTranslate="curso.detail.alumnosModal.title">Alumnos Matriculados</span>
     </h5>
     <button type="button" class="btn-close shadow-none" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
@@ -320,7 +330,7 @@
               </div>
               <div>
                 <h6 class="mb-0 fw-bold text-dark">{{ alumno.login }}</h6>
-                <small class="text-muted">Alumno matriculado</small>
+                <small class="text-muted" jhiTranslate="curso.detail.alumnosModal.role">Alumno matriculado</small>
               </div>
             </div>
 
@@ -329,7 +339,7 @@
                 class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold transition-all hover-shadow"
                 (click)="expulsarAlumno(alumno); modal.close()"
               >
-                <fa-icon icon="trash-alt" class="me-1"></fa-icon> Expulsar
+                <fa-icon icon="trash-alt" class="me-1"></fa-icon> <span jhiTranslate="curso.detail.alumnosModal.expel">Expulsar</span>
               </button>
             }
           </li>
@@ -340,7 +350,9 @@
         <div class="bg-light rounded-circle d-inline-flex p-3 mb-3">
           <fa-icon icon="user-slash" class="fs-2 text-muted"></fa-icon>
         </div>
-        <p class="text-muted fw-medium mb-0">Aún no hay ningún alumno matriculado en este curso.</p>
+        <p class="text-muted fw-medium mb-0" jhiTranslate="curso.detail.alumnosModal.empty">
+          Aún no hay ningún alumno matriculado en este curso.
+        </p>
       </div>
     }
   </div>

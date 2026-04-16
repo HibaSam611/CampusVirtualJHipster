@@ -268,13 +268,16 @@ html {
 }
 
 html.melit-dark {
-  // Paleta base
+  // ── Paleta base ──────────────────────────────────────────────────────
   --melit-bg: #181a1f;
   --melit-bg-elev: #1e1f24;
   --melit-bg-elev-2: #26282f;
+  --melit-bg-elev-3: #2f3139;
   --melit-border: #2c2e35;
+  --melit-border-strong: #3a3d45;
   --melit-text: #e6e7ea;
   --melit-text-muted: #9ba1a9;
+  --melit-text-strong: #ffffff;
 
   color: var(--melit-text);
   background-color: var(--melit-bg);
@@ -283,71 +286,112 @@ html.melit-dark {
     background-color: var(--melit-bg);
     color: var(--melit-text);
   }
+  main {
+    background-color: var(--melit-bg);
+  }
 
-  /* Utilidades de Bootstrap con colores fijos que hay que reinterpretar
-     en modo oscuro. Usamos ":not(.btn)" para no pisar botones. */
-  .bg-white:not(.btn):not(.badge) {
+  // ── Utilidades Bootstrap con colores fijos ──────────────────────────
+  .bg-white:not(.btn):not(.badge),
+  [class*='bg-white'] {
     background-color: var(--melit-bg-elev) !important;
     color: var(--melit-text);
   }
-  .bg-light:not(.btn):not(.badge) {
-    background-color: var(--melit-bg) !important;
+  .bg-light:not(.btn):not(.badge),
+  .bg-light-subtle {
+    background-color: var(--melit-bg-elev-2) !important;
     color: var(--melit-text);
   }
-  .text-dark {
+  .bg-transparent {
+    background-color: transparent !important;
+  }
+
+  .text-dark,
+  .text-body,
+  .text-black {
     color: var(--melit-text) !important;
   }
   .text-muted,
   .text-secondary {
     color: var(--melit-text-muted) !important;
   }
-  .text-body {
-    color: var(--melit-text) !important;
-  }
+
   .border,
   .border-top,
   .border-bottom,
   .border-start,
   .border-end,
-  .border-light {
+  .border-light,
+  .border-dashed {
     border-color: var(--melit-border) !important;
   }
 
-  /* Inputs / controles */
-  .form-control,
-  .form-select {
-    background-color: var(--melit-bg-elev-2);
-    color: var(--melit-text);
+  hr {
     border-color: var(--melit-border);
+    opacity: 0.5;
+  }
+
+  // ── Forms ────────────────────────────────────────────────────────────
+  .form-control,
+  .form-select,
+  textarea,
+  input[type='text'],
+  input[type='email'],
+  input[type='password'],
+  input[type='number'],
+  input[type='search'],
+  input[type='date'],
+  input[type='datetime-local'] {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
 
     &::placeholder {
-      color: var(--melit-text-muted);
+      color: var(--melit-text-muted) !important;
     }
-
     &:focus {
-      background-color: var(--melit-bg-elev-2);
-      color: var(--melit-text);
+      background-color: var(--melit-bg-elev-2) !important;
+      color: var(--melit-text) !important;
+      border-color: #4c8dff !important;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25) !important;
+    }
+    &:disabled,
+    &[readonly] {
+      background-color: var(--melit-bg-elev) !important;
+      color: var(--melit-text-muted) !important;
     }
   }
 
   .input-group-text {
     background-color: var(--melit-bg-elev-2) !important;
-    color: var(--melit-text-muted);
-    border-color: var(--melit-border);
+    color: var(--melit-text-muted) !important;
+    border-color: var(--melit-border) !important;
   }
 
-  /* Cards, listados y dropdowns */
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='datetime-local']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+  }
+
+  // ── Cards / modales / listas / dropdowns ────────────────────────────
   .card,
   .list-group-item,
   .dropdown-menu,
   .modal-content,
   .offcanvas,
-  .toast {
+  .toast,
+  .popover,
+  .breadcrumb {
     background-color: var(--melit-bg-elev) !important;
     color: var(--melit-text);
     border-color: var(--melit-border) !important;
   }
-
+  .card-header,
+  .card-footer {
+    background-color: var(--melit-bg-elev-2) !important;
+    border-color: var(--melit-border) !important;
+    color: var(--melit-text);
+  }
   .list-group-item-action:hover,
   .list-group-item-action:focus,
   .dropdown-item:hover,
@@ -355,139 +399,27 @@ html.melit-dark {
     background-color: var(--melit-bg-elev-2) !important;
     color: var(--melit-text) !important;
   }
+  .breadcrumb-item,
+  .breadcrumb-item.active,
+  .breadcrumb-item + .breadcrumb-item::before {
+    color: var(--melit-text-muted) !important;
+  }
 
-  /* Tablas */
+  // ── Tablas ──────────────────────────────────────────────────────────
   .table {
     --bs-table-bg: transparent;
     --bs-table-color: var(--melit-text);
     --bs-table-border-color: var(--melit-border);
     --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-striped-color: var(--melit-text);
     --bs-table-hover-bg: rgba(255, 255, 255, 0.05);
+    --bs-table-hover-color: var(--melit-text);
     color: var(--melit-text);
   }
-
-  /* Botones suaves y claros → les damos más contraste */
-  .btn-light {
-    background-color: var(--melit-bg-elev-2);
-    border-color: var(--melit-border);
-    color: var(--melit-text);
-
-    &:hover {
-      background-color: var(--melit-border);
-      color: var(--melit-text);
-    }
-  }
-  .btn-outline-secondary {
-    color: var(--melit-text);
-    border-color: var(--melit-border);
-
-    &:hover {
-      background-color: var(--melit-bg-elev-2);
-      color: var(--melit-text);
-      border-color: var(--melit-border);
-    }
-  }
-
-  /* Sombras suaves más visibles sobre fondo oscuro */
-  .shadow-sm {
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.5) !important;
-  }
-  .shadow,
-  .shadow-lg {
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.6) !important;
-  }
-
-  /* Links: sobrescribimos el marrón oscuro que venía por defecto arriba */
-  a:not(.btn):not(.nav-link):not(.dropdown-item):not(.list-group-item) {
-    color: #6ea8fe;
-
-    &:hover {
-      color: #9ec5fe;
-    }
-  }
-
-  /* Layout principal (la <div class="d-flex vh-100 … bg-light">) */
-  main {
-    background-color: var(--melit-bg);
-  }
-
-  /* Home hero: respetamos el overlay oscuro original, no hace falta tocarlo */
-
-  /* Botón de toggle del buscador del topbar (input-group-text bg-white) */
-  .topbar-container .input-group-text,
-  .topbar-container .form-control {
-    background-color: var(--melit-bg-elev-2) !important;
-    border-color: var(--melit-border) !important;
-    color: var(--melit-text);
-  }
-
-  /* Tarjetas de curso personalizadas */
-  .curso-card-modern {
-    background: var(--melit-bg-elev);
-    color: var(--melit-text);
-
-    .curso-card-title {
-      color: var(--melit-text);
-    }
-  }
-  .curso-cover-wrapper {
-    background: var(--melit-bg-elev-2);
-  }
-
-  /* =================================================================
-     Overrides para componentes con colores hardcodeados en su .scss
-     ================================================================= */
-
-  /* --- Tarjetas .curso-card de mis-cursos / otros-cursos --- */
-  .curso-card {
-    background: var(--melit-bg-elev) !important;
-    color: var(--melit-text);
-    border-color: var(--melit-border) !important;
-
-    .curso-card-body,
-    .curso-card-footer {
-      background: transparent !important;
-      color: var(--melit-text);
-    }
-
-    .curso-nombre,
-    .curso-descripcion,
-    h5,
-    p,
-    small,
-    span {
-      color: var(--melit-text);
-    }
-
-    .curso-descripcion,
-    .text-muted {
-      color: var(--melit-text-muted) !important;
-    }
-  }
-
-  /* --- Botón de refrescar (catálogo / mis cursos) --- */
-  .btn-refrescar {
-    background: var(--melit-bg-elev) !important;
-    color: var(--melit-text) !important;
-    border-color: var(--melit-border) !important;
-
-    &:hover:not(:disabled) {
-      background: var(--melit-bg-elev-2) !important;
-      color: var(--melit-text) !important;
-      border-color: var(--melit-text-muted) !important;
-    }
-  }
-
-  .btn-white {
-    background-color: var(--melit-bg-elev) !important;
-    color: var(--melit-text) !important;
-    border-color: var(--melit-border) !important;
-  }
-
-  /* --- Tablas con thead "table-light" (Bootstrap fija color claro) --- */
   .table-light,
   .table > thead.table-light,
   .table > thead.table-light > tr > th,
+  thead.table-light,
   thead.table-light > tr > th {
     --bs-table-bg: var(--melit-bg-elev-2);
     --bs-table-color: var(--melit-text);
@@ -496,43 +428,242 @@ html.melit-dark {
     color: var(--melit-text) !important;
     border-color: var(--melit-border) !important;
   }
+  .table-striped-columns > :not(caption) > tr > :nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: var(--melit-text) !important;
+  }
+  .table > :not(caption) > * > * {
+    background-color: transparent !important;
+    color: var(--melit-text);
+  }
+  .table tbody td,
+  .table tbody th {
+    color: var(--melit-text) !important;
+  }
 
-  /* --- Chat: área de mensajes del foro --- */
+  // ── Botones ─────────────────────────────────────────────────────────
+  .btn-light {
+    background-color: var(--melit-bg-elev-2);
+    border-color: var(--melit-border);
+    color: var(--melit-text);
+    &:hover {
+      background-color: var(--melit-border);
+      color: var(--melit-text);
+    }
+  }
+  .btn-outline-secondary,
+  .btn-outline-primary {
+    color: var(--melit-text);
+    border-color: var(--melit-border-strong);
+    background-color: transparent;
+    &:hover:not(:disabled) {
+      background-color: var(--melit-bg-elev-2);
+      color: var(--melit-text);
+      border-color: var(--melit-text-muted);
+    }
+  }
+  .btn-close {
+    filter: invert(0.9);
+  }
+  .btn-close-white {
+    filter: none;
+  }
+
+  .shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.5) !important;
+  }
+  .shadow,
+  .shadow-lg {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.6) !important;
+  }
+
+  // ── Links ───────────────────────────────────────────────────────────
+  a:not(.btn):not(.nav-link):not(.dropdown-item):not(.list-group-item):not(.breadcrumb-item a) {
+    color: #6ea8fe;
+    &:hover {
+      color: #9ec5fe;
+    }
+  }
+
+  // ── Alerts ──────────────────────────────────────────────────────────
+  .alert-success {
+    background-color: rgba(40, 167, 69, 0.15) !important;
+    color: #8be9a4 !important;
+    border-color: rgba(40, 167, 69, 0.35) !important;
+  }
+  .alert-warning {
+    background-color: rgba(255, 193, 7, 0.15) !important;
+    color: #ffda6a !important;
+    border-color: rgba(255, 193, 7, 0.35) !important;
+  }
+  .alert-danger {
+    background-color: rgba(220, 53, 69, 0.15) !important;
+    color: #ff8a95 !important;
+    border-color: rgba(220, 53, 69, 0.35) !important;
+  }
+  .alert-info {
+    background-color: rgba(13, 110, 253, 0.15) !important;
+    color: #9ec5fe !important;
+    border-color: rgba(13, 110, 253, 0.35) !important;
+  }
+
+  // ══════════════════════════════════════════════════════════════════════
+  // Overrides por COMPONENTE (los que tienen colores hardcodeados)
+  // ══════════════════════════════════════════════════════════════════════
+
+  // ── CATÁLOGO (mis-cursos / otros-cursos / chat list) ────────────────
+  .catalogo-container {
+    background-color: var(--melit-bg);
+  }
+  .catalogo-title {
+    color: var(--melit-text) !important;
+  }
+  .catalogo-subtitle {
+    color: var(--melit-text-muted) !important;
+  }
+  .catalogo-header {
+    border-bottom-color: var(--melit-border) !important;
+  }
+
+  .sin-cursos {
+    background: var(--melit-bg-elev) !important;
+    color: var(--melit-text-muted) !important;
+    border: 1px dashed var(--melit-border);
+  }
+
+  .curso-card {
+    background: var(--melit-bg-elev) !important;
+    color: var(--melit-text);
+    border-color: var(--melit-border) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5) !important;
+
+    .curso-nombre {
+      color: var(--melit-text) !important;
+    }
+    .curso-descripcion {
+      color: var(--melit-text-muted) !important;
+    }
+    .curso-meta,
+    .curso-meta * {
+      color: var(--melit-text-muted) !important;
+    }
+    .curso-card-body,
+    .curso-card-footer {
+      background: transparent !important;
+      color: var(--melit-text);
+    }
+    .curso-card-footer {
+      border-top-color: var(--melit-border) !important;
+    }
+  }
+  .curso-cover-wrapper {
+    background: var(--melit-bg-elev-2) !important;
+  }
+  .curso-card-modern,
+  .curso-card-modern .curso-card-title {
+    background: var(--melit-bg-elev);
+    color: var(--melit-text);
+  }
+
+  // Modal password de curso privado (otros-cursos)
+  .modal-box {
+    background: var(--melit-bg-elev) !important;
+    color: var(--melit-text);
+  }
+  .modal-footer.modal-footer,
+  .modal-footer {
+    background: var(--melit-bg-elev-2) !important;
+    border-top-color: var(--melit-border) !important;
+  }
+  .modal-descripcion {
+    color: var(--melit-text) !important;
+  }
+  .modal-input {
+    background: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+  }
+  .btn-cancelar {
+    background: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border-strong) !important;
+  }
+  .btn-cancelar:hover {
+    background: var(--melit-border) !important;
+    color: var(--melit-text) !important;
+  }
+
+  .btn-refrescar {
+    background: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border-strong) !important;
+    &:hover:not(:disabled) {
+      background: var(--melit-bg-elev-2) !important;
+      color: var(--melit-text) !important;
+      border-color: var(--melit-text-muted) !important;
+    }
+  }
+  .btn-white {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+  }
+
+  .chat-card-clickable:hover {
+    background-color: var(--melit-bg-elev-2) !important;
+    border-color: #4c8dff !important;
+  }
+
+  // ── CHAT / FORO ─────────────────────────────────────────────────────
   .zona-mensajes-premium {
     background-color: var(--melit-bg-elev) !important;
     border-color: var(--melit-border) !important;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3) !important;
   }
-
   .foro-card-mensaje {
     background-color: var(--melit-bg-elev-2) !important;
     border-color: var(--melit-border) !important;
     color: var(--melit-text);
-
     &:hover {
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
     }
-
     .mensaje-contenido-cuerpo {
       color: var(--melit-text) !important;
     }
-
     &.is-teacher {
-      background-color: rgba(13, 110, 253, 0.12) !important;
+      background-color: rgba(13, 110, 253, 0.18) !important;
+      border-left-color: #6ea8fe !important;
     }
-
     &.is-mine {
-      background-color: var(--melit-bg-elev) !important;
+      background-color: var(--melit-bg-elev-3) !important;
+    }
+    .fw-bold.text-dark {
+      color: var(--melit-text) !important;
+    }
+    small,
+    .text-muted {
+      color: var(--melit-text-muted) !important;
     }
   }
+  // Chat privado (mensaje-card con background inline → sólo vence con !important)
+  .mensaje-card {
+    background-color: var(--melit-bg-elev-2) !important;
+    border-color: var(--melit-border) !important;
+    color: var(--melit-text) !important;
+    .text-dark {
+      color: var(--melit-text) !important;
+    }
+  }
+  .align-self-end.mensaje-card {
+    background-color: rgba(13, 110, 253, 0.25) !important;
+  }
 
-  /* --- Editor de texto Quill (ngx-quill) --- */
+  // ── EDITOR QUILL ────────────────────────────────────────────────────
   .ql-toolbar.ql-snow,
   .ql-container.ql-snow {
     border-color: var(--melit-border) !important;
     background-color: var(--melit-bg-elev-2) !important;
   }
-
   .ql-toolbar.ql-snow {
     .ql-stroke {
       stroke: var(--melit-text) !important;
@@ -552,59 +683,143 @@ html.melit-dark {
     }
     button:hover .ql-stroke,
     button.ql-active .ql-stroke {
-      stroke: var(--melit-primary) !important;
+      stroke: #6ea8fe !important;
     }
     button:hover .ql-fill,
     button.ql-active .ql-fill {
-      fill: var(--melit-primary) !important;
+      fill: #6ea8fe !important;
     }
   }
-
   .ql-editor {
     color: var(--melit-text) !important;
     background-color: var(--melit-bg-elev) !important;
-
     &.ql-blank::before {
       color: var(--melit-text-muted) !important;
     }
   }
 
-  /* --- Breadcrumb (por si se ve blanco en alguna página) --- */
-  .breadcrumb {
-    background-color: var(--melit-bg-elev) !important;
-    color: var(--melit-text);
-
-    .breadcrumb-item,
-    .breadcrumb-item.active {
-      color: var(--melit-text-muted) !important;
-    }
-    .breadcrumb-item + .breadcrumb-item::before {
-      color: var(--melit-text-muted) !important;
-    }
-  }
-
-  /* --- Inputs de tipo date/datetime: icono del calendario visible --- */
-  input[type='date']::-webkit-calendar-picker-indicator,
-  input[type='datetime-local']::-webkit-calendar-picker-indicator,
-  input[type='time']::-webkit-calendar-picker-indicator {
-    filter: invert(0.85);
-  }
-
-  /* --- Modal "Nuevo / Editar Curso": el contenedor tiene background:white inline --- */
+  // ── ADMIN / GESTIÓN DE USUARIOS ─────────────────────────────────────
   .admin-container {
+    background-color: var(--melit-bg) !important;
+    color: var(--melit-text);
+  }
+  .admin-header {
+    border-bottom-color: var(--melit-border) !important;
+  }
+  .admin-title {
+    color: var(--melit-text) !important;
+  }
+  .admin-subtitle {
+    color: var(--melit-text-muted) !important;
+  }
+
+  .btn-glass {
     background: var(--melit-bg-elev) !important;
-    color: var(--melit-text);
+    border-color: var(--melit-border-strong) !important;
+    color: var(--melit-text) !important;
+    &:hover {
+      background: var(--melit-bg-elev-2) !important;
+      color: var(--melit-text) !important;
+    }
   }
 
-  /* Panel "Directorio de Alumnos" (bg-primary bg-opacity-10) queda muy claro */
-  .info-group.bg-primary.bg-opacity-10,
-  .info-group.bg-light-subtle {
-    background-color: rgba(13, 110, 253, 0.08) !important;
-    border-color: rgba(13, 110, 253, 0.25) !important;
-    color: var(--melit-text);
+  .table-card {
+    background-color: var(--melit-bg-elev) !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
+  }
+  .melit-table {
+    thead th {
+      background-color: var(--melit-bg-elev-2) !important;
+      color: var(--melit-text-muted) !important;
+      border: none !important;
+      .sort-icon {
+        color: rgba(255, 255, 255, 0.35) !important;
+      }
+    }
+    tbody tr {
+      &:hover {
+        background-color: rgba(13, 110, 253, 0.1) !important;
+      }
+      td {
+        color: var(--melit-text) !important;
+        border-top-color: var(--melit-border) !important;
+        &.text-secondary {
+          color: var(--melit-text-muted) !important;
+        }
+      }
+    }
+  }
+  .table-search-bar {
+    border-bottom-color: var(--melit-border) !important;
+  }
+  .table-search-bar .search-input {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+  }
+  .table-search-bar .search-icon {
+    color: var(--melit-text-muted) !important;
+  }
+  .lang-badge {
+    background: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text-muted) !important;
+  }
+  .premium-select {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+    &.role_admin {
+      background-color: rgba(13, 110, 253, 0.2) !important;
+      color: #9ec5fe !important;
+      border-color: rgba(13, 110, 253, 0.4) !important;
+    }
+    &.role_profesor {
+      background-color: rgba(40, 167, 69, 0.2) !important;
+      color: #8be9a4 !important;
+      border-color: rgba(40, 167, 69, 0.4) !important;
+    }
+  }
+  .action-buttons .btn-action {
+    color: var(--melit-text-muted);
   }
 
-  /* Buscador y lista de alumnos dentro del modal (.bg-white anidado) */
+  // Perfil de usuario (admin/user-management/detail)
+  .profile-card {
+    background: var(--melit-bg-elev) !important;
+  }
+  .profile-card-header {
+    background: linear-gradient(135deg, rgba(13, 110, 253, 0.12) 0%, rgba(13, 110, 253, 0.03) 100%) !important;
+    border-bottom-color: var(--melit-border) !important;
+  }
+  .profile-username {
+    color: var(--melit-text) !important;
+  }
+  .info-grid .info-group {
+    background-color: var(--melit-bg-elev-2) !important;
+    border-color: var(--melit-border) !important;
+    &:hover {
+      background-color: var(--melit-bg-elev-3) !important;
+      border-color: rgba(13, 110, 253, 0.4) !important;
+    }
+    label {
+      color: var(--melit-text-muted) !important;
+    }
+    p {
+      color: var(--melit-text) !important;
+    }
+    &.audit-data {
+      background: transparent !important;
+      border-bottom-color: var(--melit-border) !important;
+      p {
+        color: var(--melit-text-muted) !important;
+      }
+    }
+  }
+  .grid-divider {
+    border-top-color: var(--melit-border) !important;
+  }
+
+  // Modal "Nuevo/Editar Curso" (.admin-container usado como modal también)
   .admin-container .input-group.bg-white,
   .admin-container .input-group .form-control,
   .admin-container .bg-white {
@@ -612,25 +827,246 @@ html.melit-dark {
     color: var(--melit-text) !important;
     border-color: var(--melit-border) !important;
   }
-
-  /* Avatar del alumno no-matriculado (bg-light text-secondary) */
   .admin-container [class*='bg-light'] {
     background-color: var(--melit-bg-elev-2) !important;
     color: var(--melit-text-muted) !important;
   }
+  .info-group.bg-primary.bg-opacity-10,
+  .info-group.bg-light-subtle {
+    background-color: rgba(13, 110, 253, 0.1) !important;
+    border-color: rgba(13, 110, 253, 0.3) !important;
+    color: var(--melit-text);
+  }
 
-  /* Texto "text-dark" dentro del modal ya lo cubre la regla global,
-     pero el <span fw-bold text-primary> del alumno seleccionado sigue bien */
-
-  /* Cancelar en el modal: btn-outline-secondary a veces queda poco visible */
-  .admin-container .btn-outline-secondary {
-    color: var(--melit-text) !important;
+  // ── TAREA / ENTREGAS / MODAL CALIFICAR ──────────────────────────────
+  .tarea-body,
+  .entregas-seccion {
+    background-color: var(--melit-bg-elev) !important;
     border-color: var(--melit-border) !important;
-
-    &:hover {
-      background-color: var(--melit-bg-elev-2) !important;
-      border-color: var(--melit-text-muted) !important;
+    color: var(--melit-text);
+    .border-bottom {
+      border-bottom-color: var(--melit-border) !important;
+    }
+    h4,
+    .tarea-title {
       color: var(--melit-text) !important;
     }
+    .text-secondary {
+      color: var(--melit-text-muted) !important;
+    }
+  }
+  .tarea-title,
+  .enunciado-content,
+  .enunciado-content * {
+    color: var(--melit-text) !important;
+  }
+  .enunciado-content p {
+    color: var(--melit-text) !important;
+  }
+  .entrega-alumno-zona .alert .text-dark {
+    color: var(--melit-text) !important;
+  }
+  .entrega-alumno-zona .bg-white.bg-opacity-75 {
+    background-color: var(--melit-bg-elev-2) !important;
+  }
+
+  // Modal de Calificar Entrega (tarea-detail ::ng-deep hardcodea blanco)
+  .modal-content {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+
+    .modal-header.bg-primary {
+      // mantiene el gradiente morado original — está bien en ambos modos
+      color: #fff !important;
+    }
+    .modal-body {
+      background-color: var(--melit-bg-elev) !important;
+      color: var(--melit-text) !important;
+
+      .form-label,
+      label {
+        color: var(--melit-text) !important;
+      }
+      .alert-info {
+        background-color: rgba(72, 52, 212, 0.18) !important;
+        color: #c8c2ff !important;
+        border-color: rgba(72, 52, 212, 0.35) !important;
+      }
+      .form-control {
+        background-color: var(--melit-bg-elev-2) !important;
+        color: var(--melit-text) !important;
+        border-color: var(--melit-border-strong) !important;
+        &:focus {
+          background-color: var(--melit-bg-elev-2) !important;
+        }
+      }
+      #notaInput {
+        background-color: rgba(46, 213, 115, 0.08) !important;
+        color: #6ef3a5 !important;
+        border-color: rgba(46, 213, 115, 0.4) !important;
+        &::placeholder {
+          color: rgba(46, 213, 115, 0.35) !important;
+        }
+      }
+    }
+    .modal-footer {
+      background-color: var(--melit-bg-elev-2) !important;
+      border-top-color: var(--melit-border) !important;
+    }
+  }
+
+  // ── HOME / CURSO-DETAIL / TEMA-DETAIL ───────────────────────────────
+  .list-group-item:hover {
+    background-color: var(--melit-bg-elev-2) !important;
+  }
+  .hover-shadow:hover {
+    border-color: var(--melit-border-strong) !important;
+  }
+  .icon-btn:hover {
+    background-color: var(--melit-bg-elev-2) !important;
+  }
+
+  // ── CALENDARIO (ngb-datepicker + tarjetas laterales) ────────────────
+  .calendario-container .card,
+  .calendario-container .list-group-item {
+    background-color: var(--melit-bg-elev) !important;
+    border-color: var(--melit-border) !important;
+    color: var(--melit-text);
+  }
+  ngb-datepicker,
+  .ngb-dp-month,
+  .ngb-dp-header,
+  .ngb-dp-weekdays,
+  .ngb-dp-day {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+  }
+  .ngb-dp-weekday {
+    color: var(--melit-text-muted) !important;
+  }
+  .ngb-dp-day .btn-light {
+    background-color: transparent !important;
+    color: var(--melit-text) !important;
+    &:hover {
+      background-color: var(--melit-bg-elev-2) !important;
+    }
+  }
+  .ngb-dp-day.disabled .btn-light {
+    color: var(--melit-text-muted) !important;
+    opacity: 0.4;
+  }
+
+  // ── PAGINACIÓN ──────────────────────────────────────────────────────
+  .pagination .page-link {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+    &:hover {
+      background-color: var(--melit-bg-elev-2) !important;
+    }
+  }
+  .pagination .page-item.active .page-link {
+    background-color: #0d6efd !important;
+    color: #fff !important;
+    border-color: #0d6efd !important;
+  }
+  .pagination .page-item.disabled .page-link {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text-muted) !important;
+    opacity: 0.6;
+  }
+
+  // ── tooltips / popovers ─────────────────────────────────────────────
+  .tooltip-inner {
+    background-color: var(--melit-bg-elev-3) !important;
+    color: var(--melit-text) !important;
+  }
+  .bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: var(--melit-bg-elev-3) !important;
+  }
+  .bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: var(--melit-bg-elev-3) !important;
+  }
+  .bs-tooltip-start .tooltip-arrow::before {
+    border-left-color: var(--melit-bg-elev-3) !important;
+  }
+  .bs-tooltip-end .tooltip-arrow::before {
+    border-right-color: var(--melit-bg-elev-3) !important;
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  //  PARCHES ADICIONALES
+  // ════════════════════════════════════════════════════════════════════
+
+  // ── 1. Tablas con table-striped-columns (columnas pares en blanco) ──
+  .table-striped-columns > :not(caption) > tr > :nth-child(even) > *,
+  .table-striped > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-color-type: var(--melit-text) !important;
+    --bs-table-bg-type: rgba(255, 255, 255, 0.04) !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    color: var(--melit-text) !important;
+  }
+
+  // Forzar que TODAS las celdas de thead table-light usen el fondo oscuro,
+  // aunque estén en columna par del striped-columns
+  .table > thead.table-light > tr > th,
+  .table > thead.table-light > tr > th:nth-child(even) {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    --bs-table-bg-type: var(--melit-bg-elev-2) !important;
+  }
+
+  // Botones outline que faltaban (Descargar, Borrar entrega, etc.)
+  .btn-outline-success {
+    color: #6ef3a5 !important;
+    border-color: rgba(40, 167, 69, 0.5) !important;
+    background-color: transparent !important;
+    &:hover:not(:disabled) {
+      background-color: rgba(40, 167, 69, 0.18) !important;
+      color: #8be9a4 !important;
+      border-color: rgba(40, 167, 69, 0.75) !important;
+    }
+  }
+  .btn-outline-danger {
+    color: #ff8a95 !important;
+    border-color: rgba(220, 53, 69, 0.5) !important;
+    background-color: transparent !important;
+    &:hover:not(:disabled) {
+      background-color: rgba(220, 53, 69, 0.18) !important;
+      color: #ffa0a9 !important;
+      border-color: rgba(220, 53, 69, 0.75) !important;
+    }
+  }
+  .btn-outline-primary {
+    color: #6ea8fe !important;
+    border-color: rgba(13, 110, 253, 0.5) !important;
+    background-color: transparent !important;
+    &:hover:not(:disabled) {
+      background-color: rgba(13, 110, 253, 0.18) !important;
+      color: #9ec5fe !important;
+      border-color: rgba(13, 110, 253, 0.75) !important;
+    }
+  }
+
+  // ── 3. <option> de los <select> ─────────────────────────────────────
+  // Los options nativos no heredan del select; hay que pintarlos aparte
+  select option,
+  .premium-select option,
+  .form-select option {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+    font-weight: 600;
+  }
+  select option:checked,
+  select option:hover,
+  .premium-select option:checked,
+  .premium-select option:hover {
+    background-color: rgba(13, 110, 253, 0.35) !important;
+    color: #ffffff !important;
+  }
+  // Firefox usa box-shadow inset para el estado hover
+  select option:hover {
+    box-shadow: 0 0 10px 100px rgba(13, 110, 253, 0.35) inset !important;
   }
 }
