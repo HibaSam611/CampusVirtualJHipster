@@ -105,12 +105,23 @@ export class MisCursos implements OnInit {
     });
   }
 
+  /**
+   * MODIFICADO: Ahora activa el estado de carga y limpia la lista para forzar el refresco visual.
+   */
   load(): void {
-    if (this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-      this.queryBackend();
-    } else {
-      this.cargarMiMochila();
-    }
+    this.isLoading.set(true);
+
+    // PRUEBA AGRESIVA: Vacía la lista visualmente antes de pedir
+    this.cursos.set([]);
+
+    // Pequeño delay para asegurar que el DOM se limpie y se vuelva a pintar
+    setTimeout(() => {
+      if (this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
+        this.queryBackend();
+      } else {
+        this.cargarMiMochila();
+      }
+    }, 100);
   }
 
   /**
@@ -198,6 +209,7 @@ export class MisCursos implements OnInit {
       size: this.itemsPerPage(),
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
+      refresh: new Date().getTime(),
     };
 
     for (const filterOption of this.filters.filterOptions) {
@@ -212,7 +224,11 @@ export class MisCursos implements OnInit {
 
   protected onSuccess(res: HttpResponse<ICurso[]>): void {
     this.isLoading.set(false);
-    this.cursos.set(res.body ?? []);
+
+    // En lugar de setear directamente, forzamos una nueva referencia
+    const nuevosCursos = res.body ?? [];
+    this.cursos.set([...nuevosCursos]); // El [...] crea una copia nueva
+
     if (res.headers) {
       this.totalItems.set(Number(res.headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
     }
