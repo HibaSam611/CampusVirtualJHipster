@@ -10,13 +10,14 @@
       <p class="catalogo-subtitle" jhiTranslate="curso.home.subtitle">Explora todos los cursos disponibles</p>
     </div>
     <div class="catalogo-actions">
-      <button class="btn-refrescar" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+      <button class="btn btn-fill-light rounded-pill fw-bold shadow-sm px-4" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon>
         <span jhiTranslate="curso.home.refreshListLabel">Refrescar</span>
       </button>
       @if (hasAnyAuthority(['ROLE_ADMIN'])) {
-        <button (click)="openNuevoCursoModal()" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
-          <fa-icon icon="folder-plus" class="me-2"></fa-icon> <span jhiTranslate="home.dashboard.admin.newCourse">Crear Curso</span>
+        <button (click)="openNuevoCursoModal()" class="btn btn-fill-success rounded-pill fw-bold px-4 py-2">
+          <fa-icon icon="folder-plus" class="me-2"></fa-icon>
+          <span jhiTranslate="home.dashboard.admin.newCourse">Crear Curso</span>
         </button>
       }
     </div>
@@ -96,15 +97,21 @@
                 @if (!hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
                   <button
                     (click)="matricular(curso); $event.stopPropagation()"
-                    class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm"
+                    class="btn btn-fill-primary w-100 fw-bold rounded-pill shadow-sm"
                   >
-                    <fa-icon icon="user-plus" class="me-1"></fa-icon> <span jhiTranslate="curso.matricularse">Matricularse</span>
+                    <fa-icon icon="user-plus" class="me-1"></fa-icon>
+                    <span jhiTranslate="curso.matricularse">Matricularse</span>
                   </button>
                 }
 
                 @if (hasAnyAuthority(['ROLE_ADMIN'])) {
-                  <button (click)="delete(curso); $event.stopPropagation()" class="btn-eliminar flex-grow-1 rounded-3">
-                    <fa-icon icon="times" /> <span jhiTranslate="entity.action.delete">Eliminar</span>
+                  <button
+                    (click)="delete(curso); $event.stopPropagation()"
+                    class="btn btn-fill-danger px-3 py-1 rounded-pill"
+                    style="font-size: 0.85rem"
+                  >
+                    <fa-icon icon="times" class="me-1"></fa-icon>
+                    <span jhiTranslate="entity.action.delete">Eliminar</span>
                   </button>
                 }
               </div>
@@ -157,9 +164,12 @@
         }
       </div>
       <div class="modal-footer">
-        <button class="btn-cancelar" (click)="cerrarModal()"><span jhiTranslate="entity.action.cancel">Cancelar</span></button>
-        <button class="btn-confirmar" (click)="confirmarMatriculaPrivada()">
-          <fa-icon icon="check" /> <span jhiTranslate="curso.modal.confirmar">Confirmar</span>
+        <button class="btn btn-fill-light rounded-pill px-4" (click)="cerrarModal()">
+          <span jhiTranslate="entity.action.cancel">Cancelar</span>
+        </button>
+        <button class="btn btn-fill-success rounded-pill px-4" (click)="confirmarMatriculaPrivada()">
+          <fa-icon icon="check" class="me-1"></fa-icon>
+          <span jhiTranslate="curso.modal.confirmar">Confirmar</span>
         </button>
       </div>
     </div>

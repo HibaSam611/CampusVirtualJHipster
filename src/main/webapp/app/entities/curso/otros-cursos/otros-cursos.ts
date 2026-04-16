@@ -127,6 +127,8 @@ export class OtrosCursos implements OnInit, OnDestroy {
   }
 
   load(): void {
+    this.cursos.set([]);
+    this.cursoService.cursosDisponiblesResource.reload();
     this.queryBackend();
   }
 
