@@ -187,6 +187,25 @@
   </ul>
 
   <div class="sidebar-footer p-3 border-top mt-auto position-relative">
+    <!-- 🌗 Botón modo claro / oscuro -->
+    <div class="theme-selector p-2 mb-2 rounded-3">
+      <a
+        class="nav-link d-flex align-items-center px-2 py-1 text-secondary pointer"
+        (click)="toggleTheme(); $event.preventDefault()"
+        [title]="(themeService.isDark() ? 'global.menu.theme.light' : 'global.menu.theme.dark') | translate"
+        role="button"
+      >
+        <fa-icon
+          [icon]="themeService.isDark() ? 'sun' : 'moon'"
+          class="fs-5 text-primary"
+          style="width: 25px; text-align: center"
+        ></fa-icon>
+        <span class="nav-text ms-3 fw-medium">
+          {{ (themeService.isDark() ? 'global.menu.theme.light' : 'global.menu.theme.dark') | translate }}
+        </span>
+      </a>
+    </div>
+
     <div class="language-selector p-2 mb-2 rounded-3 border-bottom pb-3">
       <div class="dropdown" ngbDropdown placement="top-start">
         <a class="nav-link d-flex align-items-center px-2 py-1 text-secondary pointer" ngbDropdownToggle id="languagesDto">

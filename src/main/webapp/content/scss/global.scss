@@ -256,3 +256,381 @@ jhi-topbar,
 .active-sidebar {
   z-index: 1100 !important;
 }
+
+/* ==========================================================================
+🌗 MODO OSCURO — overrides globales
+========================================================================== */
+
+html {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+html.melit-dark {
+  // Paleta base
+  --melit-bg: #181a1f;
+  --melit-bg-elev: #1e1f24;
+  --melit-bg-elev-2: #26282f;
+  --melit-border: #2c2e35;
+  --melit-text: #e6e7ea;
+  --melit-text-muted: #9ba1a9;
+
+  color: var(--melit-text);
+  background-color: var(--melit-bg);
+
+  body {
+    background-color: var(--melit-bg);
+    color: var(--melit-text);
+  }
+
+  /* Utilidades de Bootstrap con colores fijos que hay que reinterpretar
+     en modo oscuro. Usamos ":not(.btn)" para no pisar botones. */
+  .bg-white:not(.btn):not(.badge) {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text);
+  }
+  .bg-light:not(.btn):not(.badge) {
+    background-color: var(--melit-bg) !important;
+    color: var(--melit-text);
+  }
+  .text-dark {
+    color: var(--melit-text) !important;
+  }
+  .text-muted,
+  .text-secondary {
+    color: var(--melit-text-muted) !important;
+  }
+  .text-body {
+    color: var(--melit-text) !important;
+  }
+  .border,
+  .border-top,
+  .border-bottom,
+  .border-start,
+  .border-end,
+  .border-light {
+    border-color: var(--melit-border) !important;
+  }
+
+  /* Inputs / controles */
+  .form-control,
+  .form-select {
+    background-color: var(--melit-bg-elev-2);
+    color: var(--melit-text);
+    border-color: var(--melit-border);
+
+    &::placeholder {
+      color: var(--melit-text-muted);
+    }
+
+    &:focus {
+      background-color: var(--melit-bg-elev-2);
+      color: var(--melit-text);
+    }
+  }
+
+  .input-group-text {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text-muted);
+    border-color: var(--melit-border);
+  }
+
+  /* Cards, listados y dropdowns */
+  .card,
+  .list-group-item,
+  .dropdown-menu,
+  .modal-content,
+  .offcanvas,
+  .toast {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text);
+    border-color: var(--melit-border) !important;
+  }
+
+  .list-group-item-action:hover,
+  .list-group-item-action:focus,
+  .dropdown-item:hover,
+  .dropdown-item:focus {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+  }
+
+  /* Tablas */
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--melit-text);
+    --bs-table-border-color: var(--melit-border);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.05);
+    color: var(--melit-text);
+  }
+
+  /* Botones suaves y claros → les damos más contraste */
+  .btn-light {
+    background-color: var(--melit-bg-elev-2);
+    border-color: var(--melit-border);
+    color: var(--melit-text);
+
+    &:hover {
+      background-color: var(--melit-border);
+      color: var(--melit-text);
+    }
+  }
+  .btn-outline-secondary {
+    color: var(--melit-text);
+    border-color: var(--melit-border);
+
+    &:hover {
+      background-color: var(--melit-bg-elev-2);
+      color: var(--melit-text);
+      border-color: var(--melit-border);
+    }
+  }
+
+  /* Sombras suaves más visibles sobre fondo oscuro */
+  .shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.5) !important;
+  }
+  .shadow,
+  .shadow-lg {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.6) !important;
+  }
+
+  /* Links: sobrescribimos el marrón oscuro que venía por defecto arriba */
+  a:not(.btn):not(.nav-link):not(.dropdown-item):not(.list-group-item) {
+    color: #6ea8fe;
+
+    &:hover {
+      color: #9ec5fe;
+    }
+  }
+
+  /* Layout principal (la <div class="d-flex vh-100 … bg-light">) */
+  main {
+    background-color: var(--melit-bg);
+  }
+
+  /* Home hero: respetamos el overlay oscuro original, no hace falta tocarlo */
+
+  /* Botón de toggle del buscador del topbar (input-group-text bg-white) */
+  .topbar-container .input-group-text,
+  .topbar-container .form-control {
+    background-color: var(--melit-bg-elev-2) !important;
+    border-color: var(--melit-border) !important;
+    color: var(--melit-text);
+  }
+
+  /* Tarjetas de curso personalizadas */
+  .curso-card-modern {
+    background: var(--melit-bg-elev);
+    color: var(--melit-text);
+
+    .curso-card-title {
+      color: var(--melit-text);
+    }
+  }
+  .curso-cover-wrapper {
+    background: var(--melit-bg-elev-2);
+  }
+
+  /* =================================================================
+     Overrides para componentes con colores hardcodeados en su .scss
+     ================================================================= */
+
+  /* --- Tarjetas .curso-card de mis-cursos / otros-cursos --- */
+  .curso-card {
+    background: var(--melit-bg-elev) !important;
+    color: var(--melit-text);
+    border-color: var(--melit-border) !important;
+
+    .curso-card-body,
+    .curso-card-footer {
+      background: transparent !important;
+      color: var(--melit-text);
+    }
+
+    .curso-nombre,
+    .curso-descripcion,
+    h5,
+    p,
+    small,
+    span {
+      color: var(--melit-text);
+    }
+
+    .curso-descripcion,
+    .text-muted {
+      color: var(--melit-text-muted) !important;
+    }
+  }
+
+  /* --- Botón de refrescar (catálogo / mis cursos) --- */
+  .btn-refrescar {
+    background: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+
+    &:hover:not(:disabled) {
+      background: var(--melit-bg-elev-2) !important;
+      color: var(--melit-text) !important;
+      border-color: var(--melit-text-muted) !important;
+    }
+  }
+
+  .btn-white {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+  }
+
+  /* --- Tablas con thead "table-light" (Bootstrap fija color claro) --- */
+  .table-light,
+  .table > thead.table-light,
+  .table > thead.table-light > tr > th,
+  thead.table-light > tr > th {
+    --bs-table-bg: var(--melit-bg-elev-2);
+    --bs-table-color: var(--melit-text);
+    --bs-table-border-color: var(--melit-border);
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+  }
+
+  /* --- Chat: área de mensajes del foro --- */
+  .zona-mensajes-premium {
+    background-color: var(--melit-bg-elev) !important;
+    border-color: var(--melit-border) !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .foro-card-mensaje {
+    background-color: var(--melit-bg-elev-2) !important;
+    border-color: var(--melit-border) !important;
+    color: var(--melit-text);
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .mensaje-contenido-cuerpo {
+      color: var(--melit-text) !important;
+    }
+
+    &.is-teacher {
+      background-color: rgba(13, 110, 253, 0.12) !important;
+    }
+
+    &.is-mine {
+      background-color: var(--melit-bg-elev) !important;
+    }
+  }
+
+  /* --- Editor de texto Quill (ngx-quill) --- */
+  .ql-toolbar.ql-snow,
+  .ql-container.ql-snow {
+    border-color: var(--melit-border) !important;
+    background-color: var(--melit-bg-elev-2) !important;
+  }
+
+  .ql-toolbar.ql-snow {
+    .ql-stroke {
+      stroke: var(--melit-text) !important;
+    }
+    .ql-fill,
+    .ql-stroke.ql-fill {
+      fill: var(--melit-text) !important;
+    }
+    .ql-picker,
+    .ql-picker-label,
+    .ql-picker-options {
+      color: var(--melit-text) !important;
+    }
+    .ql-picker-options {
+      background-color: var(--melit-bg-elev) !important;
+      border-color: var(--melit-border) !important;
+    }
+    button:hover .ql-stroke,
+    button.ql-active .ql-stroke {
+      stroke: var(--melit-primary) !important;
+    }
+    button:hover .ql-fill,
+    button.ql-active .ql-fill {
+      fill: var(--melit-primary) !important;
+    }
+  }
+
+  .ql-editor {
+    color: var(--melit-text) !important;
+    background-color: var(--melit-bg-elev) !important;
+
+    &.ql-blank::before {
+      color: var(--melit-text-muted) !important;
+    }
+  }
+
+  /* --- Breadcrumb (por si se ve blanco en alguna página) --- */
+  .breadcrumb {
+    background-color: var(--melit-bg-elev) !important;
+    color: var(--melit-text);
+
+    .breadcrumb-item,
+    .breadcrumb-item.active {
+      color: var(--melit-text-muted) !important;
+    }
+    .breadcrumb-item + .breadcrumb-item::before {
+      color: var(--melit-text-muted) !important;
+    }
+  }
+
+  /* --- Inputs de tipo date/datetime: icono del calendario visible --- */
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='datetime-local']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+  }
+
+  /* --- Modal "Nuevo / Editar Curso": el contenedor tiene background:white inline --- */
+  .admin-container {
+    background: var(--melit-bg-elev) !important;
+    color: var(--melit-text);
+  }
+
+  /* Panel "Directorio de Alumnos" (bg-primary bg-opacity-10) queda muy claro */
+  .info-group.bg-primary.bg-opacity-10,
+  .info-group.bg-light-subtle {
+    background-color: rgba(13, 110, 253, 0.08) !important;
+    border-color: rgba(13, 110, 253, 0.25) !important;
+    color: var(--melit-text);
+  }
+
+  /* Buscador y lista de alumnos dentro del modal (.bg-white anidado) */
+  .admin-container .input-group.bg-white,
+  .admin-container .input-group .form-control,
+  .admin-container .bg-white {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+  }
+
+  /* Avatar del alumno no-matriculado (bg-light text-secondary) */
+  .admin-container [class*='bg-light'] {
+    background-color: var(--melit-bg-elev-2) !important;
+    color: var(--melit-text-muted) !important;
+  }
+
+  /* Texto "text-dark" dentro del modal ya lo cubre la regla global,
+     pero el <span fw-bold text-primary> del alumno seleccionado sigue bien */
+
+  /* Cancelar en el modal: btn-outline-secondary a veces queda poco visible */
+  .admin-container .btn-outline-secondary {
+    color: var(--melit-text) !important;
+    border-color: var(--melit-border) !important;
+
+    &:hover {
+      background-color: var(--melit-bg-elev-2) !important;
+      border-color: var(--melit-text-muted) !important;
+      color: var(--melit-text) !important;
+    }
+  }
+}

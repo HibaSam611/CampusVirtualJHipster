@@ -38,6 +38,10 @@
         "jhipster-needle-menu-add-admin-element": "JHipster will add additional menu entries here (do not translate!)"
       },
       "language": "Idioma",
+      "theme": {
+        "dark": "Modo oscuro",
+        "light": "Modo claro"
+      },
       "coursesManagement": "Gestión de Cursos",
       "myCourses": "Mis Cursos",
       "courseCatalog": "Catálogo Cursos",

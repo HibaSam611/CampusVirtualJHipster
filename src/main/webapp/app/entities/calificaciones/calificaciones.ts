@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -30,9 +31,13 @@ export interface ICalificacionCurso {
   notaMedia: number;
 }
 
+// Paleta rotativa para el acento de cada tarjeta de curso
+const CURSO_ACCENTS = ['#0d6efd', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#06b6d4', '#ef4444', '#6366f1'];
+
 @Component({
   selector: 'jhi-calificaciones',
   templateUrl: './calificaciones.html',
+  styleUrls: ['./calificaciones.scss'],
   standalone: true,
   imports: [
     CommonModule,
@@ -55,6 +60,21 @@ export class Calificaciones implements OnInit {
   readonly listaNotasProfesor = signal<ICalificacionCurso[]>([]);
   readonly alumnoDetalle = signal<ICalificacionCurso | null>(null);
 
+  /** Recuento aprobadas / suspensas / pendientes del boletín actual */
+  readonly statsNotas = computed(() => {
+    const data = this.alumnoDetalle() || this.notasAlumno();
+    const tareas = data?.tareas ?? [];
+    let aprobadas = 0;
+    let suspensas = 0;
+    let pendientes = 0;
+    for (const t of tareas) {
+      if (t.nota === null || t.nota === undefined) pendientes++;
+      else if (t.nota >= 5) aprobadas++;
+      else suspensas++;
+    }
+    return { aprobadas, suspensas, pendientes };
+  });
+
   protected readonly http = inject(HttpClient);
   protected readonly router = inject(Router);
   protected readonly accountService = inject(AccountService);
@@ -72,11 +92,7 @@ export class Calificaciones implements OnInit {
     const endpoint = esAlumno ? 'api/cursos/mi-mochila' : 'api/cursos';
     const url = this.applicationConfigService.getEndpointFor(endpoint);
 
-    const options = {
-      page: 0,
-      size: 200,
-      sort: ['id,asc'],
-    };
+    const options = { page: 0, size: 200, sort: ['id,asc'] };
 
     this.http.get<any[]>(url, { params: options }).subscribe({
       next: res => {
@@ -86,7 +102,7 @@ export class Calificaciones implements OnInit {
           if (esAdmin) {
             this.cursos.set(res);
           } else if (esProfe) {
-            const misCursosProfe = res.filter(curso => curso.profesor?.login === miLogin || curso.usuario?.login === miLogin);
+            const misCursosProfe = res.filter(c => c.profesor?.login === miLogin || c.usuario?.login === miLogin);
             this.cursos.set(misCursosProfe);
           } else if (esAlumno) {
             this.cursos.set(res);
@@ -131,5 +147,28 @@ export class Calificaciones implements OnInit {
   isProfesor(): boolean {
     return this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN']);
   }
+
+  // ================= HELPERS de presentación =================
+
+  /** Inicial en mayúscula para el avatar del alumno */
+  inicialDe(nombre: string | null | undefined): string {
+    if (!nombre) return '?';
+    return nombre.trim().charAt(0).toUpperCase();
+  }
+
+  /** Color de acento rotativo para cada tarjeta de curso */
+  cursoAccent(i: number): string {
+    return CURSO_ACCENTS[i % CURSO_ACCENTS.length];
+  }
+
+  /** Texto descriptivo para la nota media (en el hero) */
+  calificacionTexto(media: number): string {
+    if (media >= 9) return 'Sobresaliente';
+    if (media >= 7) return 'Notable';
+    if (media >= 6) return 'Bien';
+    if (media >= 5) return 'Suficiente';
+    return 'Insuficiente';
+  }
 }
+
 export default Calificaciones;
