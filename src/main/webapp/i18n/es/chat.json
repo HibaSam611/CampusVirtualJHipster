@@ -2,11 +2,18 @@
   "campusVirtualMelitApp": {
     "chat": {
       "home": {
-        "title": "Chats",
-        "refreshListLabel": "Refrescar lista",
-        "createLabel": "Crear nuevo Chat",
+        "title": "Mensajería Privada",
+        "subtitle": "Gestiona tus conversaciones y mensajes personales",
+        "refreshListLabel": "Refrescar",
+        "createLabel": "Nuevo Chat",
         "createOrEditLabel": "Crear o editar Chat",
-        "notFound": "Ningún Chats encontrado"
+        "searchPlaceholder": "Buscar conversación...",
+        "notFound": "No tienes conversaciones activas",
+        "notFoundSubtitle": "Inicia un nuevo chat privado con un compañero o profesor.",
+        "noMatches": "No hay coincidencias",
+        "noMatchesSubtitle": "No se ha encontrado ninguna conversación que coincida con tu búsqueda.",
+        "newBadge": "NUEVO",
+        "startedBy": "Iniciado por:"
       },
       "created": "Un nuevo Chat ha sido creado con el identificador {{ param }}",
       "updated": "Un Chat ha sido actualizado con el identificador {{ param }}",

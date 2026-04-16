@@ -352,3 +352,47 @@
   background: rgba(33, 37, 41, 0.85);
   color: white;
 }
+/* Contenedor tipo cápsula (estilo Chat) */
+.search-capsule-container {
+  border-radius: 50px;
+  height: 48px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  &:focus-within {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+    border-color: #dee2e6 !important;
+  }
+}
+
+/* Limpieza del componente interno jhi-topbar */
+.buscador-integrado {
+  ::ng-deep {
+    /* Buscamos el input, el grupo y cualquier envoltorio de JHipster */
+    .input-group,
+    .form-control,
+    input {
+      border: none !important;
+      box-shadow: none !important;
+      background-color: transparent !important;
+      margin-bottom: 0 !important;
+      height: 100% !important;
+    }
+
+    /* Quitamos cualquier icono que traiga el topbar por defecto para que no haya dos */
+    fa-icon:not(.text-primary),
+    .input-group-text {
+      display: none !important;
+    }
+
+    input {
+      padding-left: 10px !important;
+      font-size: 0.95rem;
+
+      &::placeholder {
+        color: #6c757d;
+        opacity: 0.8;
+      }
+    }
+  }
+}
