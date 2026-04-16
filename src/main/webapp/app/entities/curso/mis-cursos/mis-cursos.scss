@@ -1,3 +1,67 @@
+// ===== ESTILO DE BOTONES CON RELLENO (HOVER FILL) =====
+.btn {
+  transition: all 0.3s ease-in-out !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid !important;
+  border-width: 1px !important;
+}
+
+.btn-fill-primary {
+  background-color: transparent !important;
+  color: #0d6efd !important;
+  border-color: #0d6efd !important;
+  &:hover {
+    background-color: #0d6efd !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+.btn-fill-light {
+  background-color: transparent !important;
+  color: #6c757d !important;
+  border-color: #6c757d !important;
+  &:hover {
+    background-color: #6c757d !important;
+    color: white !important;
+    transform: translateY(-2px);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+.btn-fill-danger {
+  background-color: transparent !important;
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  &:hover {
+    background-color: #dc3545 !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.2);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+// Limpiamos selectores antiguos para que no interfieran
+.btn-refrescar,
+.btn-crear,
+.btn-eliminar {
+  // Ya no necesitan estilos aquí porque usamos las clases btn-fill
+  all: unset;
+  @extend .btn; // Mantiene el comportamiento base de botón
+}
+
+// ... Resto de tu SCSS (catalogo-container, cursos-grid, etc.) ...
 .catalogo-container {
   padding: 2rem;
   max-width: 1400px;

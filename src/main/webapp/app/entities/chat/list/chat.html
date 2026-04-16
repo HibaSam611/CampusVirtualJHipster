@@ -5,10 +5,11 @@
       <p class="text-muted mb-0 mt-1">Gestiona tus conversaciones y mensajes personales</p>
     </div>
     <div class="d-flex gap-2">
-      <button class="btn btn-light rounded-pill fw-bold shadow-sm px-4" (click)="load()" [disabled]="isLoading()">
+      <button class="btn btn-fill-light rounded-pill fw-bold shadow-sm px-4" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon> Refrescar
       </button>
-      <button class="btn btn-primary rounded-pill fw-bold shadow-sm px-4" [routerLink]="['/chat/new']">
+
+      <button class="btn btn-fill-primary rounded-pill fw-bold shadow-sm px-4" [routerLink]="['/chat/new']">
         <fa-icon icon="plus" class="me-2"></fa-icon> Nuevo Chat
       </button>
     </div>
