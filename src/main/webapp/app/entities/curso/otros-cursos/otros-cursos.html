@@ -118,7 +118,6 @@
                   </div>
                 </div>
               </div>
-
               <div
                 class="curso-card-footer border-0 p-3 bg-transparent d-flex gap-2 justify-content-end"
                 style="z-index: 2; position: relative"
@@ -126,9 +125,9 @@
                 @if (!hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
                   <button
                     (click)="matricular(curso); $event.stopPropagation()"
-                    class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm"
+                    class="btn btn-fill-primary w-100 fw-bold rounded-pill shadow-sm py-2 transition-all"
                   >
-                    <fa-icon icon="user-plus" class="me-1"></fa-icon>
+                    <fa-icon icon="user-plus" class="me-2"></fa-icon>
                     <span jhiTranslate="curso.matricularse">Matricularse</span>
                   </button>
                 }
@@ -137,7 +136,7 @@
                   <button
                     (click)="delete(curso); $event.stopPropagation()"
                     class="btn btn-light text-danger rounded-circle p-2 border-0 shadow-sm transition-all"
-                    style="width: 38px; height: 38px"
+                    style="width: 40px; height: 40px"
                     title="Eliminar"
                   >
                     <fa-icon icon="trash-alt"></fa-icon>
