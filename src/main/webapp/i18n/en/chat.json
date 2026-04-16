@@ -2,15 +2,22 @@
   "campusVirtualMelitApp": {
     "chat": {
       "home": {
-        "title": "Chats",
-        "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Chat",
-        "createOrEditLabel": "Create or edit a Chat",
-        "notFound": "No Chats found"
+        "title": "Private Messaging",
+        "subtitle": "Manage your conversations and personal messages",
+        "refreshListLabel": "Refresh",
+        "createLabel": "New Chat",
+        "createOrEditLabel": "Create or edit Chat",
+        "searchPlaceholder": "Search conversation...",
+        "notFound": "You have no active conversations",
+        "notFoundSubtitle": "Start a new private chat with a classmate or teacher.",
+        "noMatches": "No matches found",
+        "noMatchesSubtitle": "No conversation was found matching your search.",
+        "newBadge": "NEW",
+        "startedBy": "Started by:"
       },
-      "created": "A new Chat is created with identifier {{ param }}",
-      "updated": "A Chat is updated with identifier {{ param }}",
-      "deleted": "A Chat is deleted with identifier {{ param }}",
+      "created": "A new Chat has been created with identifier {{ param }}",
+      "updated": "A Chat has been updated with identifier {{ param }}",
+      "deleted": "A Chat has been deleted with identifier {{ param }}",
       "delete": {
         "question": "Are you sure you want to delete Chat {{ id }}?"
       },
@@ -18,11 +25,11 @@
         "title": "Chat"
       },
       "id": "ID",
-      "nombre": "Nombre",
-      "fechaCreacion": "Fecha Creacion",
-      "curso": "Curso",
+      "nombre": "Name",
+      "fechaCreacion": "Creation Date",
+      "curso": "Course",
       "admin": "Creator",
-      "usuarios": "Usuarios"
+      "usuarios": "Users"
     }
   }
 }

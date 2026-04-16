@@ -1,58 +1,91 @@
 <div class="catalogo-container container py-4">
-  <div class="catalogo-header mb-4 d-flex justify-content-between align-items-end border-bottom pb-3">
-    <div>
-      <h2 class="fw-bold text-dark m-0"><fa-icon icon="comments" class="text-primary me-2"></fa-icon> Mensajería Privada</h2>
-      <p class="text-muted mb-0 mt-1">Gestiona tus conversaciones y mensajes personales</p>
+  <nav aria-label="breadcrumb" class="mb-2 mt-3">
+    <ol class="breadcrumb mb-0 bg-transparent px-0">
+      <li class="breadcrumb-item">
+        <a routerLink="/" class="text-decoration-none text-muted opacity-75">
+          <fa-icon icon="home" class="me-1"></fa-icon>
+          <span jhiTranslate="curso.misCursos.breadcrumbInicio">Inicio</span>
+        </a>
+      </li>
+      <li class="breadcrumb-item active fw-medium text-primary" aria-current="page">
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.title">Mensajería Privada</span>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="header-section d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+    <div class="title-group">
+      <h2 class="display-6 fw-bold mb-1 text-dark">
+        <fa-icon icon="comments" class="text-primary me-2 opacity-75"></fa-icon>
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.title">Mensajería Privada</span>
+      </h2>
+      <p class="text-muted mb-0 fs-6" jhiTranslate="campusVirtualMelitApp.chat.home.subtitle">
+        Gestiona tus conversaciones y mensajes personales
+      </p>
     </div>
-    <div class="d-flex gap-2">
-      <button class="btn btn-fill-light rounded-pill fw-bold shadow-sm px-4" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon> Refrescar
+
+    <div class="action-group d-flex gap-2">
+      <button class="btn btn-outline-secondary rounded-pill fw-bold px-4 transition-all" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon>
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.refreshListLabel">Refrescar</span>
       </button>
 
-      <button class="btn btn-fill-primary rounded-pill fw-bold shadow-sm px-4" [routerLink]="['/chat/new']">
-        <fa-icon icon="plus" class="me-2"></fa-icon> Nuevo Chat
+      <button class="btn btn-primary rounded-pill fw-bold shadow-sm px-4 transition-all" [routerLink]="['/chat/new']">
+        <fa-icon icon="plus" class="me-2"></fa-icon>
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.createLabel">Nuevo Chat</span>
       </button>
     </div>
   </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6 col-lg-5">
+      <div
+        class="search-capsule-container shadow-sm border border-light bg-white d-flex align-items-center"
+        style="border-radius: 50px; height: 48px"
+      >
+        <span class="text-primary ps-4">
+          <fa-icon icon="search"></fa-icon>
+        </span>
+        <input
+          type="text"
+          class="form-control border-0 bg-transparent shadow-none py-2 ps-2"
+          [placeholder]="'campusVirtualMelitApp.chat.home.searchPlaceholder' | translate"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+        />
+      </div>
+    </div>
+  </div>
+
+  <hr class="opacity-10 mb-4" />
 
   <jhi-alert-error></jhi-alert-error>
   <jhi-alert></jhi-alert>
 
   @if (chats().length === 0) {
     <div class="text-center p-5 bg-light rounded-4 border border-dashed mt-4">
-      <fa-icon icon="comment-slash" class="fs-1 text-muted mb-3"></fa-icon>
-      <h4 class="text-dark fw-bold">No tienes conversaciones activas</h4>
-      <p class="text-muted">Inicia un nuevo chat privado con un compañero o profesor.</p>
+      <div class="display-1 text-muted opacity-25 mb-3">
+        <fa-icon icon="comment-slash"></fa-icon>
+      </div>
+      <h4 class="text-dark fw-bold" jhiTranslate="campusVirtualMelitApp.chat.home.notFound">No tienes conversaciones activas</h4>
+      <p class="text-muted" jhiTranslate="campusVirtualMelitApp.chat.home.notFoundSubtitle">
+        Inicia un nuevo chat privado con un compañero o profesor.
+      </p>
     </div>
   } @else {
-    <div class="row mb-4">
-      <div class="col-md-6 col-lg-5">
-        <div class="input-group shadow-sm rounded-pill bg-white border border-light overflow-hidden">
-          <span class="input-group-text bg-transparent border-0 text-primary ps-4">
-            <fa-icon icon="search"></fa-icon>
-          </span>
-          <input
-            type="text"
-            class="form-control border-0 bg-transparent shadow-none py-2"
-            placeholder="Buscar conversación..."
-            [ngModel]="searchTerm()"
-            (ngModelChange)="searchTerm.set($event)"
-          />
-        </div>
-      </div>
-    </div>
-
     @if (filteredChats().length === 0) {
       <div class="text-center p-5">
         <fa-icon icon="search" class="fs-1 text-muted opacity-50 mb-3 d-block"></fa-icon>
-        <h5 class="text-muted fw-bold">No hay coincidencias</h5>
-        <p class="text-muted small">No se ha encontrado ninguna conversación que coincida con tu búsqueda.</p>
+        <h5 class="text-muted fw-bold" jhiTranslate="campusVirtualMelitApp.chat.home.noMatches">No hay coincidencias</h5>
+        <p class="text-muted small" jhiTranslate="campusVirtualMelitApp.chat.home.noMatchesSubtitle">
+          No se ha encontrado ninguna conversación que coincida con tu búsqueda.
+        </p>
       </div>
     } @else {
       <div class="d-flex flex-column gap-3">
         @for (chat of filteredChats(); track trackId(chat)) {
           <div
-            class="card border-0 shadow-sm transition-all hover-shadow"
+            class="card border-0 shadow-sm transition-all hover-shadow rounded-4 overflow-hidden"
             [class.border-start]="notificacionService.tieneNotificacion(chat.id)"
             [class.border-primary]="notificacionService.tieneNotificacion(chat.id)"
             [class.border-5]="notificacionService.tieneNotificacion(chat.id)"
@@ -86,11 +119,18 @@
                       {{ getChatDisplayName(chat) }}
                     </h5>
                     @if (notificacionService.tieneNotificacion(chat.id)) {
-                      <span class="badge bg-primary rounded-pill" style="font-size: 0.6rem">NUEVO</span>
+                      <span
+                        class="badge bg-primary rounded-pill"
+                        style="font-size: 0.6rem"
+                        jhiTranslate="campusVirtualMelitApp.chat.home.newBadge"
+                        >NUEVO</span
+                      >
                     }
                   </div>
                   <p class="mb-0 text-muted small">
-                    Iniciado por: <strong>{{ chat.admin?.login }}</strong> • {{ chat.fechaCreacion | formatMediumDatetime }}
+                    <span jhiTranslate="campusVirtualMelitApp.chat.home.startedBy">Iniciado por:</span>
+                    <strong>{{ chat.admin?.login }}</strong> •
+                    {{ chat.fechaCreacion | formatMediumDatetime }}
                   </p>
                 </div>
               </div>
@@ -98,7 +138,8 @@
               <button
                 (click)="$event.stopPropagation(); delete(chat)"
                 class="btn btn-light text-danger rounded-circle p-2 border-0 shadow-sm transition-all"
-                title="Eliminar Chat"
+                style="width: 40px; height: 40px"
+                [title]="'entity.action.delete' | translate"
               >
                 <fa-icon icon="trash-alt"></fa-icon>
               </button>
@@ -107,8 +148,7 @@
         }
       </div>
 
-      <div class="d-flex justify-content-between align-items-center mt-4 bg-white p-3 rounded-4 shadow-sm border border-light">
-        <jhi-item-count [params]="{ page: page() }"></jhi-item-count>
+      <div class="d-flex justify-content-center mt-5 bg-white p-3 rounded-4 shadow-sm border border-light">
         <ngb-pagination
           [collectionSize]="totalItems()"
           [page]="page()"
@@ -116,6 +156,7 @@
           [rotate]="true"
           [boundaryLinks]="true"
           (pageChange)="navigateToPage($event)"
+          class="mb-0"
         >
         </ngb-pagination>
       </div>
