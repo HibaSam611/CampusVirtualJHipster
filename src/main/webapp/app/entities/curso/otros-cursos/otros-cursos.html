@@ -172,19 +172,19 @@
       <div class="modal-box" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <h5 class="modal-titulo">
-            <fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.modal.titulo">Curso Privado</span>
+            <fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.modalprivado.titulo">Curso Privado</span>
           </h5>
           <button class="modal-cerrar" (click)="cerrarModal()"><fa-icon icon="times" /></button>
         </div>
         <div class="modal-body">
           <p class="modal-descripcion">
-            <span jhiTranslate="curso.modal.descripcion">Introduce la contraseña para acceder a</span>
+            <span jhiTranslate="curso.modalprivado.descripcion">Introduce la contraseña para acceder a</span>
             <strong>{{ cursoSeleccionado()?.nombre }}</strong>
           </p>
           <input
             type="password"
             class="modal-input"
-            [placeholder]="'curso.modal.placeholder' | translate"
+            [placeholder]="'curso.modalprivado.placeholder' | translate"
             [value]="contrasenaInput()"
             (input)="contrasenaInput.set($any($event.target).value)"
             (keyup.enter)="confirmarMatriculaPrivada()"
@@ -199,7 +199,7 @@
           </button>
           <button class="btn btn-fill-success rounded-pill px-4" (click)="confirmarMatriculaPrivada()">
             <fa-icon icon="check" class="me-1"></fa-icon>
-            <span jhiTranslate="curso.modal.confirmar">Confirmar</span>
+            <span jhiTranslate="curso.modalprivado.confirmar">Confirmar</span>
           </button>
         </div>
       </div>

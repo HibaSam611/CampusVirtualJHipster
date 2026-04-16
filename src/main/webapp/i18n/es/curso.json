@@ -41,6 +41,12 @@
         "button": "Ver otros cursos"
       }
     },
+    "modalprivado": {
+      "titulo": "Curso Privado",
+      "descripcion": "Introduce la contraseña para acceder a",
+      "placeholder": "Contraseña del curso",
+      "confirmar": "Confirmar"
+    },
     "home": {
       "title": "Catálogo de Cursos",
       "subtitle": "Explora todos los cursos disponibles",

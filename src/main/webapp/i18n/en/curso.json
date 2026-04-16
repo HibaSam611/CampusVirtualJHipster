@@ -41,6 +41,12 @@
         "button": "View other courses"
       }
     },
+    "modalprivado": {
+      "titulo": "Private Course",
+      "descripcion": "Enter the password to access",
+      "placeholder": "Course password",
+      "confirmar": "Confirm"
+    },
     "home": {
       "title": "Course Catalog",
       "subtitle": "Explore all available courses",
