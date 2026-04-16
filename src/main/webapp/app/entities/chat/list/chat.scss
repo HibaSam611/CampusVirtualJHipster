@@ -177,3 +177,50 @@
   margin-top: 2rem;
   gap: 1rem;
 }
+// ===== ESTILO DE BOTONES CON RELLENO (HOVER FILL) =====
+.btn {
+  transition: all 0.3s ease-in-out !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-width: 1px;
+}
+
+// Botón Azul (Nuevo Chat)
+.btn-fill-primary {
+  background-color: transparent !important;
+  color: #0d6efd !important;
+  border-color: #0d6efd !important;
+
+  &:hover {
+    background-color: #0d6efd !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+
+    fa-icon,
+    span {
+      color: white !important;
+    }
+  }
+}
+
+// Botón Gris (Refrescar)
+.btn-fill-light {
+  background-color: transparent !important;
+  color: #6c757d !important;
+  border-color: #6c757d !important;
+
+  &:hover {
+    background-color: #6c757d !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(108, 117, 125, 0.2);
+
+    fa-icon,
+    span {
+      color: white !important;
+    }
+  }
+}
