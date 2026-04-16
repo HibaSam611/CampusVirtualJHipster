@@ -22,13 +22,13 @@
       <p class="catalogo-subtitle" jhiTranslate="curso.misCursos.subtitle">Explora todos los cursos en los que te has matriculado</p>
     </div>
     <div class="catalogo-actions">
-      <button class="btn-refrescar" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+      <button class="btn btn-fill-light rounded-pill fw-bold shadow-sm px-4" (click)="load()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon>
         <span jhiTranslate="curso.home.refreshListLabel">Refrescar</span>
       </button>
       @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-        <button class="btn-crear" (click)="openNuevoCursoModal()">
-          <fa-icon icon="plus" />
+        <button class="btn btn-fill-primary rounded-pill fw-bold shadow-sm px-4" (click)="openNuevoCursoModal()">
+          <fa-icon icon="plus" class="me-2"></fa-icon>
           <span jhiTranslate="curso.home.createLabel">Crear Curso</span>
         </button>
       }
@@ -89,8 +89,9 @@
 
             @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
               <div class="curso-card-footer d-flex justify-content-end border-top-0 pt-0 pb-3 px-3">
-                <button (click)="delete(curso)" class="btn-eliminar">
-                  <fa-icon icon="times" /> <span jhiTranslate="entity.action.delete">Eliminar</span>
+                <button (click)="delete(curso)" class="btn btn-fill-danger rounded-pill px-3 py-1" style="font-size: 0.85rem">
+                  <fa-icon icon="times" class="me-1"></fa-icon>
+                  <span jhiTranslate="entity.action.delete">Eliminar</span>
                 </button>
               </div>
             }

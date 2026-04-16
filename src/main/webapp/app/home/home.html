@@ -1,4 +1,3 @@
-<!-- eslint-disable @angular-eslint/template/eqeqeq -->
 <div class="home-wrapper bg-light min-vh-100 pb-5">
   <section class="hero-compact shadow-sm">
     <video class="hero-video" autoplay muted loop playsinline>
@@ -97,10 +96,10 @@
             <span jhiTranslate="home.dashboard.admin.quickActions">Acciones Rápidas de Gestión</span>
           </h5>
           <div class="d-flex flex-wrap gap-3">
-            <button (click)="openUpdateModal()" class="btn btn-primary rounded-pill fw-bold px-4 py-2 border-0">
+            <button (click)="openUpdateModal()" class="btn btn-fill-primary rounded-pill fw-bold px-4 py-2">
               <fa-icon icon="user-plus" class="me-2"></fa-icon><span jhiTranslate="home.dashboard.admin.newUser">Nuevo Usuario</span>
             </button>
-            <button (click)="openNuevoCursoModal()" class="btn btn-outline-success rounded-pill fw-bold px-4 py-2">
+            <button (click)="openNuevoCursoModal()" class="btn btn-fill-success rounded-pill fw-bold px-4 py-2">
               <fa-icon icon="folder-plus" class="me-2"></fa-icon> <span jhiTranslate="home.dashboard.admin.newCourse">Nuevo Curso</span>
             </button>
           </div>
@@ -286,7 +285,7 @@
                 </p>
                 <a
                   routerLink="/cursos/otros-cursos"
-                  class="btn btn-primary rounded-pill fw-bold px-4"
+                  class="btn btn-fill-primary rounded-pill fw-bold px-4"
                   jhiTranslate="home.dashboard.student.exploreBtn"
                   >Explorar cursos</a
                 >
@@ -473,7 +472,12 @@
                           <h6 class="mb-1 fw-bold text-dark">{{ entrega.alumno?.login }}</h6>
                           <small class="text-muted d-block text-truncate" style="max-width: 180px">{{ entrega.tarea?.titulo }}</small>
                         </div>
-                        <span class="badge bg-danger rounded-pill" jhiTranslate="home.dashboard.teacher.gradeBtn">Corregir</span>
+                        <span
+                          class="btn btn-fill-danger rounded-pill px-3 py-1"
+                          style="font-size: 0.75rem"
+                          jhiTranslate="home.dashboard.teacher.gradeBtn"
+                          >Corregir</span
+                        >
                       </div>
                     </a>
                   }
