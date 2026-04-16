@@ -1,9 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unnecessary-condition */
-/* eslint-disable @typescript-eslint/member-ordering */
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, computed } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
   faChevronRight,
@@ -26,7 +23,6 @@ import {
   faMoon,
   faSun,
 } from '@fortawesome/free-solid-svg-icons';
-
 import { LoginService } from 'app/login/login.service';
 import { AccountService } from 'app/core/auth/account.service';
 import { Account } from 'app/core/auth/account.model';
@@ -37,7 +33,7 @@ import { NgbDropdown, NgbDropdownMenu, NgbDropdownModule } from '@ng-bootstrap/n
 import { StateStorageService } from 'app/core/auth/state-storage.service';
 import { NotificacionService } from 'app/core/util/notificacion.service';
 import { ThemeService } from 'app/core/util/theme.service';
-import { Subscription } from 'rxjs'; // <-- Esto es necesario para el langChangeSubscription
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'jhi-sidebar',
@@ -61,8 +57,6 @@ export default class SidebarComponent implements OnInit, OnDestroy {
   isProfileMenuOpen = false;
   languages = LANGUAGES;
   currentLanguage = '';
-
-  // 🔥 RESTAURADO: La variable que te habías cargado
   private langChangeSubscription?: Subscription;
 
   private readonly loginService = inject(LoginService);
@@ -72,8 +66,9 @@ export default class SidebarComponent implements OnInit, OnDestroy {
   private stateStorageService = inject(StateStorageService);
   public notificacionService = inject(NotificacionService);
   public themeService = inject(ThemeService);
-
   private library = inject(FaIconLibrary);
+
+  readonly logoUrl = computed(() => (this.themeService.isDark() ? '/content/images/logo_blanco.webp' : '/content/images/melit-logo.png'));
 
   constructor() {
     this.library.addIcons(
@@ -101,22 +96,17 @@ export default class SidebarComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.currentLanguage = this.translateService.currentLang ?? this.translateService.defaultLang;
-
     this.langChangeSubscription = this.translateService.onLangChange.subscribe((event: LangChangeEvent) => {
       this.currentLanguage = event.lang;
     });
-
     this.accountService.identity().subscribe((account: Account | null) => {
       this.account = account;
-
-      // ✅ CONSERVADO: Tu lógica de notificaciones
       if (account) {
         this.notificacionService.cargarNotificaciones();
       }
     });
   }
 
-  // 🔥 RESTAURADO: El método que exige el "implements OnDestroy"
   ngOnDestroy(): void {
     if (this.langChangeSubscription) {
       this.langChangeSubscription.unsubscribe();

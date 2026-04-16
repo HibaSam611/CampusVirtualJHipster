@@ -1,16 +1,14 @@
 @if (account()) {
-  <!-- APP COMPLETA: Solo si estás logueado -->
   <div class="d-flex vh-100 overflow-hidden bg-light">
-    <jhi-sidebar></jhi-sidebar>
+    <jhi-sidebar class="flex-shrink-0 h-100" style="display: block"></jhi-sidebar>
 
-    <main class="flex-grow-1 overflow-auto p-4 p-md-5">
+    <main class="flex-grow-1 overflow-auto p-4 p-md-5 h-100">
       <div class="container-fluid p-0" style="max-width: 1400px; margin: 0 auto">
         <router-outlet></router-outlet>
       </div>
     </main>
   </div>
 } @else {
-  <!-- ZONA PÚBLICA (Login, Registro, Recuperar clave) a pantalla completa -->
   <div class="vh-100 d-flex align-items-center justify-content-center bg-light w-100 overflow-auto py-5">
     <router-outlet></router-outlet>
     <jhi-cookie-banner></jhi-cookie-banner>

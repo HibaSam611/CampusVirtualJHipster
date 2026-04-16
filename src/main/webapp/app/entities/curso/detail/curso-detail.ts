@@ -20,7 +20,7 @@ import {
   faBullhorn,
   faBellSlash,
 } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { TemaService } from 'app/entities/tema/service/tema.service';
 import { ITema } from 'app/entities/tema/tema.model';
@@ -79,6 +79,7 @@ export class CursoDetail {
   protected cursoService = inject(CursoService);
   protected library = inject(FaIconLibrary);
   protected router = inject(Router);
+  protected translateService = inject(TranslateService);
 
   constructor() {
     this.library.addIcons(
@@ -173,8 +174,10 @@ export class CursoDetail {
       error: () => this.hilosBruto.set([]),
     });
   }
+
   borrarForo(id: number): void {
-    if (confirm('¿Estás seguro de que quieres eliminar este debate permanentemente? Se perderán todos sus mensajes.')) {
+    const confirmMessage = this.translateService.instant('curso.detail.foro.deleteConfirm');
+    if (confirm(confirmMessage)) {
       this.chatService.delete(id).subscribe({
         next: () => {
           const currentCurso = this.curso();
@@ -182,13 +185,17 @@ export class CursoDetail {
             this.loadForo(currentCurso.id);
           }
         },
-        error: () => alert('Hubo un error al eliminar el debate.'),
+        error: () => {
+          const errorMessage = this.translateService.instant('curso.detail.foro.deleteError');
+          alert(errorMessage);
+        },
       });
     }
   }
 
   borrarAnuncio(id: number): void {
-    if (confirm('¿Estás seguro de que quieres eliminar este anuncio permanentemente?')) {
+    const confirmMessage = this.translateService.instant('curso.detail.anuncios.deleteConfirm');
+    if (confirm(confirmMessage)) {
       this.chatService.delete(id).subscribe({
         next: () => {
           const currentCurso = this.curso();
@@ -196,7 +203,10 @@ export class CursoDetail {
             this.loadForo(currentCurso.id);
           }
         },
-        error: () => alert('Hubo un error al eliminar el anuncio.'),
+        error: () => {
+          const errorMessage = this.translateService.instant('curso.detail.anuncios.deleteError');
+          alert(errorMessage);
+        },
       });
     }
   }
@@ -224,13 +234,17 @@ export class CursoDetail {
   expulsarAlumno(alumnoToRemove: IUser): void {
     const currentCurso = this.curso();
     if (!currentCurso?.id || !alumnoToRemove.id) return;
-    if (confirm(`¿Estás seguro de que quieres expulsar a ${alumnoToRemove.login} del curso?`)) {
+
+    const confirmMessage = this.translateService.instant('curso.detail.alumnosModal.expulsarConfirm', { username: alumnoToRemove.login });
+
+    if (confirm(confirmMessage)) {
       this.cursoService.expulsarAlumno(currentCurso.id, alumnoToRemove.id).subscribe({
         next() {
           globalThis.location.reload();
         },
-        error() {
-          alert('Error al expulsar al alumno.');
+        error: () => {
+          const errorMessage = this.translateService.instant('curso.detail.alumnosModal.expulsarError');
+          alert(errorMessage);
         },
       });
     }
