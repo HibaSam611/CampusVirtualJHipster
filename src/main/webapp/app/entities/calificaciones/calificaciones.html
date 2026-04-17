@@ -2,7 +2,6 @@
   <jhi-alert-error></jhi-alert-error>
   <jhi-alert></jhi-alert>
 
-  <!-- ============ HEADER ============ -->
   <header class="cali-header">
     @if (currentView() !== 'CURSOS') {
       <button class="cali-back-btn" (click)="volver()" aria-label="Volver">
@@ -16,19 +15,17 @@
 
     <div class="cali-titles">
       <p class="cali-eyebrow">
-        {{
-          currentView() === 'CURSOS'
-            ? isProfesor()
-              ? 'Seguimiento académico'
-              : 'Tu rendimiento'
-            : currentView() === 'ALUMNOS'
-              ? 'Panel del profesor'
-              : 'Informe del alumno'
-        }}
+        @if (currentView() === 'CURSOS') {
+          {{ (isProfesor() ? 'calificaciones.header.academicTracking' : 'calificaciones.header.yourPerformance') | translate }}
+        } @else if (currentView() === 'ALUMNOS') {
+          {{ 'calificaciones.header.teacherPanel' | translate }}
+        } @else {
+          {{ 'calificaciones.header.studentReport' | translate }}
+        }
       </p>
       <h1 class="cali-title">
         @if (currentView() === 'CURSOS') {
-          <span jhiTranslate="global.calificaciones.title.cursos">Cursos</span>
+          <span jhiTranslate="calificaciones.title.cursos">Cursos</span>
         } @else if (currentView() === 'ALUMNOS') {
           <span>{{ cursoSeleccionado()?.nombre }}</span>
         } @else {
@@ -38,13 +35,12 @@
     </div>
   </header>
 
-  <!-- ============ VISTA CURSOS ============ -->
   @if (currentView() === 'CURSOS') {
     @if (cursos().length === 0) {
       <div class="cali-empty">
         <fa-icon icon="folder-open"></fa-icon>
-        <h4>No hay cursos todavía</h4>
-        <p>Cuando tengas cursos asignados, aparecerán aquí.</p>
+        <h4 jhiTranslate="calificaciones.empty.noCourses.title">No hay cursos todavía</h4>
+        <p jhiTranslate="calificaciones.empty.noCourses.desc">Cuando tengas cursos asignados, aparecerán aquí.</p>
       </div>
     } @else {
       <div class="cali-cursos-grid">
@@ -61,7 +57,7 @@
             <div class="cali-curso-body">
               <h3 class="cali-curso-name">{{ curso.nombre }}</h3>
               <p class="cali-curso-sub">
-                {{ isProfesor() ? 'Ver alumnos y medias' : 'Ver mis notas' }}
+                {{ (isProfesor() ? 'calificaciones.course.teacherSubtitle' : 'calificaciones.course.studentSubtitle') | translate }}
               </p>
             </div>
             <div class="cali-curso-arrow">
@@ -73,13 +69,12 @@
     }
   }
 
-  <!-- ============ VISTA ALUMNOS ============ -->
   @if (currentView() === 'ALUMNOS') {
     @if (listaNotasProfesor().length === 0) {
       <div class="cali-empty">
         <fa-icon icon="user-slash"></fa-icon>
-        <h4>Sin alumnos matriculados</h4>
-        <p>Todavía no hay calificaciones para este curso.</p>
+        <h4 jhiTranslate="calificaciones.empty.noStudents.title">Sin alumnos matriculados</h4>
+        <p jhiTranslate="calificaciones.empty.noStudents.desc">Todavía no hay calificaciones para este curso.</p>
       </div>
     } @else {
       <div class="cali-alumnos-grid">
@@ -94,16 +89,16 @@
               <h4 class="cali-alumno-nombre">{{ nombre }}</h4>
               <small class="cali-alumno-meta">
                 <fa-icon [icon]="aprobado ? 'check-circle' : 'exclamation-circle'" class="me-1"></fa-icon>
-                {{ aprobado ? 'Aprobado' : 'Suspenso' }}
+                {{ (aprobado ? 'calificaciones.status.passed' : 'calificaciones.status.failed') | translate }}
               </small>
             </div>
             <div class="cali-alumno-nota">
               <span class="nota-val">{{ boletin.notaMedia | number: '1.1-1' }}</span>
-              <span class="nota-label">Media</span>
+              <span class="nota-label" jhiTranslate="calificaciones.student.average">Media</span>
             </div>
             <button class="cali-btn-ver" (click)="verDetalleAlumno(boletin)">
               <fa-icon icon="eye"></fa-icon>
-              <span>Ver</span>
+              <span jhiTranslate="calificaciones.student.view">Ver</span>
             </button>
           </article>
         }
@@ -111,13 +106,11 @@
     }
   }
 
-  <!-- ============ VISTA NOTAS ============ -->
   @if (currentView() === 'NOTAS') {
     @let data = alumnoDetalle() || notasAlumno();
     @let media = data?.notaMedia ?? 0;
     @let totalTareas = data?.tareas?.length ?? 0;
 
-    <!-- HERO con nota media -->
     <section class="cali-hero" [class.aprobado]="media >= 5" [class.suspenso]="media < 5">
       <div class="cali-hero-ring">
         <svg viewBox="0 0 120 120" class="cali-ring-svg" aria-hidden="true">
@@ -137,49 +130,53 @@
         </div>
       </div>
       <div class="cali-hero-content">
-        <p class="cali-hero-eyebrow" jhiTranslate="global.calificaciones.finalAverage">Nota Media Final</p>
-        <h2 class="cali-hero-label">{{ calificacionTexto(media) }}</h2>
+        <p class="cali-hero-eyebrow" jhiTranslate="calificaciones.hero.finalAverage">Nota Media Final</p>
+        <h2 class="cali-hero-label">{{ calificacionTexto(media) | translate }}</h2>
         <p class="cali-hero-sub">
           <fa-icon icon="graduation-cap" class="me-2"></fa-icon>
-          {{ totalTareas }} {{ totalTareas === 1 ? 'tarea' : 'tareas' }} en total
+          {{
+            totalTareas === 1
+              ? ('calificaciones.hero.singleTask' | translate: { count: totalTareas })
+              : ('calificaciones.hero.totalTasks' | translate: { count: totalTareas })
+          }}
         </p>
       </div>
 
-      <!-- Stats rápidas -->
       <div class="cali-hero-stats">
         <div class="cali-stat">
           <div class="cali-stat-icon ok"><fa-icon icon="check-circle"></fa-icon></div>
           <div class="cali-stat-body">
             <strong>{{ statsNotas().aprobadas }}</strong>
-            <small>Aprobadas</small>
+            <small jhiTranslate="calificaciones.hero.stats.passed">Aprobadas</small>
           </div>
         </div>
         <div class="cali-stat">
           <div class="cali-stat-icon ko"><fa-icon icon="times-circle"></fa-icon></div>
           <div class="cali-stat-body">
             <strong>{{ statsNotas().suspensas }}</strong>
-            <small>Suspensas</small>
+            <small jhiTranslate="calificaciones.hero.stats.failed">Suspensas</small>
           </div>
         </div>
         <div class="cali-stat">
           <div class="cali-stat-icon wait"><fa-icon icon="hourglass-half"></fa-icon></div>
           <div class="cali-stat-body">
             <strong>{{ statsNotas().pendientes }}</strong>
-            <small>Pendientes</small>
+            <small jhiTranslate="calificaciones.hero.stats.pending">Pendientes</small>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Lista de tareas -->
     @if (totalTareas === 0) {
       <div class="cali-empty">
         <fa-icon icon="clipboard-list"></fa-icon>
-        <h4>Sin tareas todavía</h4>
-        <p>En cuanto haya tareas calificadas se mostrarán aquí.</p>
+        <h4 jhiTranslate="calificaciones.empty.noTasks.title">Sin tareas todavía</h4>
+        <p jhiTranslate="calificaciones.empty.noTasks.desc">En cuanto haya tareas calificadas se mostrarán aquí.</p>
       </div>
     } @else {
-      <h3 class="cali-subheader"><fa-icon icon="list-ul" class="me-2"></fa-icon> Desglose de tareas</h3>
+      <h3 class="cali-subheader">
+        <fa-icon icon="list-ul" class="me-2"></fa-icon> <span jhiTranslate="calificaciones.tasks.breakdown">Desglose de tareas</span>
+      </h3>
       <ul class="cali-tareas-list">
         @for (t of data?.tareas; track $index) {
           @let notaVal = t.nota;
@@ -211,7 +208,7 @@
               @if (t.tareaId) {
                 <a [routerLink]="['/tarea', t.tareaId, 'view']" class="cali-btn-ver" [attr.aria-label]="'Ver tarea ' + t.tituloTarea">
                   <fa-icon icon="eye"></fa-icon>
-                  <span class="d-none d-sm-inline" jhiTranslate="global.calificaciones.table.button">Ver Tarea</span>
+                  <span class="d-none d-sm-inline" jhiTranslate="calificaciones.tasks.viewTask">Ver Tarea</span>
                 </a>
               }
             </div>
