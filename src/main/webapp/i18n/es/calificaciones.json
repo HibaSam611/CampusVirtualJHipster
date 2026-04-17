@@ -1,0 +1,60 @@
+{
+  "calificaciones": {
+    "title": {
+      "cursos": "Cursos"
+    },
+    "header": {
+      "academicTracking": "Seguimiento académico",
+      "yourPerformance": "Tu rendimiento",
+      "teacherPanel": "Panel del profesor",
+      "studentReport": "Informe del alumno"
+    },
+    "empty": {
+      "noCourses": {
+        "title": "No hay cursos todavía",
+        "desc": "Cuando tengas cursos asignados, aparecerán aquí."
+      },
+      "noStudents": {
+        "title": "Sin alumnos matriculados",
+        "desc": "Todavía no hay calificaciones para este curso."
+      },
+      "noTasks": {
+        "title": "Sin tareas todavía",
+        "desc": "En cuanto haya tareas calificadas se mostrarán aquí."
+      }
+    },
+    "course": {
+      "teacherSubtitle": "Ver alumnos y medias",
+      "studentSubtitle": "Ver mis notas"
+    },
+    "student": {
+      "average": "Media",
+      "view": "Ver"
+    },
+    "status": {
+      "passed": "Aprobado",
+      "failed": "Suspenso"
+    },
+    "hero": {
+      "finalAverage": "Nota Media Final",
+      "totalTasks": "{{ count }} tareas en total",
+      "singleTask": "{{ count }} tarea en total",
+      "stats": {
+        "passed": "Aprobadas",
+        "failed": "Suspensas",
+        "pending": "Pendientes"
+      }
+    },
+    "tasks": {
+      "breakdown": "Desglose de tareas",
+      "viewTask": "Ver Tarea"
+    },
+    "grades": {
+      "excellent": "Sobresaliente",
+      "veryGood": "Notable",
+      "good": "Bien",
+      "sufficient": "Suficiente",
+      "insufficient": "Insuficiente"
+    }
+  }
+}
