@@ -175,3 +175,12 @@ html.melit-dark {
     background: transparent;
   }
 }
+
+.melit-divider {
+  min-height: 1px;
+  height: 1px;
+  width: 85%;
+  margin: 0 auto;
+  background: linear-gradient(to right, transparent, rgba(13, 110, 253, 0.35), transparent);
+  flex-shrink: 0;
+}
