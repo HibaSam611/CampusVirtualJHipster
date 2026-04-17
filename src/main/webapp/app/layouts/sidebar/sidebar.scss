@@ -26,7 +26,7 @@ html.melit-dark {
   display: flex;
   flex-direction: column;
   z-index: 1050;
-  overflow: visible !important; // 🔥 CLAVE: Permite que el botón se vea fuera
+  overflow: visible !important;
 
   &.collapsed {
     width: var(--sidebar-collapsed-width);
@@ -118,10 +118,10 @@ html.melit-dark {
 .logo-img {
   object-fit: contain;
   &.logo-expanded {
-    max-height: 70px;
+    max-height: 90px;
   }
   &.logo-minimized {
-    max-height: 45px;
+    max-height: 50px;
   }
 }
 .sidebar-footer {

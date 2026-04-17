@@ -1069,4 +1069,43 @@ html.melit-dark {
   select option:hover {
     box-shadow: 0 0 10px 100px rgba(13, 110, 253, 0.35) inset !important;
   }
+
+  // EXCEPCIÓN: login y register se quedan SIEMPRE en claro
+  jhi-login,
+  jhi-register {
+    .field-input-wrapper {
+      background: #f5f7fb !important;
+      border-color: transparent !important;
+
+      &:focus-within {
+        background: #ffffff !important;
+        border-color: #7c5fff !important;
+      }
+
+      // Añadimos todos los tipos para ganar en especificidad al modo oscuro
+      input,
+      input[type='text'],
+      input[type='email'],
+      input[type='password'],
+      .form-control {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #1a2655 !important;
+
+        &::placeholder {
+          color: #aab2c4 !important;
+          -webkit-text-fill-color: #aab2c4 !important;
+        }
+
+        &:-webkit-autofill,
+        &:-webkit-autofill:hover,
+        &:-webkit-autofill:focus,
+        &:-webkit-autofill:active {
+          -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+          transition: background-color 5000s ease-in-out 0s;
+          -webkit-text-fill-color: #1a2655 !important;
+        }
+      }
+    }
+  }
 }
