@@ -2,7 +2,7 @@
   <div class="sidebar-header d-flex align-items-center justify-content-center py-4 px-2">
     <a routerLink="/" class="text-decoration-none d-flex align-items-center justify-content-center w-100 logo-link">
       <img
-        src="content/images/melit-logo.png"
+        [src]="logoUrl()"
         alt="MELIT Logo"
         class="logo-img transition-all"
         [class.logo-expanded]="!isCollapsed"
