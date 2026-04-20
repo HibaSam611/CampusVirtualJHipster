@@ -43,4 +43,8 @@ public interface TareaRepository extends JpaRepository<Tarea, Long>, JpaSpecific
             "WHERE alumno.login = ?#{authentication.name} OR curso.profesor.login = ?#{authentication.name}"
     )
     List<Tarea> findTareasForCurrentUser();
+
+    // SEGURIDAD: Obtener el cursoId de una tarea (para verificar acceso)
+    @Query("SELECT t.tema.curso.id FROM Tarea t WHERE t.id = :tareaId")
+    Optional<Long> findCursoIdByTareaId(@Param("tareaId") Long tareaId);
 }

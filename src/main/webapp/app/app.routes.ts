@@ -15,11 +15,13 @@ const routes: Routes = [
     path: 'calendario',
     loadComponent: () => import('./calendario/calendario').then(m => m.Calendario),
     title: 'campusVirtualMelitApp.calendario.title',
+    canActivate: [UserRouteAccessService],
   },
   {
     path: 'calificaciones',
     loadComponent: () => import('./entities/calificaciones/calificaciones'),
     title: 'global.calificaciones.title.cursos',
+    canActivate: [UserRouteAccessService],
   },
   {
     path: 'admin',

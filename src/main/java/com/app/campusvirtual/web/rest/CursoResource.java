@@ -112,6 +112,7 @@ public class CursoResource {
     }
 
     @GetMapping("/profesor/mis-cursos")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<CursoDTO>> getMisCursos(
         CursoCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -351,6 +352,26 @@ public class CursoResource {
         } catch (IOException e) {
             LOG.error("Error al guardar la imagen del curso", e);
             throw new BadRequestAlertException("No se pudo subir la imagen", ENTITY_NAME, "uploaderror");
+        }
+    }
+
+    // ======================================================================
+    // MÉTODO AUXILIAR DE SEGURIDAD
+    // ======================================================================
+
+    /**
+     * Verifica que el usuario actual tenga acceso a un curso.
+     * Los ADMIN pasan siempre. Los demás deben ser profesor o alumno del curso.
+     */
+    private void verificarAccesoCurso(Long cursoId) {
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            return; // Los admins ven todo
+        }
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+            new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+        );
+        if (!cursoRepository.tieneAcceso(cursoId, login)) {
+            throw new BadRequestAlertException("No tienes acceso a este curso", ENTITY_NAME, "accessdenied");
         }
     }
 }

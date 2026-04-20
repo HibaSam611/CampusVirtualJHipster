@@ -48,7 +48,7 @@ spring:
     host: smtp.gmail.com
     port: 587
     username: campusvirtualmelit@gmail.com
-    password: tawnivtiugaxahzt
+    password: ${MAIL_PASSWORD}
     protocol: smtp
     tls: true
     properties:

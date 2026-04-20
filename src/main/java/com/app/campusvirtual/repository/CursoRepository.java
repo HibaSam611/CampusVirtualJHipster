@@ -59,4 +59,13 @@ public interface CursoRepository extends CursoRepositoryWithBagRelationships, Jp
             "AND LOWER(c.nombre) LIKE LOWER(CONCAT('%', :searchTerm, '%'))"
     )
     Page<Curso> findCursosNoMatriculados(@Param("login") String login, @Param("searchTerm") String searchTerm, Pageable pageable);
+
+    // SEGURIDAD: Verificar si un usuario tiene acceso a un curso
+    // (es profesor del curso O está matriculado como alumno)
+    @Query(
+        "SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM Curso c " +
+            "LEFT JOIN c.alumnoses a " +
+            "WHERE c.id = :cursoId AND (c.profesor.login = :login OR a.login = :login)"
+    )
+    boolean tieneAcceso(@Param("cursoId") Long cursoId, @Param("login") String login);
 }

@@ -108,8 +108,18 @@ public class AccountResource {
             new RuntimeException("No se encontró el login del usuario actual")
         );
 
+        // SEGURIDAD: Validar que sea una imagen
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "El archivo debe ser una imagen"));
+        }
+
+        // SEGURIDAD: Límite de tamaño (5 MB, igual que cursos)
+        if (file.getSize() > 5L * 1024L * 1024L) {
+            return ResponseEntity.badRequest().body(Map.of("error", "La imagen no puede pesar más de 5 MB"));
+        }
+
         try {
-            // Cambio CRÍTICO: Ahora apunta a la subcarpeta 'uploads/fotosPerfil'
             Path rootPath = Paths.get("uploads/fotosPerfil");
 
             if (!Files.exists(rootPath)) {
@@ -122,8 +132,21 @@ public class AccountResource {
                 extension = originalName.substring(originalName.lastIndexOf("."));
             }
 
-            // Generamos nombre único
-            String fileName = login + "_" + System.currentTimeMillis() + extension;
+            // SEGURIDAD: Solo permitir extensiones de imagen válidas
+            String extLower = extension.toLowerCase();
+            if (
+                !extLower.equals(".jpg") &&
+                !extLower.equals(".jpeg") &&
+                !extLower.equals(".png") &&
+                !extLower.equals(".gif") &&
+                !extLower.equals(".webp")
+            ) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Extensión de imagen no permitida"));
+            }
+
+            // Sanitizamos el login por si contiene caracteres extraños
+            String safeLogin = login.replaceAll("[^a-zA-Z0-9._-]", "_");
+            String fileName = safeLogin + "_" + System.currentTimeMillis() + extension;
             Path filePath = rootPath.resolve(fileName);
 
             // Guardar físicamente

@@ -1,7 +1,9 @@
 package com.app.campusvirtual.web.rest;
 
 import com.app.campusvirtual.domain.Tarea;
+import com.app.campusvirtual.repository.CursoRepository;
 import com.app.campusvirtual.repository.TareaRepository;
+import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.TareaQueryService;
 import com.app.campusvirtual.service.TareaService;
 import com.app.campusvirtual.service.criteria.TareaCriteria;
@@ -48,10 +50,18 @@ public class TareaResource {
 
     private final TareaQueryService tareaQueryService;
 
-    public TareaResource(TareaService tareaService, TareaRepository tareaRepository, TareaQueryService tareaQueryService) {
+    private final CursoRepository cursoRepository;
+
+    public TareaResource(
+        TareaService tareaService,
+        TareaRepository tareaRepository,
+        TareaQueryService tareaQueryService,
+        CursoRepository cursoRepository
+    ) {
         this.tareaService = tareaService;
         this.tareaRepository = tareaRepository;
         this.tareaQueryService = tareaQueryService;
+        this.cursoRepository = cursoRepository;
     }
 
     /**
@@ -153,7 +163,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Tareas in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<TareaDTO>> getAllTareas(
         TareaCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -172,7 +182,7 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> countTareas(TareaCriteria criteria) {
         LOG.debug("REST request to count Tareas by criteria: {}", criteria);
         return ResponseEntity.ok().body(tareaQueryService.countByCriteria(criteria));
@@ -185,9 +195,10 @@ public class TareaResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the tareaDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<TareaDTO> getTarea(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Tarea : {}", id);
+        verificarAccesoTarea(id);
         Optional<TareaDTO> tareaDTO = tareaService.findOne(id);
         return ResponseUtil.wrapOrNotFound(tareaDTO);
     }
@@ -212,7 +223,29 @@ public class TareaResource {
      * GET  /mis-tareas-calendario : get all the tareas for the current logged in user.
      */
     @GetMapping("/mis-tareas-calendario")
-    public List<Tarea> getAllMisTareas() {
-        return tareaRepository.findTareasForCurrentUser();
+    @PreAuthorize("hasAnyRole('ROLE_USER', 'ROLE_PROFESOR')")
+    public ResponseEntity<List<TareaDTO>> getAllMisTareas() {
+        List<Tarea> tareas = tareaRepository.findTareasForCurrentUser();
+        List<TareaDTO> dtos = tareas.stream().map(tareaService::mapToDto).toList();
+        return ResponseEntity.ok().body(dtos);
+    }
+
+    // ======================================================================
+    // MÉTODO AUXILIAR DE SEGURIDAD
+    // ======================================================================
+
+    /**
+     * Verifica que el usuario actual tiene acceso al curso al que pertenece la tarea.
+     * Cadena: Tarea → Tema → Curso → profesor/alumnos
+     */
+    private void verificarAccesoTarea(Long tareaId) {
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) return;
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+            new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+        );
+        Long cursoId = tareaRepository.findCursoIdByTareaId(tareaId).orElse(null);
+        if (cursoId != null && !cursoRepository.tieneAcceso(cursoId, login)) {
+            throw new BadRequestAlertException("No tienes acceso a esta tarea", ENTITY_NAME, "accessdenied");
+        }
     }
 }

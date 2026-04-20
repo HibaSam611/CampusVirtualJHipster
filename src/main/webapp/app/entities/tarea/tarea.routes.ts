@@ -28,6 +28,9 @@ const tareaRoute: Routes = [
     resolve: {
       tarea: TareaResolve,
     },
+    data: {
+      authorities: ['ROLE_ADMIN', 'ROLE_PROFESOR'],
+    },
     canActivate: [UserRouteAccessService],
   },
   {
@@ -35,6 +38,9 @@ const tareaRoute: Routes = [
     loadComponent: () => import('./update/tarea-update').then(m => m.TareaUpdate),
     resolve: {
       tarea: TareaResolve,
+    },
+    data: {
+      authorities: ['ROLE_ADMIN', 'ROLE_PROFESOR'],
     },
     canActivate: [UserRouteAccessService],
   },
