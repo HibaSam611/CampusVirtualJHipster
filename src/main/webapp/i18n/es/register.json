@@ -31,6 +31,11 @@
       "email": {
         "required": "El email es obligatorio.",
         "invalid": "El email no es válido."
+      },
+      "password": {
+        "help": "La contraseña debe tener un mínimo de 8 caracteres.",
+        "required": "La contraseña es obligatoria.",
+        "minlength": "Te faltan caracteres, el mínimo son 8."
       }
     },
     "aria": {
@@ -39,31 +44,12 @@
     },
     "brand": {
       "badge": "Únete al campus",
-      "headline": "empieza tu viaje aquí.",
+      "headline": "Empieza tu viaje aquí.",
       "tagline": "Crea tu cuenta para acceder a todos nuestros cursos, materiales y herramientas de formación tecnológica.",
       "benefit1": "Acceso instantáneo al catálogo de cursos",
       "benefit2": "Seguimiento personalizado de tu progreso",
       "benefit3": "Tareas, foros y entregas en un único lugar",
       "benefit4": "Soporte directo con profesores y compañeros"
-    },
-    "messages": {
-      "validate": {
-        "login": {
-          "required": "Su nombre de usuario es obligatorio.",
-          "minlength": "Su nombre de usuario debe tener al menos 1 caracter.",
-          "maxlength": "Su nombre de usuario no puede tener más de 50 caracteres.",
-          "pattern": "Su nombre de usuario no es válido."
-        }
-      },
-      "success": "<strong>¡Registro guardado!</strong> Por favor, revise su correo electrónico para confirmar.",
-      "error": {
-        "fail": "<strong>¡El registro ha fallado!</strong> Por favor, inténtelo de nuevo más tarde.",
-        "userexists": "<strong>¡El nombre de usuario ya está registrado!</strong> Por favor, escoja otro usuario.",
-        "emailexists": "<strong>¡El correo electrónico ya está en uso!</strong> Por favor, escoja otro email."
-      },
-      "info": {
-        "login": "¿Ya tienes cuenta?"
-      }
     },
     "greeting": {
       "morning": "Buenos días",
