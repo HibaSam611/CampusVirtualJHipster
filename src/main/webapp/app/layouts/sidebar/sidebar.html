@@ -113,7 +113,7 @@
       </a>
     </li>
 
-    <li class="nav-item position-relative" [title]="'Notificaciones'">
+    <li class="nav-item position-relative" [title]="'global.menu.notifications.title' | translate">
       <div class="dropdown" ngbDropdown placement="end" container="body">
         <a
           class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary pointer"
@@ -129,7 +129,7 @@
               </span>
             }
           </div>
-          <span class="nav-text ms-3 fw-medium">Notificaciones</span>
+          <span class="nav-text ms-3 fw-medium">{{ 'global.menu.notifications.title' | translate }}</span>
         </a>
 
         <div
@@ -142,8 +142,10 @@
             class="p-3 border-bottom bg-light rounded-top-4 d-flex justify-content-between align-items-center position-sticky top-0"
             style="z-index: 10"
           >
-            <h6 class="m-0 fw-bold text-dark">Tus Notificaciones</h6>
-            <span class="badge bg-primary rounded-pill">{{ notificacionService.unreadCount() }} nuevas</span>
+            <h6 class="m-0 fw-bold text-dark">{{ 'global.menu.notifications.header' | translate }}</h6>
+            <span class="badge bg-primary rounded-pill">
+              {{ notificacionService.unreadCount() }} {{ 'global.menu.notifications.new' | translate }}
+            </span>
           </div>
 
           <div class="list-group list-group-flush">
@@ -169,7 +171,7 @@
                   <button
                     class="btn btn-sm btn-light text-danger p-2 ms-2 rounded-circle border-0"
                     (click)="notificacionService.marcarComoLeida(noti.id); $event.stopPropagation()"
-                    title="Marcar como leída"
+                    [title]="'global.menu.notifications.markAsRead' | translate"
                   >
                     <fa-icon icon="times-circle"></fa-icon>
                   </button>
@@ -178,8 +180,8 @@
             } @empty {
               <div class="p-5 text-center text-muted">
                 <fa-icon icon="bell-slash" class="fs-1 mb-3 opacity-50 text-primary"></fa-icon>
-                <h6 class="fw-bold text-dark">Todo al día</h6>
-                <p class="mb-0 small">No tienes notificaciones pendientes.</p>
+                <h6 class="fw-bold text-dark">{{ 'global.menu.notifications.emptyTitle' | translate }}</h6>
+                <p class="mb-0 small">{{ 'global.menu.notifications.emptyText' | translate }}</p>
               </div>
             }
           </div>
