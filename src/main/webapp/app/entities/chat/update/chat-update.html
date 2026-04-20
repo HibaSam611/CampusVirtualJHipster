@@ -9,11 +9,11 @@
     @if (esModoPrivado()) {
       <span jhiTranslate="campusVirtualMelitApp.chat.home.createLabel">Nuevo Chat Privado</span>
     } @else if (editForm.controls.id.value !== null) {
-      <span>Editar Debate</span>
+      <span jhiTranslate="campusVirtualMelitApp.chat.home.editLabel">Editar Debate</span>
     } @else if (isAviso()) {
-      <span>Crear Nuevo Anuncio Oficial</span>
+      <span jhiTranslate="campusVirtualMelitApp.chat.home.createAvisoLabel">Crear Nuevo Anuncio Oficial</span>
     } @else {
-      <span>Abrir Nuevo Debate</span>
+      <span jhiTranslate="campusVirtualMelitApp.chat.home.createDebateLabel">Abrir Nuevo Debate</span>
     }
   </h3>
 
@@ -24,11 +24,15 @@
   <div class="px-4 py-2 bg-white-50 border-bottom">
     <p class="mb-0 text-muted small">
       @if (esModoPrivado()) {
-        Selecciona una persona para comenzar una conversación privada.
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.helpPrivado"
+          >Selecciona una persona para comenzar una conversación privada.</span
+        >
       } @else if (isAviso()) {
-        Este aviso se publicará exclusivamente en la sección de Anuncios del curso.
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.helpAviso"
+          >Este aviso se publicará exclusivamente en la sección de Anuncios del curso.</span
+        >
       } @else {
-        Inicia una nueva conversación en el foro del curso.
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.helpForo">Inicia una nueva conversación en el foro del curso.</span>
       }
     </p>
   </div>
@@ -77,7 +81,6 @@
                   'bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle': getRoleDisplay(user) === 'Alumno',
                 }"
               >
-                {{ getRoleDisplay(user) }}
               </span>
             </div>
           </div>
@@ -88,7 +91,7 @@
       } @empty {
         <div class="text-center p-5">
           <fa-icon icon="user-slash" class="fs-1 text-muted opacity-50 mb-3 d-block"></fa-icon>
-          <h5 class="text-muted fw-bold">No se encontraron usuarios</h5>
+          <h5 class="text-muted fw-bold" jhiTranslate="campusVirtualMelitApp.chat.home.noUsers">No se encontraron usuarios</h5>
         </div>
       }
     </div>
@@ -97,7 +100,7 @@
       <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
         <div class="mb-4">
           <label class="form-label fw-bold text-dark mb-2" for="field_nombre">
-            {{ isAviso() ? 'Título del Anuncio' : 'Tema de discusión' }}
+            {{ (isAviso() ? 'campusVirtualMelitApp.chat.home.avisoTitle' : 'campusVirtualMelitApp.chat.home.debateTitle') | translate }}
           </label>
           <div [class.input-group]="isAviso()">
             @if (isAviso()) {
@@ -110,7 +113,10 @@
               name="nombre"
               id="field_nombre"
               formControlName="nombre"
-              [placeholder]="isAviso() ? 'Ej: Fecha de recuperación...' : 'Ej: Dudas sobre la Tarea 1...'"
+              [placeholder]="
+                (isAviso() ? 'campusVirtualMelitApp.chat.home.avisoPlaceholder' : 'campusVirtualMelitApp.chat.home.debatePlaceholder')
+                  | translate
+              "
             />
           </div>
         </div>
@@ -155,7 +161,9 @@
       "
     >
       <fa-icon icon="save" class="me-2"></fa-icon>
-      <span>{{ isAviso() ? 'Publicar Anuncio' : 'Publicar Debate' }}</span>
+      <span>{{
+        (isAviso() ? 'campusVirtualMelitApp.chat.home.publishAviso' : 'campusVirtualMelitApp.chat.home.publishDebate') | translate
+      }}</span>
     </button>
   }
 </div>
