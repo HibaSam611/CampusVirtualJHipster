@@ -115,6 +115,7 @@ public class MensajeResource {
         if (!mensajeRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        verificarPropiedadMensaje(id);
 
         mensajeDTO = mensajeService.update(mensajeDTO);
         return ResponseEntity.ok()
@@ -150,6 +151,7 @@ public class MensajeResource {
         if (!mensajeRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        verificarPropiedadMensaje(id);
 
         Optional<MensajeDTO> result = mensajeService.partialUpdate(mensajeDTO);
 
@@ -264,5 +266,26 @@ public class MensajeResource {
         mensajeService.marcarComoLeidos(chatId, currentUserLogin);
 
         return ResponseEntity.noContent().build();
+    }
+
+    private void verificarPropiedadMensaje(Long mensajeId) {
+        User currentUser = userService
+            .getUserWithAuthorities()
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        boolean isSysAdmin = currentUser
+            .getAuthorities()
+            .stream()
+            .anyMatch(a -> a.getName().equals("ROLE_ADMIN"));
+
+        if (!isSysAdmin) {
+            mensajeRepository
+                .findById(mensajeId)
+                .ifPresent(mensaje -> {
+                    if (mensaje.getCreador() == null || !currentUser.getLogin().equals(mensaje.getCreador().getLogin())) {
+                        throw new BadRequestAlertException("Solo puedes editar tus propios mensajes", ENTITY_NAME, "accessdenied");
+                    }
+                });
+        }
     }
 }

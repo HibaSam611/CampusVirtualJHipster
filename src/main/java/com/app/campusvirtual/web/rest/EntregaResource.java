@@ -29,6 +29,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -143,14 +144,27 @@ public class EntregaResource {
         );
     }
 
-    // 🔥 SOLUCIÓN AL ERROR 403: Permitimos que el alumno consulte la lista para buscar la suya
     @GetMapping("")
-    @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER')")
+    @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<List<EntregaDTO>> getAllEntregas(
         EntregaCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
         LOG.debug("REST request to get Entregas by criteria: {}", criteria);
+
+        // SEGURIDAD: Si es alumno, forzar filtro por su propio login
+        if (!SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR") && !SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+                new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+            );
+            // Forzar el filtro de alumno al usuario actual
+            tech.jhipster.service.filter.LongFilter alumnoFilter = new tech.jhipster.service.filter.LongFilter();
+            // Alternativa: usar un filtro por login si tu criteria lo soporta
+            // Por ahora, redirigir a mis-entregas
+            Page<EntregaDTO> page = entregaService.findByAlumnoLogin(login, pageable);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+            return ResponseEntity.ok().headers(headers).body(page.getContent());
+        }
 
         Page<EntregaDTO> page = entregaQueryService.findByCriteria(criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
@@ -164,11 +178,16 @@ public class EntregaResource {
         return ResponseEntity.ok().body(entregaQueryService.countByCriteria(criteria));
     }
 
-    // 🔥 SOLUCIÓN: Permitimos que el alumno consulte su propia entrega por ID
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER')")
+    @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<EntregaDTO> getEntrega(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Entrega : {}", id);
+
+        // SEGURIDAD: Si es alumno, verificar que la entrega le pertenece
+        if (!SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR") && !SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            verificarPropiedadSiAlumno(id);
+        }
+
         Optional<EntregaDTO> entregaDTO = entregaService.findOne(id);
         return ResponseUtil.wrapOrNotFound(entregaDTO);
     }
@@ -276,8 +295,11 @@ public class EntregaResource {
             Resource resource = new UrlResource(rutaArchivo.toUri());
 
             if (resource.exists() || resource.isReadable()) {
+                String safeFilename =
+                    resource.getFilename() != null ? resource.getFilename().replaceAll("[^a-zA-Z0-9._-]", "_") : "archivo";
+
                 return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(safeFilename).build().toString())
                     .body(resource);
             } else {
                 throw new BadRequestAlertException("El archivo no existe", ENTITY_NAME, "filenotfound");

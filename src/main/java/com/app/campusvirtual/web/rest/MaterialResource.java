@@ -27,6 +27,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -167,7 +168,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Materials in body.
      */
     @GetMapping("")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<MaterialDTO>> getAllMaterials(
         MaterialCriteria criteria,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
@@ -186,7 +187,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/count")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> countMaterials(MaterialCriteria criteria) {
         LOG.debug("REST request to count Materials by criteria: {}", criteria);
         return ResponseEntity.ok().body(materialQueryService.countByCriteria(criteria));
@@ -199,7 +200,7 @@ public class MaterialResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the materialDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<MaterialDTO> getMaterial(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Material : {}", id);
         Optional<MaterialDTO> materialDTO = materialService.findOne(id);
@@ -285,9 +286,11 @@ public class MaterialResource {
             Resource resource = new UrlResource(filePath.toUri());
 
             if (resource.exists()) {
+                String safeFilename =
+                    resource.getFilename() != null ? resource.getFilename().replaceAll("[^a-zA-Z0-9._-]", "_") : "archivo";
+
                 return ResponseEntity.ok()
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
+                    .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(safeFilename).build().toString())
                     .body(resource);
             } else {
                 return ResponseEntity.notFound().build();
