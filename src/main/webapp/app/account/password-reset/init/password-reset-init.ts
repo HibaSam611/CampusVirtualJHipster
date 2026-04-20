@@ -21,6 +21,7 @@ import { PasswordResetInitService } from './password-reset-init.service';
     RouterModule, // Añadido aquí
   ],
   templateUrl: './password-reset-init.html',
+  styleUrl: './password-reset-init.scss',
 })
 export default class PasswordResetInit implements AfterViewInit {
   email = viewChild.required<ElementRef>('email');
