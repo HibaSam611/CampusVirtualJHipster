@@ -4,18 +4,37 @@
       "home": {
         "title": "Entregas",
         "refreshListLabel": "Refrescar lista",
-        "createLabel": "Crear nuevo Entrega",
-        "createOrEditLabel": "Crear o editar Entrega",
-        "notFound": "Ningún Entregas encontrado"
+        "createLabel": "Comenzar Entrega",
+        "createOrEditLabel": "Realizar o modificar entrega",
+        "notFound": "Aún no hay entregas para esta tarea."
       },
-      "created": "Un nuevo Entrega ha sido creado con el identificador {{ param }}",
-      "updated": "Un Entrega ha sido actualizado con el identificador {{ param }}",
-      "deleted": "Un Entrega ha sido eliminado con el identificador {{ param }}",
+      "created": "Tu entrega se ha guardado y enviado correctamente al profesor.",
+      "updated": "Tu entrega ha sido actualizada con éxito.",
+      "deleted": "La entrega ha sido eliminada permanentemente.",
       "delete": {
-        "question": "¿Seguro que quiere eliminar Entrega {{ id }}?"
+        "question": "¿Estás seguro de que deseas eliminar esta entrega y sus archivos adjuntos?"
       },
       "detail": {
-        "title": "Entrega"
+        "title": "Detalles de la Entrega"
+      },
+      "calificar": "Calificar Entrega",
+      "totalAlumnos": "Total alumnos:",
+      "estadoEnum": {
+        "calificado": "Calificado",
+        "entregado": "Entregado",
+        "pendiente": "No entregado"
+      },
+      "action": {
+        "descargar": "Descargar",
+        "calificar": "Calificar"
+      },
+      "modal": {
+        "calificando": "Estás calificando la entrega de",
+        "notaLabel": "Nota (sobre 10)",
+        "notaPlaceholder": "Ej: 8.5",
+        "feedbackLabel": "Comentarios / Feedback",
+        "feedbackPlaceholder": "Escribe aquí las correcciones o un mensaje de ánimo...",
+        "btnGuardar": "Guardar Calificación"
       },
       "update": {
         "uploadTitle": "Sube tu trabajo aquí",
@@ -30,13 +49,13 @@
         }
       },
       "id": "ID",
-      "fechaInicio": "Fecha Inicio",
-      "fechaEntrega": "Fecha Entrega",
-      "rutaArchivo": "Ruta Archivo",
-      "nota": "Nota",
-      "feedbackProfesor": "Feedback Profesor",
-      "estado": "Estado",
-      "tarea": "Tarea",
+      "fechaInicio": "Fecha de inicio",
+      "fechaEntrega": "Fecha de entrega",
+      "rutaArchivo": "Archivo adjunto",
+      "nota": "Nota final",
+      "feedbackProfesor": "Comentarios del profesor",
+      "estado": "Estado de la entrega",
+      "tarea": "Tarea asociada",
       "alumno": "Alumno"
     }
   }

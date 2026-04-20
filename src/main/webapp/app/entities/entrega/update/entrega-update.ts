@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateDirective } from 'app/shared/language';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IEntrega } from '../entrega.model';
@@ -23,7 +24,7 @@ import dayjs from 'dayjs/esm';
   standalone: true,
   selector: 'jhi-entrega-update',
   templateUrl: './entrega-update.html',
-  imports: [ReactiveFormsModule, FontAwesomeModule, TranslateModule],
+  imports: [ReactiveFormsModule, FontAwesomeModule, TranslateModule, TranslateDirective],
 })
 export class EntregaUpdate implements OnInit {
   isSaving = signal(false);
