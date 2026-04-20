@@ -68,7 +68,7 @@
       "subtitle": "Explore all the courses you are enrolled in"
     },
     "mensajes": {
-      "matriculaExito": "✅ Successfully enrolled in \"{{ curso }}\"",
+      "matriculaExito": "Successfully enrolled in \"{{ curso }}\"",
       "errorMatricula": "Error enrolling. Please try again.",
       "errorContrasena": "Incorrect password. Please try again."
     },

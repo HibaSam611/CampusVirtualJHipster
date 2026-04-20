@@ -52,12 +52,19 @@ export default class Login implements OnInit, AfterViewInit, OnDestroy {
     return this.translateService.getCurrentLang() ?? sessionStorage.getItem('locale') ?? localStorage.getItem('locale') ?? 'es';
   }
 
-  /** Saludo dinámico según la hora local del usuario. */
   get saludo(): string {
     const h = new Date().getHours();
+    const lang = this.idiomaActual;
+
+    if (lang === 'en') {
+      if (h >= 6 && h < 13) return 'Good morning';
+      if (h >= 13 && h < 21) return 'Good afternoon';
+      return 'Good evening';
+    }
+
     if (h >= 6 && h < 13) return 'Buenos días';
     if (h >= 13 && h < 21) return 'Buenas tardes';
-    return 'Buenas noches.jhitranslate="login.greeting.evening" ';
+    return 'Buenas noches';
   }
 
   cambiarIdioma(idioma: string): void {
