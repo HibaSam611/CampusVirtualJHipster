@@ -66,4 +66,8 @@ public interface EntregaRepository extends JpaRepository<Entrega, Long>, JpaSpec
 
     boolean existsByRutaArchivoAndAlumno_Login(String rutaArchivo, String login);
     Optional<Entrega> findOneByAlumnoIdAndTareaId(Long alumnoId, Long tareaId);
+
+    // SEGURIDAD: Obtener el cursoId de una entrega (para verificar acceso)
+    @Query("SELECT e.tarea.tema.curso.id FROM Entrega e WHERE e.id = :entregaId")
+    Optional<Long> findCursoIdByEntregaId(@Param("entregaId") Long entregaId);
 }

@@ -238,7 +238,10 @@ public class MaterialResource {
 
         try {
             Files.createDirectories(this.fileStorageLocation);
-            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+            // SEGURIDAD: Sanitizar el nombre del archivo
+            String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "material";
+            originalName = originalName.replaceAll("[^a-zA-Z0-9._-]", "_");
+            String fileName = System.currentTimeMillis() + "_" + originalName;
             Path targetLocation = this.fileStorageLocation.resolve(fileName);
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
@@ -260,6 +263,7 @@ public class MaterialResource {
 
     /**
      * GET /materials/download/:id -> Descarga el archivo físico.
+     * TODO: Verificar que el usuario esté matriculado en el curso del tema al que pertenece el material.
      */
     @GetMapping("/download/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
@@ -271,6 +275,13 @@ public class MaterialResource {
 
         try {
             Path filePath = this.fileStorageLocation.resolve(materialOpt.get().getRutaArchivo()).normalize();
+
+            // SEGURIDAD: Verificar que el path resuelto sigue dentro del directorio de materiales
+            if (!filePath.startsWith(this.fileStorageLocation)) {
+                LOG.warn("¡Intento de path traversal en material! Archivo: {}", materialOpt.get().getRutaArchivo());
+                return ResponseEntity.badRequest().build();
+            }
+
             Resource resource = new UrlResource(filePath.toUri());
 
             if (resource.exists()) {

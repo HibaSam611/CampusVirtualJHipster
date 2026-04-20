@@ -216,6 +216,27 @@ public class MensajeResource {
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteMensaje(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Mensaje : {}", id);
+
+        // SEGURIDAD: Solo el creador del mensaje o un admin puede borrarlo
+        User currentUser = userService
+            .getUserWithAuthorities()
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        boolean isSysAdmin = currentUser
+            .getAuthorities()
+            .stream()
+            .anyMatch(a -> a.getName().equals("ROLE_ADMIN"));
+
+        if (!isSysAdmin) {
+            mensajeRepository
+                .findById(id)
+                .ifPresent(mensaje -> {
+                    if (mensaje.getCreador() == null || !currentUser.getLogin().equals(mensaje.getCreador().getLogin())) {
+                        throw new BadRequestAlertException("Solo puedes borrar tus propios mensajes", ENTITY_NAME, "accessdenied");
+                    }
+                });
+        }
+
         mensajeService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))

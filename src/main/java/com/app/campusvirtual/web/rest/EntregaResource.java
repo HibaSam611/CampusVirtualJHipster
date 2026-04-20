@@ -1,5 +1,6 @@
 package com.app.campusvirtual.web.rest;
 
+import com.app.campusvirtual.repository.CursoRepository;
 import com.app.campusvirtual.repository.EntregaRepository;
 import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.EntregaQueryService;
@@ -59,10 +60,18 @@ public class EntregaResource {
 
     private final EntregaQueryService entregaQueryService;
 
-    public EntregaResource(EntregaService entregaService, EntregaRepository entregaRepository, EntregaQueryService entregaQueryService) {
+    private final CursoRepository cursoRepository;
+
+    public EntregaResource(
+        EntregaService entregaService,
+        EntregaRepository entregaRepository,
+        EntregaQueryService entregaQueryService,
+        CursoRepository cursoRepository
+    ) {
         this.entregaService = entregaService;
         this.entregaRepository = entregaRepository;
         this.entregaQueryService = entregaQueryService;
+        this.cursoRepository = cursoRepository;
     }
 
     @PostMapping("")
@@ -96,6 +105,9 @@ public class EntregaResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        // SEGURIDAD: Si es alumno, solo puede editar su propia entrega
+        verificarPropiedadSiAlumno(id);
+
         entregaDTO = entregaService.update(entregaDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, entregaDTO.getId().toString()))
@@ -119,6 +131,9 @@ public class EntregaResource {
         if (!entregaRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+
+        // SEGURIDAD: Si es alumno, solo puede editar su propia entrega
+        verificarPropiedadSiAlumno(id);
 
         Optional<EntregaDTO> result = entregaService.partialUpdate(entregaDTO);
 
@@ -170,9 +185,13 @@ public class EntregaResource {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
+    @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_PROFESOR', 'ROLE_USER')")
     public ResponseEntity<Void> deleteEntrega(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Entrega : {}", id);
+
+        // SEGURIDAD: Si es alumno, solo puede borrar su propia entrega
+        verificarPropiedadSiAlumno(id);
+
         entregaService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
@@ -189,13 +208,25 @@ public class EntregaResource {
     @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Map<String, String>> uploadArchivo(@RequestParam("file") MultipartFile file) {
         LOG.debug("REST request para subir archivo de entrega");
+
+        if (file.isEmpty()) {
+            throw new BadRequestAlertException("Archivo vacío", ENTITY_NAME, "emptyfile");
+        }
+
+        // SEGURIDAD: Límite de tamaño (10 MB)
+        if (file.getSize() > 10L * 1024L * 1024L) {
+            throw new BadRequestAlertException("El archivo no puede pesar más de 10 MB", ENTITY_NAME, "filetoobig");
+        }
+
         try {
             Path directorio = Paths.get(DIRECTORIO_ENTREGAS);
             if (!Files.exists(directorio)) {
                 Files.createDirectories(directorio);
             }
 
-            String nombreOriginal = file.getOriginalFilename();
+            String nombreOriginal = file.getOriginalFilename() != null ? file.getOriginalFilename() : "entrega";
+            // SEGURIDAD: Sanitizar el nombre del archivo para evitar path traversal
+            nombreOriginal = nombreOriginal.replaceAll("[^a-zA-Z0-9._-]", "_");
             String nombreUnico = UUID.randomUUID().toString() + "_" + nombreOriginal;
 
             Path rutaFinal = directorio.resolve(nombreUnico);
@@ -233,7 +264,15 @@ public class EntregaResource {
                 }
             }
 
-            Path rutaArchivo = Paths.get(DIRECTORIO_ENTREGAS).resolve(nombreArchivo).normalize();
+            Path baseDir = Paths.get(DIRECTORIO_ENTREGAS).toAbsolutePath().normalize();
+            Path rutaArchivo = baseDir.resolve(nombreArchivo).normalize();
+
+            // SEGURIDAD: Verificar que el path resuelto sigue dentro del directorio de entregas
+            if (!rutaArchivo.startsWith(baseDir)) {
+                LOG.warn("¡Intento de path traversal detectado! Archivo solicitado: {}", nombreArchivo);
+                throw new BadRequestAlertException("Acceso denegado: ruta inválida", ENTITY_NAME, "pathtraversal");
+            }
+
             Resource resource = new UrlResource(rutaArchivo.toUri());
 
             if (resource.exists() || resource.isReadable()) {
@@ -248,6 +287,58 @@ public class EntregaResource {
         } catch (Exception e) {
             LOG.error("Error al descargar el archivo", e);
             throw new BadRequestAlertException("Error al descargar el archivo", ENTITY_NAME, "downloaderror");
+        }
+    }
+
+    // ======================================================================
+    // MÉTODO AUXILIAR DE SEGURIDAD
+    // ======================================================================
+
+    /**
+     * Verifica que si el usuario actual es un alumno (ROLE_USER),
+     * la entrega con el ID dado le pertenece. Profesores y admins pasan siempre.
+     */
+    private void verificarPropiedadSiAlumno(Long entregaId) {
+        org.springframework.security.core.Authentication auth =
+            org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean isProfesorOrAdmin =
+            auth != null &&
+            auth
+                .getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_PROFESOR") || a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!isProfesorOrAdmin) {
+            String currentUser = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+                new BadRequestAlertException("Usuario no encontrado", ENTITY_NAME, "usernotfound")
+            );
+            entregaRepository
+                .findById(entregaId)
+                .ifPresent(entrega -> {
+                    if (entrega.getAlumno() == null || !currentUser.equals(entrega.getAlumno().getLogin())) {
+                        LOG.warn(
+                            "¡Intento de acceso no autorizado! El usuario {} intentó operar sobre la entrega {}",
+                            currentUser,
+                            entregaId
+                        );
+                        throw new BadRequestAlertException("No puedes modificar una entrega que no es tuya", ENTITY_NAME, "accessdenied");
+                    }
+                });
+        }
+    }
+
+    /**
+     * Verifica que el usuario actual tiene acceso al curso de esta entrega.
+     * Cadena: Entrega → Tarea → Tema → Curso → profesor/alumnos
+     */
+    private void verificarAccesoEntrega(Long entregaId) {
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) return;
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+            new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+        );
+        Long cursoId = entregaRepository.findCursoIdByEntregaId(entregaId).orElse(null);
+        if (cursoId != null && !cursoRepository.tieneAcceso(cursoId, login)) {
+            throw new BadRequestAlertException("No tienes acceso a esta entrega", ENTITY_NAME, "accessdenied");
         }
     }
 }

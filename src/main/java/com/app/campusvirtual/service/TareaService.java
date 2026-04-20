@@ -85,4 +85,12 @@ public class TareaService {
         LOG.debug("Request to delete Tarea : {}", id);
         tareaRepository.deleteById(id);
     }
+
+    /**
+     * Convierte una entidad Tarea a DTO (expuesto para el controlador de calendario).
+     */
+    @Transactional(readOnly = true)
+    public TareaDTO mapToDto(Tarea tarea) {
+        return tareaMapper.toDto(tarea);
+    }
 }

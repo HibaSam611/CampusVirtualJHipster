@@ -124,6 +124,9 @@ public class ChatResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        // SEGURIDAD: Solo el admin del chat o un ROLE_ADMIN puede editarlo
+        verificarAdminChat(id);
+
         chatDTO = chatService.update(chatDTO);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, chatDTO.getId().toString()))
@@ -158,6 +161,9 @@ public class ChatResource {
         if (!chatRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+
+        // SEGURIDAD: Solo el admin del chat o un ROLE_ADMIN puede editarlo
+        verificarAdminChat(id);
 
         Optional<ChatDTO> result = chatService.partialUpdate(chatDTO);
 
@@ -232,7 +238,38 @@ public class ChatResource {
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<ChatDTO> getChat(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Chat : {}", id);
+
+        // SEGURIDAD: Verificar que el usuario es participante del chat
+        String currentUserLogin = userService
+            .getUserWithAuthorities()
+            .map(User::getLogin)
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
         Optional<ChatDTO> chatDTO = chatService.findOne(id);
+        if (chatDTO.isPresent()) {
+            ChatDTO chat = chatDTO.get();
+            boolean isAdmin = chat.getAdmin() != null && currentUserLogin.equals(chat.getAdmin().getLogin());
+            boolean isParticipant =
+                chat.getUsuarioses() != null &&
+                chat
+                    .getUsuarioses()
+                    .stream()
+                    .anyMatch(u -> currentUserLogin.equals(u.getLogin()));
+            boolean isSysAdmin = userService
+                .getUserWithAuthorities()
+                .map(u ->
+                    u
+                        .getAuthorities()
+                        .stream()
+                        .anyMatch(a -> a.getName().equals("ROLE_ADMIN"))
+                )
+                .orElse(false);
+
+            if (!isAdmin && !isParticipant && !isSysAdmin) {
+                throw new BadRequestAlertException("No tienes acceso a este chat", ENTITY_NAME, "accessdenied");
+            }
+        }
+
         return ResponseUtil.wrapOrNotFound(chatDTO);
     }
 
@@ -246,6 +283,10 @@ public class ChatResource {
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteChat(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Chat : {}", id);
+
+        // SEGURIDAD: Solo el admin del chat o un ROLE_ADMIN puede borrarlo
+        verificarAdminChat(id);
+
         chatService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
@@ -269,7 +310,6 @@ public class ChatResource {
             .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
 
         // 2. Delegar en el servicio la lógica de búsqueda/creación
-        // (Crearemos este método en el ChatService en el siguiente paso)
         ChatDTO chatDTO = chatService.getOrCreatePrivateChat(currentUser.getLogin(), otherUserLogin);
 
         if (chatDTO.getId() == null) {
@@ -299,5 +339,37 @@ public class ChatResource {
         Page<UserDTO> page = userRepository.findUsersAvailableForPrivateChat(query, currentUserLogin, pageable).map(UserDTO::new);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    // ======================================================================
+    // MÉTODO AUXILIAR DE SEGURIDAD
+    // ======================================================================
+
+    /**
+     * Verifica que el usuario actual sea el admin del chat o un ROLE_ADMIN del sistema.
+     */
+    private void verificarAdminChat(Long chatId) {
+        User currentUser = userService
+            .getUserWithAuthorities()
+            .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
+
+        boolean isSysAdmin = currentUser
+            .getAuthorities()
+            .stream()
+            .anyMatch(a -> a.getName().equals("ROLE_ADMIN"));
+
+        if (!isSysAdmin) {
+            chatRepository
+                .findById(chatId)
+                .ifPresent(chat -> {
+                    if (chat.getAdmin() == null || !currentUser.getLogin().equals(chat.getAdmin().getLogin())) {
+                        throw new BadRequestAlertException(
+                            "Solo el creador del chat puede realizar esta acción",
+                            ENTITY_NAME,
+                            "accessdenied"
+                        );
+                    }
+                });
+        }
     }
 }
