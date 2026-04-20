@@ -5,13 +5,15 @@ import { TranslateModule } from '@ngx-translate/core';
 import { mergeMap } from 'rxjs/operators';
 
 import { TranslateDirective } from 'app/shared/language';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 
 import { ActivateService } from './activate.service';
 
 @Component({
   selector: 'jhi-activate',
-  imports: [RouterLink, TranslateDirective, TranslateModule],
+  imports: [RouterLink, TranslateDirective, TranslateModule, FontAwesomeModule],
   templateUrl: './activate.html',
+  styleUrl: './activate.scss',
 })
 export default class Activate implements OnInit {
   readonly error = signal(false);

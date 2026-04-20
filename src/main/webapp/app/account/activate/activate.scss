@@ -1,0 +1,211 @@
+// Paleta corporativa MELIT
+$melit-deep: #0a1535;
+$melit-mid: #1a2655;
+$melit-blue: #2547a0;
+$melit-cyan: #4dd0e1;
+$melit-purple: #7c5fff;
+$melit-green: #34d399;
+
+/* 🔥 MAGIA PARA PANTALLA COMPLETA: Rompemos el contenedor de JHipster */
+:host {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1050; /* Nos ponemos por encima de cualquier navbar o borde blanco */
+}
+
+// Contenedor principal con el fondo inmersivo de MELIT
+.activate-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%; /* Ocupa el 100% de la pantalla */
+  padding: 2rem 1rem;
+  overflow: hidden;
+
+  /* Gradiente animado idéntico al login/registro */
+  background:
+    radial-gradient(ellipse at top right, $melit-blue 0%, transparent 50%),
+    radial-gradient(ellipse at bottom left, $melit-purple 0%, transparent 50%),
+    linear-gradient(135deg, $melit-deep 0%, $melit-mid 50%, $melit-deep 100%);
+  background-size:
+    200% 200%,
+    200% 200%,
+    100% 100%;
+  animation: gradientShift 20s ease infinite;
+
+  /* Rejilla decorativa de fondo */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.08;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+}
+
+@keyframes gradientShift {
+  0%,
+  100% {
+    background-position:
+      0% 0%,
+      100% 100%,
+      0% 0%;
+  }
+  50% {
+    background-position:
+      100% 50%,
+      0% 50%,
+      0% 0%;
+  }
+}
+
+/* La tarjeta central blanca */
+.activate-card {
+  position: relative;
+  z-index: 1; /* Para que quede por encima de la rejilla */
+  background: #ffffff;
+  width: 100%;
+  max-width: 480px;
+  padding: 3rem 2.5rem;
+  border-radius: 24px;
+  /* Sombra más oscura para contrastar con el fondo azul marino */
+  box-shadow:
+    0 30px 60px -15px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  animation: formEntry 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes formEntry {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.activate-logo {
+  max-height: 60px;
+  margin-bottom: 1.5rem;
+  object-fit: contain;
+}
+
+.activate-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: $melit-mid;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+/* Contenedor de cada estado (éxito o error) */
+.state-container {
+  margin-top: 2rem;
+  animation: fadeIn 0.4s ease forwards;
+}
+
+/* Círculos con iconos */
+.icon-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+
+  &.success-icon {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #059669;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);
+  }
+
+  &.error-icon {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #dc2626;
+    box-shadow: 0 10px 25px rgba(220, 38, 38, 0.2);
+  }
+}
+
+.state-heading {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  color: $melit-deep;
+}
+
+.state-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+  color: #6c7693;
+}
+
+/* Botones estilo MELIT */
+.btn-melit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.5rem;
+  background: linear-gradient(135deg, $melit-blue 0%, $melit-purple 100%);
+  background-size: 200% 100%;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 22px rgba(124, 95, 255, 0.35);
+
+  &:hover {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(124, 95, 255, 0.5);
+    color: white;
+  }
+}
+
+.btn-melit-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.5rem;
+  background: white;
+  color: $melit-mid;
+  border: 2px solid #e5e9f2;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: $melit-purple;
+    color: $melit-purple;
+    background: rgba(124, 95, 255, 0.04);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
