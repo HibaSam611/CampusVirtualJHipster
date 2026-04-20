@@ -1,5 +1,8 @@
-import { Component, inject, OnInit, OnDestroy, computed } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+/* eslint-disable @typescript-eslint/no-deprecated */
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
+/* eslint-disable @typescript-eslint/member-ordering */
+import { Component, inject, OnInit, OnDestroy, computed, HostListener } from '@angular/core';
+import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
@@ -22,6 +25,8 @@ import {
   faPowerOff,
   faMoon,
   faSun,
+  faBars,
+  faTimes,
 } from '@fortawesome/free-solid-svg-icons';
 import { LoginService } from 'app/login/login.service';
 import { AccountService } from 'app/core/auth/account.service';
@@ -33,7 +38,7 @@ import { NgbDropdown, NgbDropdownMenu, NgbDropdownModule } from '@ng-bootstrap/n
 import { StateStorageService } from 'app/core/auth/state-storage.service';
 import { NotificacionService } from 'app/core/util/notificacion.service';
 import { ThemeService } from 'app/core/util/theme.service';
-import { Subscription } from 'rxjs';
+import { Subscription, filter } from 'rxjs';
 
 @Component({
   selector: 'jhi-sidebar',
@@ -55,9 +60,14 @@ export default class SidebarComponent implements OnInit, OnDestroy {
   account: Account | null = null;
   isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
   isProfileMenuOpen = false;
+  isMobile = false;
+  isMobileOpen = false;
   languages = LANGUAGES;
   currentLanguage = '';
   private langChangeSubscription?: Subscription;
+  private routerSubscription?: Subscription;
+
+  private static readonly MOBILE_BREAKPOINT = 992;
 
   private readonly loginService = inject(LoginService);
   private readonly router = inject(Router);
@@ -91,10 +101,13 @@ export default class SidebarComponent implements OnInit, OnDestroy {
       faPowerOff,
       faMoon,
       faSun,
+      faBars,
+      faTimes,
     );
   }
 
   ngOnInit(): void {
+    this.checkMobile();
     this.currentLanguage = this.translateService.currentLang ?? this.translateService.defaultLang;
     this.langChangeSubscription = this.translateService.onLangChange.subscribe((event: LangChangeEvent) => {
       this.currentLanguage = event.lang;
@@ -105,12 +118,42 @@ export default class SidebarComponent implements OnInit, OnDestroy {
         this.notificacionService.cargarNotificaciones();
       }
     });
+    // Close mobile sidebar on navigation
+    this.routerSubscription = this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
+      if (this.isMobile) {
+        this.isMobileOpen = false;
+      }
+    });
   }
 
   ngOnDestroy(): void {
     if (this.langChangeSubscription) {
       this.langChangeSubscription.unsubscribe();
     }
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.checkMobile();
+  }
+
+  private checkMobile(): void {
+    const wasMobile = this.isMobile;
+    this.isMobile = window.innerWidth < SidebarComponent.MOBILE_BREAKPOINT;
+    if (!this.isMobile && wasMobile) {
+      this.isMobileOpen = false;
+    }
+  }
+
+  toggleMobileSidebar(): void {
+    this.isMobileOpen = !this.isMobileOpen;
+  }
+
+  closeMobileSidebar(): void {
+    this.isMobileOpen = false;
   }
 
   changeLanguage(languageKey: string): void {

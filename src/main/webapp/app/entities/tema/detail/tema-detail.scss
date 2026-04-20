@@ -76,3 +76,16 @@
     transform: scale(1.1);
   }
 }
+
+// ===== RESPONSIVE =====
+@media (max-width: 767.98px) {
+  .tema-detail-container {
+    padding: 0.5rem !important;
+  }
+
+  .tarea-item-slide {
+    &:hover {
+      transform: none; // Disable hover transform on mobile
+    }
+  }
+}

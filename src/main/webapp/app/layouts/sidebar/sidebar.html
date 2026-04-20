@@ -1,19 +1,42 @@
-<aside class="sidebar-container bg-white shadow-sm" [class.collapsed]="isCollapsed">
+<!-- ═══ MOBILE HAMBURGER BUTTON ═══ -->
+@if (isMobile) {
+  <button class="mobile-hamburger shadow" (click)="toggleMobileSidebar()" [attr.aria-label]="'Toggle menu'">
+    <fa-icon [icon]="isMobileOpen ? 'times' : 'bars'" class="fs-5"></fa-icon>
+    @if (notificacionService.unreadCount() > 0 && !isMobileOpen) {
+      <span class="hamburger-badge">{{ notificacionService.unreadCount() }}</span>
+    }
+  </button>
+}
+
+<!-- ═══ MOBILE BACKDROP ═══ -->
+@if (isMobile && isMobileOpen) {
+  <div class="mobile-backdrop" (click)="closeMobileSidebar()"></div>
+}
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside
+  class="sidebar-container bg-white shadow-sm"
+  [class.collapsed]="!isMobile && isCollapsed"
+  [class.mobile-sidebar]="isMobile"
+  [class.mobile-open]="isMobileOpen"
+>
   <div class="sidebar-header d-flex align-items-center justify-content-center py-4 px-2">
     <a routerLink="/" class="text-decoration-none d-flex align-items-center justify-content-center w-100 logo-link">
       <img
         [src]="logoUrl()"
         alt="MELIT Logo"
         class="logo-img transition-all"
-        [class.logo-expanded]="!isCollapsed"
-        [class.logo-minimized]="isCollapsed"
+        [class.logo-expanded]="!isCollapsed || isMobile"
+        [class.logo-minimized]="isCollapsed && !isMobile"
       />
     </a>
   </div>
 
-  <button class="toggle-btn shadow-sm" (click)="toggleSidebar()">
-    <fa-icon [icon]="isCollapsed ? 'chevron-right' : 'chevron-left'"></fa-icon>
-  </button>
+  @if (!isMobile) {
+    <button class="toggle-btn shadow-sm" (click)="toggleSidebar()">
+      <fa-icon [icon]="isCollapsed ? 'chevron-right' : 'chevron-left'"></fa-icon>
+    </button>
+  }
 
   <div class="melit-divider mb-2"></div>
 

@@ -140,3 +140,28 @@
     }
   }
 }
+
+// ===== RESPONSIVE =====
+@media (max-width: 767.98px) {
+  .tarea-detail-container {
+    padding: 0.5rem !important;
+  }
+
+  .tarea-body {
+    padding: 1rem !important;
+    border-radius: 12px !important;
+  }
+
+  .entregas-seccion {
+    padding: 0.75rem !important;
+  }
+
+  ::ng-deep .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100vw - 1rem);
+  }
+
+  ::ng-deep .modal-body {
+    padding: 1rem !important;
+  }
+}

@@ -6,6 +6,15 @@ jhi-sidebar {
   z-index: 1050;
 }
 
+// On mobile, sidebar host should not take flex space (sidebar is position:fixed)
+@media (max-width: 991.98px) {
+  jhi-sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    overflow: visible; // allow the fixed children to show
+  }
+}
+
 .nav-pills .nav-link.active {
   background-color: #ebf5ff;
   color: #0d6efd !important;

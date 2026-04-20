@@ -50,3 +50,24 @@
   border-style: dashed !important;
   border-width: 2px !important;
 }
+
+// ===== RESPONSIVE =====
+@media (max-width: 767.98px) {
+  .curso-detail-container {
+    padding: 0 0.25rem 2rem;
+  }
+
+  .curso-hero {
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-top: 0.5rem;
+
+    &.curso-hero-con-imagen {
+      min-height: 200px;
+    }
+  }
+
+  .curso-title {
+    font-size: 1.3rem !important;
+  }
+}
