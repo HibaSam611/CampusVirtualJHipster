@@ -198,6 +198,7 @@ public class TareaResource {
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<TareaDTO> getTarea(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Tarea : {}", id);
+        verificarAccesoTarea(id);
         Optional<TareaDTO> tareaDTO = tareaService.findOne(id);
         return ResponseUtil.wrapOrNotFound(tareaDTO);
     }
