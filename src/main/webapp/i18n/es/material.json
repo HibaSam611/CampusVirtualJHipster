@@ -8,11 +8,11 @@
         "createOrEditLabel": "Crear o editar Material",
         "notFound": "Ningún Materials encontrado"
       },
-      "created": "Un nuevo Material ha sido creado con el identificador {{ param }}",
-      "updated": "Un Material ha sido actualizado con el identificador {{ param }}",
-      "deleted": "Un Material ha sido eliminado con el identificador {{ param }}",
+      "created": "El material ha sido subido y añadido al tema correctamente.",
+      "updated": "El material ha sido actualizado con éxito.",
+      "deleted": "El material ha sido eliminado permanentemente.",
       "delete": {
-        "question": "¿Seguro que quiere eliminar Material {{ id }}?"
+        "question": "¿Seguro que quieres eliminar este material de apoyo?"
       },
       "detail": {
         "title": "Material"

@@ -1,150 +1,169 @@
-<div class="container py-5 d-flex justify-content-center">
-  <div class="col-md-8 col-lg-7">
-    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
-      <div
-        class="card-header text-white p-4 border-0"
-        [class.bg-primary]="!isAviso()"
-        [class.bg-dark]="isAviso()"
-        style="background: linear-gradient(135deg, var(--bs-primary) 0%, #0d6efd 100%)"
-      >
-        <h3 class="mb-0 fw-bold d-flex align-items-center">
-          <fa-icon [icon]="isAviso() ? 'bullhorn' : 'comments'" class="me-3 fs-3"></fa-icon>
-          @if (esModoPrivado()) {
-            <span>Nuevo Chat Privado</span>
-          } @else if (editForm.controls.id.value !== null) {
-            <span>Editar Debate</span>
-          } @else if (isAviso()) {
-            <span>Crear Nuevo Anuncio Oficial</span>
-          } @else {
-            <span>Abrir Nuevo Debate</span>
-          }
-        </h3>
-        <p class="mb-0 mt-2 text-white-50 small">
-          @if (esModoPrivado()) {
-            Selecciona una persona para comenzar una conversación privada.
-          } @else if (isAviso()) {
-            Este aviso se publicará exclusivamente en la sección de Anuncios del curso.
-          } @else {
-            Inicia una nueva conversación en el foro del curso.
-          }
-        </p>
-      </div>
+<div
+  class="modal-header text-white p-4 border-0"
+  [class.bg-primary]="!isAviso()"
+  [class.bg-dark]="isAviso()"
+  style="background: linear-gradient(135deg, var(--bs-primary) 0%, #0d6efd 100%)"
+>
+  <h3 class="modal-title mb-0 fw-bold d-flex align-items-center">
+    <fa-icon [icon]="isAviso() ? 'bullhorn' : 'comments'" class="me-3 fs-3"></fa-icon>
+    @if (esModoPrivado()) {
+      <span jhiTranslate="campusVirtualMelitApp.chat.home.createLabel">Nuevo Chat Privado</span>
+    } @else if (editForm.controls.id.value !== null) {
+      <span jhiTranslate="campusVirtualMelitApp.chat.home.editLabel">Editar Debate</span>
+    } @else if (isAviso()) {
+      <span jhiTranslate="campusVirtualMelitApp.chat.home.createAvisoLabel">Crear Nuevo Anuncio Oficial</span>
+    } @else {
+      <span jhiTranslate="campusVirtualMelitApp.chat.home.createDebateLabel">Abrir Nuevo Debate</span>
+    }
+  </h3>
 
-      <div class="card-body p-0 bg-light">
-        @if (esModoPrivado()) {
-          <div class="p-3 bg-white border-bottom shadow-sm z-1 position-relative">
-            <div class="input-group">
-              <span class="input-group-text bg-light border-end-0 border-light"
-                ><fa-icon icon="search" class="text-primary"></fa-icon
-              ></span>
-              <input
-                type="text"
-                class="form-control form-control-lg bg-light border-start-0 border-light shadow-none fs-6"
-                placeholder="Buscar por nombre de usuario o apellidos..."
-                [formControl]="searchQuery"
-              />
-            </div>
-          </div>
+  <button type="button" class="btn-close btn-close-white shadow-none" (click)="cancel()" aria-label="Close"></button>
+</div>
 
-          <div class="list-group list-group-flush border-0 overflow-auto" style="max-height: 50vh">
-            @for (user of filteredUsers(); track user.id) {
-              <button
-                type="button"
-                class="list-group-item list-group-item-action p-3 d-flex align-items-center justify-content-between border-light transition-all hover-shadow"
-                (click)="iniciarChatPrivado(user)"
-                [disabled]="isSaving()"
-              >
-                <div class="d-flex align-items-center gap-3">
-                  @if (user.imageUrl) {
-                    <img
-                      [src]="user.imageUrl"
-                      class="rounded-circle shadow-sm object-fit-cover"
-                      style="width: 45px; height: 45px"
-                      alt="Avatar"
-                    />
-                  } @else {
-                    <div
-                      class="bg-primary bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm"
-                      style="width: 45px; height: 45px; font-size: 1.2rem"
-                    >
-                      {{ user.login?.charAt(0)?.toUpperCase() }}
-                    </div>
-                  }
+<div class="modal-body p-0 bg-light">
+  <div class="px-4 py-2 bg-white-50 border-bottom">
+    <p class="mb-0 text-muted small">
+      @if (esModoPrivado()) {
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.helpPrivado"
+          >Selecciona una persona para comenzar una conversación privada.</span
+        >
+      } @else if (isAviso()) {
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.helpAviso"
+          >Este aviso se publicará exclusivamente en la sección de Anuncios del curso.</span
+        >
+      } @else {
+        <span jhiTranslate="campusVirtualMelitApp.chat.home.helpForo">Inicia una nueva conversación en el foro del curso.</span>
+      }
+    </p>
+  </div>
 
-                  <div class="text-start">
-                    <div class="fw-bold text-dark fs-6">{{ user.login }}</div>
-
-                    <span
-                      class="badge rounded-pill fw-medium mt-1"
-                      [ngClass]="{
-                        'bg-primary text-white': getRoleDisplay(user) === 'Profesor',
-                        'bg-dark text-white': getRoleDisplay(user) === 'Administrador',
-                        'bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle': getRoleDisplay(user) === 'Alumno',
-                      }"
-                    >
-                      {{ getRoleDisplay(user) }}
-                    </span>
-                  </div>
-                </div>
-
-                <div class="bg-primary-subtle rounded-circle p-2 d-flex justify-content-center align-items-center">
-                  <fa-icon icon="chevron-right" class="text-primary small"></fa-icon>
-                </div>
-              </button>
-            } @empty {
-              <div class="text-center p-5">
-                <fa-icon icon="user-slash" class="fs-1 text-muted opacity-50 mb-3 d-block"></fa-icon>
-                <h5 class="text-muted fw-bold">No se encontraron usuarios</h5>
-                <p class="text-muted small mb-0">Busca a alguien nuevo o asegúrate de no tener ya un chat abierto con esa persona.</p>
-              </div>
-            }
-          </div>
-
-          <div class="p-4 bg-white border-top text-end">
-            <button type="button" class="btn btn-light text-secondary rounded-pill px-4 fw-bold shadow-sm" (click)="previousState()">
-              <fa-icon icon="ban" class="me-2"></fa-icon> Cancelar
-            </button>
-          </div>
-        } @else {
-          <div class="p-4">
-            <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-              <div class="mb-4">
-                <label class="form-label fw-bold text-dark mb-2" for="field_nombre">
-                  {{ isAviso() ? 'Título del Anuncio' : 'Tema de discusión' }}
-                </label>
-                <div [class.input-group]="isAviso()">
-                  @if (isAviso()) {
-                    <span class="input-group-text bg-white border-end-0 text-primary"><fa-icon icon="bullhorn"></fa-icon></span>
-                  }
-                  <input
-                    type="text"
-                    class="form-control form-control-lg shadow-sm border-light"
-                    [class.border-start-0]="isAviso()"
-                    name="nombre"
-                    id="field_nombre"
-                    formControlName="nombre"
-                    [placeholder]="isAviso() ? 'Ej: Fecha de recuperación...' : 'Ej: Dudas sobre la Tarea 1...'"
-                  />
-                </div>
-              </div>
-
-              <div class="d-flex justify-content-end gap-3 mt-5 pt-3">
-                <button type="button" class="btn btn-light text-secondary rounded-pill px-4 fw-bold shadow-sm" (click)="previousState()">
-                  <fa-icon icon="ban"></fa-icon> Cancelar
-                </button>
-                <button
-                  type="submit"
-                  [disabled]="editForm.invalid || isSaving()"
-                  class="btn rounded-pill px-4 fw-bold shadow-sm text-white"
-                  style="background: linear-gradient(135deg, var(--bs-primary) 0%, #0d6efd 100%)"
-                >
-                  <fa-icon icon="save" class="me-2"></fa-icon> <span>{{ isAviso() ? 'Publicar Anuncio' : 'Publicar Debate' }}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        }
+  @if (esModoPrivado()) {
+    <div class="p-3 bg-white border-bottom shadow-sm z-1 position-relative">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0 border-light">
+          <fa-icon icon="search" class="text-primary"></fa-icon>
+        </span>
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light border-start-0 border-light shadow-none fs-6"
+          [placeholder]="'campusVirtualMelitApp.chat.home.searchPlaceholder' | translate"
+          [formControl]="searchQuery"
+        />
       </div>
     </div>
-  </div>
+
+    <div class="list-group list-group-flush border-0 overflow-auto" style="max-height: 400px">
+      @for (user of filteredUsers(); track user.id) {
+        <button
+          type="button"
+          class="list-group-item list-group-item-action p-3 d-flex align-items-center justify-content-between border-light transition-all"
+          (click)="iniciarChatPrivado(user)"
+          [disabled]="isSaving()"
+        >
+          <div class="d-flex align-items-center gap-3">
+            @if (user.imageUrl) {
+              <img [src]="user.imageUrl" class="rounded-circle shadow-sm object-fit-cover" style="width: 45px; height: 45px" alt="Avatar" />
+            } @else {
+              <div
+                class="bg-primary bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm"
+                style="width: 45px; height: 45px; font-size: 1.2rem"
+              >
+                {{ user.login?.charAt(0)?.toUpperCase() }}
+              </div>
+            }
+            <div class="text-start">
+              <div class="fw-bold text-dark fs-6">{{ user.login }}</div>
+              <span
+                class="badge rounded-pill fw-medium mt-1"
+                [ngClass]="{
+                  'bg-primary text-white': getRoleDisplay(user) === 'Profesor',
+                  'bg-dark text-white': getRoleDisplay(user) === 'Administrador',
+                  'bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle': getRoleDisplay(user) === 'Alumno',
+                }"
+              >
+              </span>
+            </div>
+          </div>
+          <div class="bg-primary-subtle rounded-circle p-2 d-flex justify-content-center align-items-center">
+            <fa-icon icon="chevron-right" class="text-primary small"></fa-icon>
+          </div>
+        </button>
+      } @empty {
+        <div class="text-center p-5">
+          <fa-icon icon="user-slash" class="fs-1 text-muted opacity-50 mb-3 d-block"></fa-icon>
+          <h5 class="text-muted fw-bold" jhiTranslate="campusVirtualMelitApp.chat.home.noUsers">No se encontraron usuarios</h5>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="p-4">
+      <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+        <div class="mb-4">
+          <label class="form-label fw-bold text-dark mb-2" for="field_nombre">
+            {{ (isAviso() ? 'campusVirtualMelitApp.chat.home.avisoTitle' : 'campusVirtualMelitApp.chat.home.debateTitle') | translate }}
+          </label>
+          <div [class.input-group]="isAviso()">
+            @if (isAviso()) {
+              <span class="input-group-text bg-white border-end-0 text-primary"><fa-icon icon="bullhorn"></fa-icon></span>
+            }
+            <input
+              type="text"
+              class="form-control form-control-lg shadow-sm border-light"
+              [class.border-start-0]="isAviso()"
+              name="nombre"
+              id="field_nombre"
+              formControlName="nombre"
+              [placeholder]="
+                (isAviso() ? 'campusVirtualMelitApp.chat.home.avisoPlaceholder' : 'campusVirtualMelitApp.chat.home.debatePlaceholder')
+                  | translate
+              "
+            />
+          </div>
+        </div>
+      </form>
+    </div>
+  }
+</div>
+
+<div class="modal-footer bg-white border-top p-3 d-flex gap-2">
+  <button
+    type="button"
+    class="btn rounded-pill px-4 fw-bold shadow-sm"
+    (click)="cancel()"
+    style="background-color: transparent; color: #dc3545; border: 1px solid #dc3545; transition: all 0.3s ease-in-out"
+    onmouseover="
+      this.style.backgroundColor = '#dc3545';
+      this.style.color = 'white';
+    "
+    onmouseout="
+      this.style.backgroundColor = 'transparent';
+      this.style.color = '#dc3545';
+    "
+  >
+    <fa-icon icon="ban" class="me-2"></fa-icon>
+    <span jhiTranslate="entity.action.cancel">Cancelar</span>
+  </button>
+
+  @if (!esModoPrivado()) {
+    <button
+      type="button"
+      (click)="save()"
+      [disabled]="editForm.invalid || isSaving()"
+      class="btn rounded-pill px-4 fw-bold shadow-sm"
+      style="background-color: transparent; color: #0d6efd; border: 1px solid #0d6efd; transition: all 0.3s ease-in-out"
+      onmouseover="
+        this.style.backgroundColor = '#0d6efd';
+        this.style.color = 'white';
+      "
+      onmouseout="
+        this.style.backgroundColor = 'transparent';
+        this.style.color = '#0d6efd';
+      "
+    >
+      <fa-icon icon="save" class="me-2"></fa-icon>
+      <span>{{
+        (isAviso() ? 'campusVirtualMelitApp.chat.home.publishAviso' : 'campusVirtualMelitApp.chat.home.publishDebate') | translate
+      }}</span>
+    </button>
+  }
 </div>

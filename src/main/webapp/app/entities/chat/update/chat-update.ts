@@ -1,11 +1,10 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
 import { HttpResponse, HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, Input } from '@angular/core';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faComments, faUser, faChevronRight, faBan, faSave, faBullhorn, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faComments, faUser, faChevronRight, faBan, faSave, faBullhorn, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
 import { finalize, map, switchMap, take, debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -23,6 +22,7 @@ import { NgClass } from '@angular/common';
 
 import { ChatFormGroup, ChatFormService } from './chat-form.service';
 import dayjs from 'dayjs/esm';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'jhi-chat-update',
@@ -31,11 +31,14 @@ import dayjs from 'dayjs/esm';
   imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, NgClass],
 })
 export class ChatUpdate implements OnInit {
+  // Inputs para recibir datos cuando se abre desde el modal de curso
+  @Input() cursoIdProp?: number;
+  @Input() isAvisoProp?: boolean;
+
   readonly isSaving = signal(false);
   readonly esModoPrivado = signal(false);
   readonly isAviso = signal(false);
 
-  // 🔍 Variables para el buscador reactivo al Backend
   searchQuery = new FormControl('');
   filteredUsers = signal<IUser[]>([]);
 
@@ -44,6 +47,7 @@ export class ChatUpdate implements OnInit {
   cursosSharedCollection = signal<ICurso[]>([]);
   usersSharedCollection = signal<IUser[]>([]);
 
+  protected activeModal = inject(NgbActiveModal);
   protected chatService = inject(ChatService);
   protected chatFormService = inject(ChatFormService);
   protected cursoService = inject(CursoService);
@@ -52,25 +56,25 @@ export class ChatUpdate implements OnInit {
   protected accountService = inject(AccountService);
   protected router = inject(Router);
   protected library = inject(FaIconLibrary);
-  protected http = inject(HttpClient); // Inyectamos HttpClient para llamar al nuevo endpoint
+  protected http = inject(HttpClient);
 
   compareCurso = (o1: ICurso | null, o2: ICurso | null): boolean => this.cursoService.compareCurso(o1, o2);
   compareUser = (o1: IUser | null, o2: IUser | null): boolean => this.userService.compareUser(o1, o2);
 
   constructor() {
-    this.library.addIcons(faComments, faUser, faChevronRight, faBan, faSave, faBullhorn, faSearch);
+    this.library.addIcons(faComments, faUser, faChevronRight, faBan, faSave, faBullhorn, faSearch, faTimes);
   }
 
   ngOnInit(): void {
     this.editForm = this.chatFormService.createChatFormGroup();
 
     this.activatedRoute.data.subscribe(({ chat }) => {
-      this.chat = chat;
-
       this.activatedRoute.queryParams.subscribe(params => {
-        const cursoId = params['cursoId'];
-        const esAnuncio = params['isAviso'] === 'true' || params['esAviso'] === 'true';
+        // Detectamos si es modo curso (vía Prop o vía URL)
+        const cursoId = this.cursoIdProp ?? params['cursoId'];
+        const esAnuncio = this.isAvisoProp ?? (params['isAviso'] === 'true' || params['esAviso'] === 'true');
 
+        // Si es un chat nuevo y no hay curso asignado -> Modo Privado (Buscador)
         if (!chat?.id && !cursoId) {
           this.esModoPrivado.set(true);
           this.loadRelationshipsOptions();
@@ -78,7 +82,8 @@ export class ChatUpdate implements OnInit {
           return;
         }
 
-        if (chat?.id == null) {
+        // Si es un chat nuevo dentro de un curso (Foro o Anuncio)
+        if (!chat?.id) {
           this.editForm.patchValue({ fechaCreacion: dayjs().toISOString() as any });
 
           if (esAnuncio) {
@@ -95,23 +100,21 @@ export class ChatUpdate implements OnInit {
 
           this.accountService
             .identity()
-            .pipe(
-              take(1),
-              switchMap(account => {
-                if (!account?.login) return of(null);
-                return this.userService
-                  .query({ 'login.equals': account.login })
-                  .pipe(map((res: HttpResponse<IUser[]>) => ((res.body ?? []).length > 0 ? res.body![0] : null)));
-              }),
-            )
-            .subscribe((autorReal: IUser | null) => {
-              if (autorReal) {
-                this.editForm.patchValue({ admin: autorReal });
-                this.usersSharedCollection.update(list => this.userService.addUserToCollectionIfMissing<IUser>(list, autorReal));
+            .pipe(take(1))
+            .subscribe(account => {
+              if (account) {
+                this.userService.query({ 'login.equals': account.login }).subscribe(res => {
+                  const autor = res.body?.[0];
+                  if (autor) {
+                    this.editForm.patchValue({ admin: autor });
+                    this.usersSharedCollection.update(list => this.userService.addUserToCollectionIfMissing<IUser>(list, autor));
+                  }
+                });
               }
-              this.loadRelationshipsOptions();
             });
+          this.loadRelationshipsOptions();
         } else {
+          // Si es edición de un chat existente
           this.updateForm(chat);
           this.loadRelationshipsOptions();
         }
@@ -119,30 +122,16 @@ export class ChatUpdate implements OnInit {
     });
   }
 
-  // 📡 Configuración del buscador reactivo contra el BACKEND
   setupBuscador(): void {
-    this.searchQuery.valueChanges
-      .pipe(
-        debounceTime(300), // Espera 300ms para no saturar la base de datos
-        distinctUntilChanged(),
-      )
-      .subscribe(query => {
-        this.ejecutarBusqueda(query || '');
-      });
+    this.searchQuery.valueChanges.pipe(debounceTime(300), distinctUntilChanged()).subscribe(query => {
+      this.ejecutarBusqueda(query || '');
+    });
   }
 
   ejecutarBusqueda(query: string): void {
-    // 🔥 Llamamos al nuevo endpoint que creamos en Spring Boot
-    this.http
-      .get<IUser[]>('/api/chats/available-users', {
-        params: {
-          query: query,
-          size: '15', // Traemos solo los 15 primeros resultados por rendimiento
-        },
-      })
-      .subscribe(users => {
-        this.filteredUsers.set(users);
-      });
+    this.http.get<IUser[]>('/api/chats/available-users', { params: { query, size: '15' } }).subscribe(users => {
+      this.filteredUsers.set(users);
+    });
   }
 
   getRoleDisplay(user: any): string {
@@ -171,7 +160,10 @@ export class ChatUpdate implements OnInit {
     if (!usuarioDestino.login) return;
     this.isSaving.set(true);
     this.chatService.getOrCreatePrivateChat(usuarioDestino.login).subscribe({
-      next: chatCreado => this.router.navigate(['/chat', chatCreado.id, 'view']),
+      next: chatCreado => {
+        this.activeModal.close('saved');
+        this.router.navigate(['/chat', chatCreado.id, 'view']);
+      },
       error: () => this.isSaving.set(false),
     });
   }
@@ -184,10 +176,8 @@ export class ChatUpdate implements OnInit {
   }
 
   protected onSaveSuccess(): void {
-    this.previousState();
+    this.activeModal.close('saved');
   }
-
-  protected onSaveError(): void {}
 
   protected onSaveFinalize(): void {
     this.isSaving.set(false);
@@ -207,16 +197,14 @@ export class ChatUpdate implements OnInit {
       .query()
       .pipe(map((res: HttpResponse<ICurso[]>) => res.body ?? []))
       .subscribe(cursos => this.cursosSharedCollection.set(cursos));
-
     if (this.esModoPrivado()) {
-      // Lanzamos la primera búsqueda vacía directamente al backend
       this.ejecutarBusqueda('');
     } else {
       this.userService.query().subscribe(res => this.usersSharedCollection.set(res.body ?? []));
     }
   }
 
-  previousState(): void {
-    globalThis.history.back();
+  cancel(): void {
+    this.activeModal.dismiss();
   }
 }

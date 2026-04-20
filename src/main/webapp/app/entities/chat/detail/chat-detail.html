@@ -12,22 +12,29 @@
                 (click)="previousState()"
                 class="btn btn-sm btn-light rounded-pill px-3 fw-bold text-primary shadow-sm transition-all hover-shadow"
               >
-                <fa-icon [icon]="faChevronLeft"></fa-icon> Volver
+                <fa-icon [icon]="faChevronLeft"></fa-icon>
+                <span jhiTranslate="entity.action.back">Volver</span>
               </button>
               <span class="badge bg-white text-primary rounded-pill px-3 py-2 border border-light border-opacity-25 shadow-sm">
-                {{ chatRef.curso ? 'Foro de Curso' : 'Chat Privado' }}
+                @if (chatRef.curso) {
+                  <span jhiTranslate="campusVirtualMelitApp.chat.detail.typeForo">Foro de Curso</span>
+                } @else {
+                  <span jhiTranslate="campusVirtualMelitApp.chat.detail.typePrivado">Chat Privado</span>
+                }
               </span>
             </div>
             <h1 class="mt-3 mb-1 fw-bold fs-3">{{ obtenerNombreChat() }}</h1>
             <p class="mb-0 opacity-75 small">
-              Iniciado por <strong>{{ chatRef.admin?.login }}</strong> • {{ chatRef.fechaCreacion | formatMediumDatetime }}
+              <span jhiTranslate="campusVirtualMelitApp.chat.detail.startedBy">Iniciado por</span>
+              <strong>{{ chatRef.admin?.login }}</strong> • {{ chatRef.fechaCreacion | formatMediumDatetime }}
             </p>
           </div>
 
           @if (chatRef.curso) {
             <div class="card-body bg-white border-bottom p-3">
               <div class="text-secondary small fw-medium">
-                <fa-icon icon="book" class="me-2 text-primary"></fa-icon> Curso:
+                <fa-icon icon="book" class="me-2 text-primary"></fa-icon>
+                <span jhiTranslate="campusVirtualMelitApp.chat.curso">Curso</span>:
                 <strong class="text-dark">{{ chatRef.curso?.nombre }}</strong>
               </div>
             </div>
@@ -75,6 +82,7 @@
                             <span
                               class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill"
                               style="font-size: 0.7rem"
+                              jhiTranslate="campusVirtualMelitApp.chat.roles.profesor"
                               >Profesor</span
                             >
                           }
@@ -82,6 +90,7 @@
                             <span
                               class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle rounded-pill"
                               style="font-size: 0.7rem"
+                              jhiTranslate="campusVirtualMelitApp.chat.detail.you"
                               >Tú</span
                             >
                           }
@@ -143,8 +152,8 @@
                 <div class="bg-light p-4 rounded-circle mb-3">
                   <fa-icon icon="comment-slash" class="fs-1 text-muted d-block"></fa-icon>
                 </div>
-                <h5 class="text-dark fw-bold">Foro vacío</h5>
-                <p class="text-muted small">Sé el primero en aportar a este debate.</p>
+                <h5 class="text-dark fw-bold" jhiTranslate="campusVirtualMelitApp.chat.detail.emptyTitle">Conversación vacía</h5>
+                <p class="text-muted small" jhiTranslate="campusVirtualMelitApp.chat.detail.emptySubtitle">Sé el primero en escribir.</p>
               </div>
             }
           </div>
@@ -152,14 +161,25 @@
 
         <div class="card border-0 shadow-sm rounded-pill p-2 bg-white sticky-bottom mb-2">
           <div class="input-group">
-            <input
-              type="text"
-              class="form-control border-0 bg-transparent ps-4 shadow-none fs-6 text-dark"
-              placeholder="Escribe tu mensaje al foro..."
-              [ngModel]="nuevoMensajeTexto()"
-              (ngModelChange)="nuevoMensajeTexto.set($event)"
-              (keyup.enter)="enviarMensaje()"
-            />
+            @if (chatRef.curso) {
+              <input
+                type="text"
+                class="form-control border-0 bg-transparent ps-4 shadow-none fs-6 text-dark"
+                jhiTranslate="[placeholder]campusVirtualMelitApp.chat.detail.placeholderForo"
+                [ngModel]="nuevoMensajeTexto()"
+                (ngModelChange)="nuevoMensajeTexto.set($event)"
+                (keyup.enter)="enviarMensaje()"
+              />
+            } @else {
+              <input
+                type="text"
+                class="form-control border-0 bg-transparent ps-4 shadow-none fs-6 text-dark"
+                jhiTranslate="[placeholder]campusVirtualMelitApp.chat.detail.placeholderPrivado"
+                [ngModel]="nuevoMensajeTexto()"
+                (ngModelChange)="nuevoMensajeTexto.set($event)"
+                (keyup.enter)="enviarMensaje()"
+              />
+            }
             <button
               class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center ms-2 shadow-sm transition-all"
               style="width: 48px; height: 48px"

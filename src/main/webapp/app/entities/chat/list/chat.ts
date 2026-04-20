@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 import { HttpHeaders } from '@angular/common/http';
-import { Component, OnInit, effect, inject, signal, untracked, computed } from '@angular/core'; // <-- Añadido 'computed'
+import { Component, OnInit, effect, inject, signal, untracked, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap'; // Importación simplificada
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription, combineLatest, filter, tap } from 'rxjs';
@@ -25,6 +25,9 @@ import { ChatDeleteDialog } from '../delete/chat-delete-dialog';
 import { ChatService } from '../service/chat.service';
 import { NotificacionService } from 'app/core/util/notificacion.service';
 import { AccountService } from 'app/core/auth/account.service';
+
+// 1. Importamos el componente de actualización para el modal
+import { ChatUpdate } from '../update/chat-update';
 
 @Component({
   selector: 'jhi-chat',
@@ -56,7 +59,6 @@ export class Chat implements OnInit {
   readonly filteredChats = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
     if (!term) return this.chats();
-    // Filtramos usando el mismo nombre que se muestra en pantalla
     return this.chats().filter(chat => this.getChatDisplayName(chat).toLowerCase().includes(term));
   });
 
@@ -101,33 +103,37 @@ export class Chat implements OnInit {
     });
   }
 
+  // 2. Nueva función para abrir el modal de creación
+  openNewChat(): void {
+    const modalRef = this.modalService.open(ChatUpdate, { size: 'lg', backdrop: 'static' });
+
+    // Al cerrarse el modal (si se guardó con éxito), recargamos los datos
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        this.load();
+      }
+    });
+  }
+
   getChatDisplayName(chat: IChat): string {
     if (chat.curso) {
       return chat.nombre ?? chat.curso.nombre ?? 'Foro de Curso';
     }
-
     const myLogin = this.accountService.account()?.login;
-
     if (chat.admin?.login === myLogin) {
       const otroUsuario = chat.usuarioses?.find(u => u.login !== myLogin);
       return otroUsuario?.login ?? 'Usuario';
     }
-
     return chat.admin?.login ?? 'Usuario';
   }
 
   getChatDisplayImage(chat: IChat): string | undefined | null {
-    if (chat.curso) {
-      return null;
-    }
-
+    if (chat.curso) return null;
     const myLogin = this.accountService.account()?.login;
-
     if (chat.admin?.login === myLogin) {
       const otroUsuario = chat.usuarioses?.find((u: any) => u.login !== myLogin);
       return otroUsuario?.imageUrl;
     }
-
     return (chat.admin as any)?.imageUrl;
   }
 

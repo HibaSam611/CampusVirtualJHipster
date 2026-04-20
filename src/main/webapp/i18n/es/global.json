@@ -48,6 +48,14 @@
       "grades": "Calificaciones",
       "calendar": "Calendario",
       "chats": "Chats",
+      "notifications": {
+        "title": "Notificaciones",
+        "header": "Tus Notificaciones",
+        "new": "nuevas",
+        "markAsRead": "Marcar como leída",
+        "emptyTitle": "Todo al día",
+        "emptyText": "No tienes notificaciones pendientes."
+      },
       "profile": {
         "myProfile": "Mi Perfil",
         "logout": "Cerrar sesión",
@@ -164,12 +172,12 @@
       "pattern": "Este campo debe seguir el patrón {{pattern}}.",
       "number": "Este campo debe ser un número.",
       "datetimelocal": "Este campo debe ser una fecha y hora.",
-      "patternLogin": "This field can only contain letters, digits and e-mail addresses."
+      "patternLogin": "Este campo solo puede contener letras, dígitos y direcciones de correo electrónico."
     },
     "filters": {
-      "set": "Following filters are set",
-      "clear": "Clear filter",
-      "clearAll": "Clear all filters"
+      "set": "Filtros aplicados",
+      "clear": "Limpiar filtro",
+      "clearAll": "Limpiar todos los filtros"
     }
   },
   "error": {
@@ -230,6 +238,29 @@
       "created": "¡El chat se ha creado con éxito!",
       "updated": "¡Los cambios del chat se han guardado correctamente!",
       "deleted": "¡El chat ha sido eliminado con éxito!"
+    }
+  },
+  "notificaciones": {
+    "titulo": {
+      "mensajePrivado": "Mensaje de {{ autor }}",
+      "foro": "Foro: {{ nombreChat }}",
+      "nuevoChatPrivado": "Nuevo chat privado",
+      "nuevaTarea": "Nueva Tarea: {{ titulo }}",
+      "nuevoMaterial": "Nuevo Material: {{ nombre }}",
+      "tareaCalificada": "¡Tarea Calificada!",
+      "entregaRecibida": "Nueva entrega recibida"
+    },
+    "subtitulo": {
+      "aviso": "Anuncio de {{ autor }}",
+      "nuevoMensaje": "Nuevo mensaje",
+      "iniciadoPor": "Iniciado por {{ autor }}",
+      "revisaTemario": "Revisa el temario",
+      "nuevoArchivo": "Nuevo archivo disponible",
+      "notaRecibida": "Has sacado un {{ nota }}",
+      "alumnoEntrego": "{{ alumno }} ha entregado una tarea"
+    },
+    "fecha": {
+      "reciente": "Reciente"
     }
   }
 }

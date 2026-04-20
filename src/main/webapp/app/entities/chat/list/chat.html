@@ -30,7 +30,7 @@
         <span jhiTranslate="campusVirtualMelitApp.chat.home.refreshListLabel">Refrescar</span>
       </button>
 
-      <button class="btn btn-primary rounded-pill fw-bold shadow-sm px-4 transition-all" [routerLink]="['/chat/new']">
+      <button class="btn btn-fill-primary rounded-pill px-4 fw-bold shadow-sm" (click)="openNewChat()">
         <fa-icon icon="plus" class="me-2"></fa-icon>
         <span jhiTranslate="campusVirtualMelitApp.chat.home.createLabel">Nuevo Chat</span>
       </button>

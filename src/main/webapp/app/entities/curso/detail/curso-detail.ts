@@ -1,7 +1,7 @@
 import { Component, effect, inject, input, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgClass, UpperCasePipe } from '@angular/common';
-
+import { ChatUpdate } from 'app/entities/chat/update/chat-update';
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
   faComments,
@@ -30,11 +30,9 @@ import { FormatMediumDatetimePipe } from 'app/shared/date';
 import { TranslateDirective } from 'app/shared/language';
 import { ICurso } from '../curso.model';
 import { AccountService } from 'app/core/auth/account.service';
-
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { CursoService } from '../service/curso.service';
 import { IUser } from 'app/entities/user/user.model';
-
 import { ChatService } from 'app/entities/chat/service/chat.service';
 import { IChat } from 'app/entities/chat/chat.model';
 
@@ -59,9 +57,7 @@ import { CursoUpdate } from '../update/curso-update';
 })
 export class CursoDetail {
   readonly curso = input<ICurso | null>(null);
-  readonly temas = signal<ITema[]>([]);
-
-  // Lista bruta de todos los hilos que vienen del servidor
+  readonly temas = signal<ITema[]>([]); // Lista bruta de todos los hilos que vienen del servidor
   readonly hilosBruto = signal<IChat[]>([]);
 
   readonly hilos = computed(() => this.hilosBruto().filter(h => !h.nombre?.trim().startsWith('[AVISO]')));
@@ -153,6 +149,29 @@ export class CursoDetail {
     recents.unshift(cursoId);
     recents = recents.slice(0, 3);
     localStorage.setItem(key, JSON.stringify(recents));
+  }
+  borrarTema(id: number): void {
+    if (confirm('¿Estás seguro de que deseas eliminar este tema?')) {
+      this.temaService.delete(id).subscribe(() => {
+        // Actualizamos el signal de temas para que desaparezca de la lista sin recargar
+        this.temas.update(temasActuales => temasActuales.filter(t => t.id !== id));
+      });
+    }
+  }
+
+  openNuevoChatModal(isAviso = false): void {
+    const modalRef = this.modalService.open(ChatUpdate, { size: 'lg', backdrop: 'static', centered: true });
+
+    // Pasamos los datos necesarios al componente del modal
+    modalRef.componentInstance.cursoIdProp = this.curso()?.id;
+    modalRef.componentInstance.isAvisoProp = isAviso;
+
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        const id = this.curso()?.id;
+        if (id) this.loadForo(id); // Recargamos la lista sin refrescar la página
+      }
+    });
   }
 
   loadTemas(cursoId: number): void {

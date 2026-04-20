@@ -4,6 +4,7 @@ import { AccountService } from 'app/core/auth/account.service';
 import { TrackerService } from 'app/core/tracker/tracker.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
 
 import { ChatService } from 'app/entities/chat/service/chat.service';
 import { TareaService } from 'app/entities/tarea/service/tarea.service';
@@ -38,6 +39,7 @@ export class NotificacionService implements OnDestroy {
   private readonly tareaService = inject(TareaService);
   private readonly materialService = inject(MaterialService);
   private readonly entregaService = inject(EntregaService);
+  private readonly translateService = inject(TranslateService);
 
   private wsSubscription?: Subscription;
   private routerSubscription?: Subscription;
@@ -162,30 +164,30 @@ export class NotificacionService implements OnDestroy {
               id: notiId,
               tipo: 'AVISO',
               titulo: chat.nombre!.replace('[AVISO] ', ''),
-              subtitulo: `Anuncio de ${autorMsg}`,
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.aviso', { autor: autorMsg }),
               enlace: chat.curso?.id ? ['/cursos', chat.curso.id, 'view'] : ['/'],
-              fecha: 'Reciente',
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
               leida: false,
             });
           } else if (isPrivado) {
             nuevasNotis.push({
               id: notiId,
               tipo: 'MENSAJE',
-              titulo: `Mensaje de ${autorMsg}`,
-              subtitulo: msg.contenido || 'Nuevo mensaje',
+              titulo: this.translateService.instant('notificaciones.titulo.mensajePrivado', { autor: autorMsg }),
+              subtitulo: msg.contenido || this.translateService.instant('notificaciones.subtitulo.nuevoMensaje'),
               enlace: ['/chat', chatId, 'view'],
-              fecha: 'Reciente',
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
               leida: false,
-              chatId: chatId,
+              chatId,
             });
           } else if (!isAdmin) {
             nuevasNotis.push({
               id: notiId,
               tipo: 'FORO',
-              titulo: `Foro: ${chat.nombre}`,
-              subtitulo: `Mensaje de ${autorMsg}`,
+              titulo: this.translateService.instant('notificaciones.titulo.foro', { nombreChat: chat.nombre }),
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.aviso', { autor: autorMsg }),
               enlace: ['/chat', chatId, 'view'],
-              fecha: 'Reciente',
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
               leida: false,
             });
           }
@@ -200,10 +202,10 @@ export class NotificacionService implements OnDestroy {
             nuevasNotis.push({
               id: notiId,
               tipo: 'MENSAJE',
-              titulo: `Nuevo chat privado`,
-              subtitulo: `Iniciado por ${chat.admin?.login}`,
+              titulo: this.translateService.instant('notificaciones.titulo.nuevoChatPrivado'),
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.iniciadoPor', { autor: chat.admin?.login }),
               enlace: ['/chat', chat.id, 'view'],
-              fecha: 'Reciente',
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
               leida: false,
               chatId: chat.id,
             });
@@ -224,10 +226,10 @@ export class NotificacionService implements OnDestroy {
             nuevas.push({
               id,
               tipo: 'TAREA',
-              titulo: `Nueva Tarea: ${t.titulo || 'Sin título'}`,
-              subtitulo: 'Revisa el temario',
+              titulo: this.translateService.instant('notificaciones.titulo.nuevaTarea', { titulo: t.titulo || 'Sin título' }),
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.revisaTemario'),
               enlace: t.tema?.id ? ['/tema', t.tema.id, 'view'] : ['/'],
-              fecha: t.fechaLimite ? t.fechaLimite.toString() : 'Reciente',
+              fecha: t.fechaLimite ? t.fechaLimite.toString() : this.translateService.instant('notificaciones.fecha.reciente'),
               leida: false,
             });
           }
@@ -244,10 +246,10 @@ export class NotificacionService implements OnDestroy {
             nuevas.push({
               id,
               tipo: 'MATERIAL',
-              titulo: `Nuevo Material: ${m.titulo || m.nombre || 'Documento'}`,
-              subtitulo: 'Nuevo archivo disponible',
+              titulo: this.translateService.instant('notificaciones.titulo.nuevoMaterial', { nombre: m.titulo || m.nombre || 'Documento' }),
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.nuevoArchivo'),
               enlace: m.tema?.id ? ['/tema', m.tema.id, 'view'] : ['/'],
-              fecha: 'Reciente',
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
               leida: false,
             });
           }
@@ -264,10 +266,10 @@ export class NotificacionService implements OnDestroy {
               nuevas.push({
                 id,
                 tipo: 'TAREA',
-                titulo: `¡Tarea Calificada!`,
-                subtitulo: `Has sacado un ${e.nota}`,
+                titulo: this.translateService.instant('notificaciones.titulo.tareaCalificada'),
+                subtitulo: this.translateService.instant('notificaciones.subtitulo.notaRecibida', { nota: e.nota }),
                 enlace: ['/calificaciones'],
-                fecha: 'Reciente',
+                fecha: this.translateService.instant('notificaciones.fecha.reciente'),
                 leida: false,
               });
             }
@@ -288,10 +290,12 @@ export class NotificacionService implements OnDestroy {
               nuevas.push({
                 id,
                 tipo: 'ENTREGA',
-                titulo: `Nueva entrega recibida`,
-                subtitulo: `${e.alumno?.login || 'Un alumno'} ha entregado una tarea`,
+                titulo: this.translateService.instant('notificaciones.titulo.entregaRecibida'),
+                subtitulo: this.translateService.instant('notificaciones.subtitulo.alumnoEntrego', {
+                  alumno: e.alumno?.login || 'Un alumno',
+                }),
                 enlace: e.tarea?.id ? ['/tarea', e.tarea.id, 'view'] : ['/'],
-                fecha: 'Reciente',
+                fecha: this.translateService.instant('notificaciones.fecha.reciente'),
                 leida: false,
               });
             }
