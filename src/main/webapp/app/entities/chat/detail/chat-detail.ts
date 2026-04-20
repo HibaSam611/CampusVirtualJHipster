@@ -2,7 +2,7 @@ import { Component, inject, input, signal, OnDestroy, effect, ViewChild, Element
 import { RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgClass } from '@angular/common'; // Añadido NgClass por si acaso
 import { FormatMediumDatetimePipe } from 'app/shared/date';
 import { IChat } from '../chat.model';
 import { IMensaje } from 'app/entities/mensaje/mensaje.model';
@@ -12,20 +12,30 @@ import { AccountService } from 'app/core/auth/account.service';
 import { HttpResponse } from '@angular/common/http';
 import dayjs from 'dayjs/esm';
 import { AlertService } from 'app/core/util/alert.service';
-import { faCheck, faCheckDouble, faPaperPlane, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faCheckDouble, faPaperPlane, faChevronLeft, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { Subscription } from 'rxjs';
-import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
-import { ChatDeleteDialog } from '../delete/chat-delete-dialog';
-import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
-import { filter, tap } from 'rxjs';
+
+// 👇 LAS IMPORTACIONES QUE SACAMOS DEL UPDATE
+import { TranslateModule } from '@ngx-translate/core';
+import { TranslateDirective } from 'app/shared/language';
 
 @Component({
   selector: 'jhi-chat-detail',
   templateUrl: './chat-detail.html',
   styleUrl: './chat-detail.scss',
   standalone: true,
-  imports: [RouterLink, FontAwesomeModule, FormatMediumDatetimePipe, FormsModule, CommonModule],
+  // 👇 AHORA LOS IMPORTS COINCIDEN CON EL UPDATE QUE SÍ FUNCIONA
+  imports: [
+    RouterLink,
+    FontAwesomeModule,
+    FormatMediumDatetimePipe,
+    FormsModule,
+    CommonModule,
+    NgClass,
+    TranslateModule, // Necesario para el pipe | translate
+    TranslateDirective, // Necesario para jhiTranslate
+  ],
 })
 export class ChatDetail implements OnDestroy {
   readonly chat = input<IChat | null>(null);
@@ -70,7 +80,6 @@ export class ChatDetail implements OnDestroy {
     }
   }
 
-  // 🔥 MAGIA 1: Bajar el scroll dándole tiempo a Angular a pintar el HTML
   private scrollToBottom(): void {
     setTimeout(() => {
       try {
@@ -85,7 +94,7 @@ export class ChatDetail implements OnDestroy {
     this.mensajeService.query({ 'chatId.equals': chatId, sort: ['fechaEnvio,asc'] }).subscribe({
       next: (res: HttpResponse<IMensaje[]>) => {
         this.mensajes.set(res.body ?? []);
-        this.scrollToBottom(); // Bajamos al entrar
+        this.scrollToBottom();
       },
     });
   }
@@ -97,8 +106,6 @@ export class ChatDetail implements OnDestroy {
           list.map(m => (m.creador?.login !== this.accountService.account()?.login ? { ...m, leido: true } : m)),
         );
 
-        // 🔥 MAGIA 2: PING FANTASMA.
-        // Avisamos a la otra pantalla (si está abierta) de que hemos entrado a leer
         const account = this.accountService.account();
         if (account) {
           const pingSilencioso: any = {
@@ -131,13 +138,11 @@ export class ChatDetail implements OnDestroy {
 
       if (!msg) return;
 
-      // 🔥 INTERCEPTAMOS EL PING FANTASMA
       if (msg.contenido === '[PING_LEIDO]') {
-        // Si el que envía el ping NO soy yo, significa que el otro acaba de entrar
         if (msg.creador?.login !== this.accountService.account()?.login) {
-          this.mensajes.update(list => list.map(m => ({ ...m, leido: true }))); // Todo azul
+          this.mensajes.update(list => list.map(m => ({ ...m, leido: true })));
         }
-        return; // MATA EL MENSAJE AQUÍ. Así no se imprime en pantalla.
+        return;
       }
 
       if (msg.fechaEnvio) {
@@ -156,7 +161,7 @@ export class ChatDetail implements OnDestroy {
         return [...list, msg];
       });
 
-      this.scrollToBottom(); // Bajamos el scroll al recibir un mensaje
+      this.scrollToBottom();
     });
   }
 
@@ -182,10 +187,9 @@ export class ChatDetail implements OnDestroy {
 
       this.mensajeService.create(nuevoMensaje).subscribe({
         next: (mensajeGuardado: IMensaje) => {
-          this.alertService.clear();
           this.mensajes.update(list => [...list, mensajeGuardado]);
           this.chatService.sendMessage(chatRef.id, mensajeGuardado);
-          this.scrollToBottom(); // Bajamos el scroll al enviar
+          this.scrollToBottom();
         },
         error: err => console.error('Error enviando mensaje', err),
       });

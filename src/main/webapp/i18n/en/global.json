@@ -42,12 +42,20 @@
         "dark": "Dark mode",
         "light": "Light mode"
       },
-      "coursesManagement": "Course Management",
+      "coursesManagement": "Courses Management",
       "myCourses": "My Courses",
       "courseCatalog": "Course Catalog",
       "grades": "Grades",
       "calendar": "Calendar",
       "chats": "Chats",
+      "notifications": {
+        "title": "Notifications",
+        "header": "Your Notifications",
+        "new": "new",
+        "markAsRead": "Mark as read",
+        "emptyTitle": "All caught up",
+        "emptyText": "You have no pending notifications."
+      },
       "profile": {
         "myProfile": "My Profile",
         "logout": "Sign out",
@@ -86,7 +94,7 @@
       "newpassword.label": "New password",
       "newpassword.placeholder": "New password",
       "confirmpassword.label": "New password confirmation",
-      "confirmpassword.placeholder": "Confirm the new password",
+      "confirmpassword.placeholder": "New password confirmation",
       "email.label": "Email",
       "email.placeholder": "Your email"
     },
@@ -108,20 +116,20 @@
       "validate": {
         "newpassword": {
           "required": "Your password is required.",
-          "minlength": "Your password is required to be at least 4 characters",
-          "maxlength": "Your password cannot be longer than 50 characters",
+          "minlength": "Your password is required to be at least 4 characters.",
+          "maxlength": "Your password cannot be longer than 50 characters.",
           "strength": "Password strength:"
         },
         "confirmpassword": {
           "required": "Your confirmation password is required.",
-          "minlength": "Your confirmation password is required to be at least 4 characters",
-          "maxlength": "Your confirmation password cannot be longer than 50 characters"
+          "minlength": "Your confirmation password is required to be at least 4 characters.",
+          "maxlength": "Your confirmation password cannot be longer than 50 characters."
         },
         "email": {
           "required": "Your email is required.",
           "invalid": "Your email is invalid.",
-          "minlength": "Your email is required to be at least 5 characters",
-          "maxlength": "Your email cannot be longer than 50 characters"
+          "minlength": "Your email is required to be at least 5 characters.",
+          "maxlength": "Your email cannot be longer than 50 characters."
         }
       }
     },
@@ -135,7 +143,7 @@
   },
   "entity": {
     "action": {
-      "addblob": "Add blob",
+      "addblob": "Add file",
       "addimage": "Add image",
       "back": "Back",
       "cancel": "Cancel",
@@ -183,53 +191,76 @@
     "idexists": "A new {{entityName}} cannot already have an ID",
     "idnull": "Invalid ID",
     "idinvalid": "Invalid ID",
-    "idnotfound": "Entity not found",
+    "idnotfound": "ID not found",
     "file": {
       "could.not.extract": "Could not extract file",
-      "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
+      "not.image": "The file was expected to be an image but was \"{{ fileType }}\""
     }
   },
   "footer": "Footer",
   "campusVirtualMelitApp": {
     "curso": {
-      "created": "The course was successfully created!",
-      "updated": "The course was successfully updated!",
-      "deleted": "The course was successfully deleted!"
+      "created": "Course created successfully!",
+      "updated": "Course changes saved successfully!",
+      "deleted": "Course deleted successfully!"
     },
     "tarea": {
-      "created": "The task was successfully created!",
-      "updated": "The task was successfully updated!",
-      "deleted": "The task was successfully deleted!"
+      "created": "Task created successfully!",
+      "updated": "Task changes saved successfully!",
+      "deleted": "Task deleted successfully!"
     },
     "entrega": {
-      "created": "Your work was successfully submitted!",
-      "updated": "Your submission was successfully updated!",
-      "deleted": "The submission was successfully deleted!"
+      "created": "Work submitted successfully!",
+      "updated": "Submission modified successfully!",
+      "deleted": "Submission deleted from database!"
     },
     "user": {
-      "created": "The user was successfully created!",
-      "updated": "The user was successfully updated!",
-      "deleted": "The user was successfully deleted!"
+      "created": "User created successfully!",
+      "updated": "User changes saved successfully!",
+      "deleted": "User deleted successfully!"
     },
     "mensaje": {
-      "created": "The message was successfully created!",
-      "updated": "The message was successfully updated!",
-      "deleted": "The message was successfully deleted!"
-    },
-    "chat": {
-      "created": "The chat was successfully created!",
-      "updated": "The chat was successfully updated!",
-      "deleted": "The chat was successfully deleted!"
+      "created": "Message sent successfully!",
+      "updated": "Message changes saved successfully!",
+      "deleted": "Message deleted successfully!"
     },
     "material": {
-      "created": "The material was successfully created!",
-      "updated": "The material was successfully updated!",
-      "deleted": "The material was successfully deleted!"
+      "created": "Material created successfully!",
+      "updated": "Material changes saved successfully!",
+      "deleted": "Material deleted successfully!"
     },
     "tema": {
-      "created": "The topic was successfully created!",
-      "updated": "The topic was successfully updated!",
-      "deleted": "The topic was successfully deleted!"
+      "created": "Topic created successfully!",
+      "updated": "Topic changes saved successfully!",
+      "deleted": "Topic deleted successfully!"
+    },
+    "chat": {
+      "created": "Chat created successfully!",
+      "updated": "Chat changes saved successfully!",
+      "deleted": "Chat deleted successfully!"
+    }
+  },
+  "notificaciones": {
+    "titulo": {
+      "mensajePrivado": "Message from {{ autor }}",
+      "foro": "Forum: {{ nombreChat }}",
+      "nuevoChatPrivado": "New private chat",
+      "nuevaTarea": "New Task: {{ titulo }}",
+      "nuevoMaterial": "New Material: {{ nombre }}",
+      "tareaCalificada": "Task Graded!",
+      "entregaRecibida": "New submission received"
+    },
+    "subtitulo": {
+      "aviso": "Announcement from {{ autor }}",
+      "nuevoMensaje": "New message",
+      "iniciadoPor": "Started by {{ autor }}",
+      "revisaTemario": "Check the syllabus",
+      "nuevoArchivo": "New file available",
+      "notaRecibida": "You got a {{ nota }}",
+      "alumnoEntrego": "{{ alumno }} has submitted a task"
+    },
+    "fecha": {
+      "reciente": "Just now"
     }
   }
 }

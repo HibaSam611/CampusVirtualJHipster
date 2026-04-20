@@ -33,14 +33,22 @@
         "admin": "Administrador",
         "alumno": "Alumno"
       },
-      "created": "Un nuevo Chat ha sido creado con el identificador {{ param }}",
-      "updated": "Un Chat ha sido actualizado con el identificador {{ param }}",
-      "deleted": "Un Chat ha sido eliminado con el identificador {{ param }}",
+      "created": "Un nuevo Chat ha sido creado",
+      "updated": "Un Chat ha sido actualizado",
+      "deleted": "Un Chat ha sido eliminado",
       "delete": {
-        "question": "¿Seguro que quiere eliminar Chat {{ id }}?"
+        "question": "¿Seguro que quiere eliminar este Chat?"
       },
       "detail": {
-        "title": "Chat"
+        "title": "Chat",
+        "typeForo": "Foro de Curso",
+        "typePrivado": "Chat Privado",
+        "startedBy": "Iniciado por",
+        "you": "Tú",
+        "emptyTitle": "Conversación vacía",
+        "emptySubtitle": "Sé el primero en escribir.",
+        "placeholderForo": "Escribe tu mensaje al foro...",
+        "placeholderPrivado": "Escribe un mensaje privado..."
       },
       "id": "ID",
       "nombre": "Nombre",
