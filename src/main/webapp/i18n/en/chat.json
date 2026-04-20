@@ -6,7 +6,7 @@
         "subtitle": "Manage your conversations and personal messages",
         "refreshListLabel": "Refresh",
         "createLabel": "New Chat",
-        "createOrEditLabel": "Create or edit a Chat",
+        "createOrEditLabel": "Create or edit Chat",
         "createAvisoLabel": "Create New Official Announcement",
         "createDebateLabel": "Open New Debate",
         "editLabel": "Edit Debate",
@@ -33,14 +33,22 @@
         "admin": "Administrator",
         "alumno": "Student"
       },
-      "created": "A new Chat is created with identifier {{ param }}",
-      "updated": "A Chat is updated with identifier {{ param }}",
-      "deleted": "A Chat is deleted with identifier {{ param }}",
+      "created": "A new Chat has been created with identifier {{ param }}",
+      "updated": "A Chat has been updated with identifier {{ param }}",
+      "deleted": "A Chat has been deleted with identifier {{ param }}",
       "delete": {
         "question": "Are you sure you want to delete Chat {{ id }}?"
       },
       "detail": {
-        "title": "Chat"
+        "title": "Chat",
+        "typeForo": "Course Forum",
+        "typePrivado": "Private Chat",
+        "startedBy": "Started by",
+        "you": "You",
+        "emptyTitle": "Empty chat",
+        "emptySubtitle": "Be the first to send a message",
+        "placeholderForo": "Write your message to the forum...",
+        "placeholderPrivado": "Write a private message..."
       },
       "id": "ID",
       "nombre": "Name",
