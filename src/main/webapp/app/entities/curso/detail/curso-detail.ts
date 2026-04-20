@@ -1,7 +1,7 @@
 import { Component, effect, inject, input, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgClass, UpperCasePipe } from '@angular/common';
-
+import { ChatUpdate } from 'app/entities/chat/update/chat-update';
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
   faComments,
@@ -153,6 +153,20 @@ export class CursoDetail {
     recents.unshift(cursoId);
     recents = recents.slice(0, 3);
     localStorage.setItem(key, JSON.stringify(recents));
+  }
+  openNuevoChatModal(isAviso = false): void {
+    const modalRef = this.modalService.open(ChatUpdate, { size: 'lg', backdrop: 'static', centered: true });
+
+    // Pasamos los datos necesarios al componente del modal
+    modalRef.componentInstance.cursoIdProp = this.curso()?.id;
+    modalRef.componentInstance.isAvisoProp = isAviso;
+
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') {
+        const id = this.curso()?.id;
+        if (id) this.loadForo(id); // Recargamos la lista sin refrescar la página
+      }
+    });
   }
 
   loadTemas(cursoId: number): void {

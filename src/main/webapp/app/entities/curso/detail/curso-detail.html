@@ -177,13 +177,32 @@
                 </h3>
 
                 @if (nivelAcceso() === 'TOTAL') {
-                  <a
-                    [routerLink]="['/chat/new']"
-                    [queryParams]="{ cursoId: cursoRef.id }"
-                    class="btn btn-outline-primary btn-sm rounded-pill shadow-sm fw-bold"
+                  <button
+                    type="button"
+                    (click)="openNuevoChatModal(false)"
+                    class="btn rounded-pill shadow-sm fw-bold px-4"
+                    style="
+                      background-color: transparent;
+                      color: #1e3c72;
+                      border: 2px solid #1e3c72;
+                      transition: all 0.3s ease-in-out;
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 0.5rem;
+                      font-size: 0.9rem;
+                    "
+                    onmouseover="
+                      this.style.backgroundColor = '#1e3c72';
+                      this.style.color = 'white';
+                    "
+                    onmouseout="
+                      this.style.backgroundColor = 'transparent';
+                      this.style.color = '#1e3c72';
+                    "
                   >
-                    <fa-icon icon="plus" class="me-1"></fa-icon> <span jhiTranslate="curso.detail.foro.openDebate">Abrir Debate</span>
-                  </a>
+                    <fa-icon icon="plus"></fa-icon>
+                    <span jhiTranslate="curso.detail.foro.openDebate">Abrir Debate</span>
+                  </button>
                 }
               </div>
 
@@ -243,13 +262,32 @@
                 </h3>
 
                 @if (isProfesorOrAdmin) {
-                  <a
-                    [routerLink]="['/chat/new']"
-                    [queryParams]="{ cursoId: cursoRef.id, isAviso: true }"
-                    class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm"
+                  <button
+                    type="button"
+                    (click)="openNuevoChatModal(true)"
+                    class="btn rounded-pill shadow-sm fw-bold px-4"
+                    style="
+                      background-color: transparent;
+                      color: #1e3c72;
+                      border: 2px solid #1e3c72;
+                      transition: all 0.3s ease-in-out;
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 0.5rem;
+                      font-size: 0.9rem;
+                    "
+                    onmouseover="
+                      this.style.backgroundColor = '#1e3c72';
+                      this.style.color = 'white';
+                    "
+                    onmouseout="
+                      this.style.backgroundColor = 'transparent';
+                      this.style.color = '#1e3c72';
+                    "
                   >
-                    <fa-icon icon="plus" class="me-1"></fa-icon> <span jhiTranslate="curso.detail.anuncios.new">Nuevo Anuncio</span>
-                  </a>
+                    <fa-icon icon="plus"></fa-icon>
+                    <span jhiTranslate="curso.detail.anuncios.new">Nuevo Anuncio</span>
+                  </button>
                 }
               </div>
 
