@@ -68,7 +68,7 @@
       "subtitle": "Explora todos los cursos en los que te has matriculado"
     },
     "mensajes": {
-      "matriculaExito": "✅ Te has matriculado en \"{{ curso }}\" correctamente",
+      "matriculaExito": "Te has matriculado en \"{{ curso }}\" correctamente",
       "errorMatricula": "Error al matricularse. Inténtalo de nuevo.",
       "errorContrasena": "Contraseña incorrecta. Inténtalo de nuevo."
     },

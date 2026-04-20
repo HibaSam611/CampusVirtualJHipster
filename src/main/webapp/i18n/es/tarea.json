@@ -8,11 +8,11 @@
         "createOrEditLabel": "Crear o editar Tarea",
         "notFound": "No se encontraron Tareas"
       },
-      "created": "Una nueva Tarea ha sido creada con el identificador {{ param }}",
-      "updated": "Una Tarea ha sido actualizada con el identificador {{ param }}",
-      "deleted": "Una Tarea ha sido eliminada con el identificador {{ param }}",
+      "created": "La nueva tarea ha sido asignada al tema correctamente.",
+      "updated": "Las instrucciones y detalles de la tarea han sido actualizados.",
+      "deleted": "La tarea ha sido eliminada permanentemente del tema.",
       "delete": {
-        "question": "¿Esto seguro que desea eliminar Tarea {{ id }}?"
+        "question": "¿Estás seguro de que deseas eliminar esta tarea y todo su contenido?"
       },
       "detail": {
         "title": "Tarea"

@@ -8,11 +8,11 @@
         "createOrEditLabel": "Crear o editar Authority",
         "notFound": "Ningún Authorities encontrado"
       },
-      "created": "Un nuevo Authority ha sido creado con el identificador {{ param }}",
-      "updated": "Un Authority ha sido actualizado con el identificador {{ param }}",
-      "deleted": "Un Authority ha sido eliminado con el identificador {{ param }}",
+      "created": "Un nuevo Authority ha sido creado",
+      "updated": "Un Authority ha sido actualizado",
+      "deleted": "Un Authority ha sido eliminado",
       "delete": {
-        "question": "¿Seguro que quiere eliminar Authority {{ id }}?"
+        "question": "¿Seguro que quiere eliminar este Authority?"
       },
       "detail": {
         "title": "Authority"

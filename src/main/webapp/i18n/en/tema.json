@@ -8,11 +8,11 @@
         "createOrEditLabel": "Create or edit a Topic",
         "notFound": "No Topics found"
       },
-      "created": "A new Topic is created with identifier {{ param }}",
-      "updated": "A Topic is updated with identifier {{ param }}",
-      "deleted": "A Topic is deleted with identifier {{ param }}",
+      "created": "The new Topic has been saved and added to the course successfully.",
+      "updated": "The Topic has been updated successfully.",
+      "deleted": "The Topic has been permanently deleted.",
       "delete": {
-        "question": "Are you sure you want to delete Topic {{ id }}?"
+        "question": "Are you sure you want to delete this support material?"
       },
       "detail": {
         "title": "Topic"
