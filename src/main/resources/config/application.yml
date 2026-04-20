@@ -107,6 +107,7 @@ spring:
       dev:
         - secret-samples
         - api-docs
+        - secret
         # Uncomment to activate TLS for the dev profile
         #- tls
   jmx:
