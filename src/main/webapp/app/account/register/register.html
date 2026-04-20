@@ -107,7 +107,6 @@
             }
           </div>
 
-          <!-- CONTRASEÑA -->
           <div class="form-field">
             <label for="password" jhiTranslate="global.form.newpassword.label">Contraseña</label>
             <div class="field-input-wrapper">
@@ -131,10 +130,30 @@
                 <fa-icon [icon]="mostrarPassword() ? 'eye-slash' : 'eye'"></fa-icon>
               </button>
             </div>
+
+            <small class="form-text text-muted mt-2 d-block" style="font-size: 0.8rem; opacity: 0.8">
+              <fa-icon icon="info-circle" class="me-1"></fa-icon>
+              <span jhiTranslate="register.validate.password.help">La contraseña debe tener un mínimo de 8 caracteres.</span>
+            </small>
+
+            @if (registerForm.get('password')!.invalid && (registerForm.get('password')!.dirty || registerForm.get('password')!.touched)) {
+              <div class="field-error mt-1">
+                @if (registerForm.get('password')?.errors?.['required']) {
+                  <span jhiTranslate="register.validate.password.required"
+                    ><fa-icon icon="exclamation-circle"></fa-icon> La contraseña es obligatoria.</span
+                  >
+                }
+                @if (registerForm.get('password')?.errors?.['minlength']) {
+                  <span jhiTranslate="register.validate.password.minlength"
+                    ><fa-icon icon="exclamation-circle"></fa-icon> Te faltan caracteres, el mínimo son 8.</span
+                  >
+                }
+              </div>
+            }
+
             <jhi-password-strength-bar [passwordToCheck]="registerForm.get('password')!.value"></jhi-password-strength-bar>
           </div>
 
-          <!-- CONFIRMAR CONTRASEÑA -->
           <div class="form-field">
             <label for="confirmPassword" jhiTranslate="global.form.confirmpassword.label">Confirmar Contraseña</label>
             <div class="field-input-wrapper">
