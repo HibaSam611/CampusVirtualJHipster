@@ -14,6 +14,67 @@ h4 {
   font-weight: 300;
 }
 
+/* ==========================================================================
+🌤️ VARIABLES MODO CLARO — paleta corporativa MELIT
+========================================================================== */
+:root {
+  --melit-light-bg: #f4f6f9;
+  --melit-light-bg-elev: #ffffff;
+  --melit-light-bg-elev-2: #eef1f6;
+  --melit-light-border: #dde3ed;
+  --melit-light-border-strong: #c8d0df;
+  --melit-light-text: #1a2340;
+  --melit-light-text-muted: #6b7a99;
+  --melit-accent: #1a73e8;
+  --melit-accent-dark: #1557b0;
+}
+
+/* ==========================================================================
+🎨 TEXTURA Y PROFUNDIDAD — Modo Claro
+Fondo con patrón de puntos sutiles (corporativo, no decorativo)
+========================================================================== */
+body:not(.melit-dark-body) {
+  background-color: var(--melit-light-bg);
+  background-image: radial-gradient(circle, #c5cfdf 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+/* Cards con más profundidad en modo claro */
+html:not(.melit-dark) {
+  .card {
+    background-color: var(--melit-light-bg-elev) !important;
+    border: 1px solid var(--melit-light-border) !important;
+    box-shadow:
+      0 2px 16px rgba(26, 35, 64, 0.07),
+      0 1px 4px rgba(26, 35, 64, 0.04) !important;
+  }
+
+  .card-header {
+    background-color: var(--melit-light-bg-elev-2) !important;
+    border-bottom: 1px solid var(--melit-light-border) !important;
+  }
+
+  .card-footer {
+    background-color: var(--melit-light-bg-elev-2) !important;
+    border-top: 1px solid var(--melit-light-border) !important;
+  }
+
+  /* Sidebar con tono grisáceo-azulado sutil */
+  .jh-sidebar,
+  #sidebar,
+  [class*='sidebar'] {
+    background: linear-gradient(180deg, #f0f3f8 0%, #eaeff7 100%) !important;
+    border-right: 1px solid var(--melit-light-border) !important;
+  }
+
+  /* main content area no hereda la textura del body */
+  main,
+  .home-wrapper {
+    background-color: transparent;
+  }
+}
+
 /* Increase contrast of links to get 100% on Lighthouse Accessibility Audit. Override this color if you want to change the link color, or use a Bootswatch theme */
 a {
   color: #533f03;
@@ -269,21 +330,29 @@ html {
 
 html.melit-dark {
   // ── Paleta base ──────────────────────────────────────────────────────
-  --melit-bg: #181a1f;
-  --melit-bg-elev: #1e1f24;
-  --melit-bg-elev-2: #26282f;
-  --melit-bg-elev-3: #2f3139;
-  --melit-border: #2c2e35;
-  --melit-border-strong: #3a3d45;
-  --melit-text: #e6e7ea;
-  --melit-text-muted: #9ba1a9;
+  // Aumentamos el contraste entre niveles para más profundidad visual
+  --melit-bg: #13151a;
+  --melit-bg-elev: #1c1e25;
+  --melit-bg-elev-2: #24272f;
+  --melit-bg-elev-3: #2e3140;
+  --melit-border: #2a2d38;
+  --melit-border-strong: #3d4155;
+  --melit-text: #e8eaf0;
+  --melit-text-muted: #8a91a8;
   --melit-text-strong: #ffffff;
 
   color: var(--melit-text);
+
+  // Fondo con textura de grid sutil — da sensación premium y corporativa
   background-color: var(--melit-bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
 
   body {
-    background-color: var(--melit-bg);
+    background-color: transparent; // hereda la textura del html
     color: var(--melit-text);
   }
   main {
@@ -1068,5 +1137,44 @@ html.melit-dark {
   // Firefox usa box-shadow inset para el estado hover
   select option:hover {
     box-shadow: 0 0 10px 100px rgba(13, 110, 253, 0.35) inset !important;
+  }
+
+  // EXCEPCIÓN: login y register se quedan SIEMPRE en claro
+  jhi-login,
+  jhi-register {
+    .field-input-wrapper {
+      background: #f5f7fb !important;
+      border-color: transparent !important;
+
+      &:focus-within {
+        background: #ffffff !important;
+        border-color: #7c5fff !important;
+      }
+
+      // Añadimos todos los tipos para ganar en especificidad al modo oscuro
+      input,
+      input[type='text'],
+      input[type='email'],
+      input[type='password'],
+      .form-control {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #1a2655 !important;
+
+        &::placeholder {
+          color: #aab2c4 !important;
+          -webkit-text-fill-color: #aab2c4 !important;
+        }
+
+        &:-webkit-autofill,
+        &:-webkit-autofill:hover,
+        &:-webkit-autofill:focus,
+        &:-webkit-autofill:active {
+          -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+          transition: background-color 5000s ease-in-out 0s;
+          -webkit-text-fill-color: #1a2655 !important;
+        }
+      }
+    }
   }
 }

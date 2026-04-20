@@ -2,7 +2,7 @@
   <div class="sidebar-header d-flex align-items-center justify-content-center py-4 px-2">
     <a routerLink="/" class="text-decoration-none d-flex align-items-center justify-content-center w-100 logo-link">
       <img
-        src="content/images/melit-logo.png"
+        [src]="logoUrl()"
         alt="MELIT Logo"
         class="logo-img transition-all"
         [class.logo-expanded]="!isCollapsed"
@@ -10,9 +10,12 @@
       />
     </a>
   </div>
+
   <button class="toggle-btn shadow-sm" (click)="toggleSidebar()">
     <fa-icon [icon]="isCollapsed ? 'chevron-right' : 'chevron-left'"></fa-icon>
   </button>
+
+  <div class="melit-divider mb-2"></div>
 
   <ul class="nav flex-column sidebar-nav mt-4 px-3 flex-grow-1 gap-1">
     <li class="nav-item" [title]="'global.menu.home' | translate">
@@ -97,7 +100,6 @@
       >
         <div class="position-relative">
           <fa-icon icon="comments" class="fs-5 flex-shrink-0" style="width: 25px; text-align: center"></fa-icon>
-
           @if (notificacionService.countPorTipo('MENSAJE') > 0) {
             <span
               class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary border border-white"
@@ -186,8 +188,9 @@
     </li>
   </ul>
 
-  <div class="sidebar-footer p-3 border-top mt-auto position-relative">
-    <!-- 🌗 Botón modo claro / oscuro -->
+  <div class="melit-divider my-2"></div>
+
+  <div class="p-3">
     <div class="theme-selector p-2 mb-2 rounded-3">
       <a
         class="nav-link d-flex align-items-center px-2 py-1 text-secondary pointer"
@@ -206,7 +209,7 @@
       </a>
     </div>
 
-    <div class="language-selector p-2 mb-2 rounded-3 border-bottom pb-3">
+    <div class="language-selector p-2 mb-2 rounded-3">
       <div class="dropdown" ngbDropdown placement="top-start">
         <a class="nav-link d-flex align-items-center px-2 py-1 text-secondary pointer" ngbDropdownToggle id="languagesDto">
           <fa-icon icon="language" class="fs-5 text-primary" style="width: 25px; text-align: center"></fa-icon>
@@ -232,6 +235,8 @@
         </ul>
       </div>
     </div>
+
+    <div class="melit-divider my-2"></div>
 
     @if (account) {
       <div class="user-profile-link d-flex align-items-center p-2 rounded-3" (click)="toggleProfileMenu()" style="cursor: pointer">

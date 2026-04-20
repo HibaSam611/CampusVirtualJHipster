@@ -26,7 +26,7 @@ html.melit-dark {
   display: flex;
   flex-direction: column;
   z-index: 1050;
-  overflow: visible !important; // 🔥 CLAVE: Permite que el botón se vea fuera
+  overflow: visible !important;
 
   &.collapsed {
     width: var(--sidebar-collapsed-width);
@@ -118,10 +118,10 @@ html.melit-dark {
 .logo-img {
   object-fit: contain;
   &.logo-expanded {
-    max-height: 70px;
+    max-height: 90px;
   }
   &.logo-minimized {
-    max-height: 45px;
+    max-height: 50px;
   }
 }
 .sidebar-footer {
@@ -149,4 +149,38 @@ html.melit-dark {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.sidebar-nav {
+  flex: 1 1 0px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  flex-wrap: nowrap;
+
+  direction: rtl;
+
+  & > * {
+    direction: ltr;
+  }
+
+  // Tu estilo de barra delgada
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(13, 110, 253, 0.3);
+    border-radius: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.melit-divider {
+  min-height: 1px;
+  height: 1px;
+  width: 85%;
+  margin: 0 auto;
+  background: linear-gradient(to right, transparent, rgba(13, 110, 253, 0.35), transparent);
+  flex-shrink: 0;
 }

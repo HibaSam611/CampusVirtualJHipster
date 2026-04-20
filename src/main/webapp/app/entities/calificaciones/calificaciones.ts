@@ -148,26 +148,21 @@ export class Calificaciones implements OnInit {
     return this.accountService.hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN']);
   }
 
-  // ================= HELPERS de presentación =================
-
-  /** Inicial en mayúscula para el avatar del alumno */
   inicialDe(nombre: string | null | undefined): string {
     if (!nombre) return '?';
     return nombre.trim().charAt(0).toUpperCase();
   }
 
-  /** Color de acento rotativo para cada tarjeta de curso */
   cursoAccent(i: number): string {
     return CURSO_ACCENTS[i % CURSO_ACCENTS.length];
   }
 
-  /** Texto descriptivo para la nota media (en el hero) */
   calificacionTexto(media: number): string {
-    if (media >= 9) return 'Sobresaliente';
-    if (media >= 7) return 'Notable';
-    if (media >= 6) return 'Bien';
-    if (media >= 5) return 'Suficiente';
-    return 'Insuficiente';
+    if (media >= 9) return 'calificaciones.grades.excellent';
+    if (media >= 7) return 'calificaciones.grades.veryGood';
+    if (media >= 6) return 'calificaciones.grades.good';
+    if (media >= 5) return 'calificaciones.grades.sufficient';
+    return 'calificaciones.grades.insufficient';
   }
 }
 

@@ -56,11 +56,11 @@ export default class Register implements OnInit, AfterViewInit, OnDestroy {
     }),
     password: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(4), Validators.maxLength(50)],
+      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(50)],
     }),
     confirmPassword: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(4), Validators.maxLength(50)],
+      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(50)],
     }),
   });
 
@@ -136,19 +136,31 @@ export default class Register implements OnInit, AfterViewInit, OnDestroy {
 
     this.cargando.set(true);
     const { login, email } = this.registerForm.getRawValue();
-    this.registerService.save({ login, email, password, langKey: this.translateService.getCurrentLang() }).subscribe({
-      next: () => {
-        this.success.set(true);
-        this.cargando.set(false);
-      },
-      error: response => {
-        this.processError(response);
-        this.cargando.set(false);
-      },
-    });
+
+    this.registerService
+      .save({
+        login,
+        email,
+        password,
+        langKey: this.idiomaActual,
+        firstName: login,
+        lastName: 'Alumno MELIT',
+      })
+      .subscribe({
+        next: () => {
+          this.success.set(true);
+          this.cargando.set(false);
+        },
+        error: response => {
+          this.processError(response);
+          this.cargando.set(false);
+        },
+      });
   }
 
   private processError(response: HttpErrorResponse): void {
+    console.error('🔥 MOTIVO DEL RECHAZO DEL BACKEND:', response.error);
+
     if (response.status === 400 && response.error.type === LOGIN_ALREADY_USED_TYPE) {
       this.errorUserExists.set(true);
     } else if (response.status === 400 && response.error.type === EMAIL_ALREADY_USED_TYPE) {
