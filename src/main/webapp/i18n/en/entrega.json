@@ -2,25 +2,44 @@
   "campusVirtualMelitApp": {
     "entrega": {
       "home": {
-        "title": "Submits",
+        "title": "Submissions",
         "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new submit",
-        "createOrEditLabel": "Create or edit a submit",
-        "notFound": "No submits found"
+        "createLabel": "Start Submission",
+        "createOrEditLabel": "Create or edit submission",
+        "notFound": "No submissions found for this task yet."
       },
-      "created": "A new submit is created with identifier {{ param }}",
-      "updated": "A submit is updated with identifier {{ param }}",
-      "deleted": "A submit is deleted with identifier {{ param }}",
+      "created": "Your submission has been successfully saved and sent to the teacher.",
+      "updated": "Your submission has been successfully updated.",
+      "deleted": "The submission has been permanently deleted.",
       "delete": {
-        "question": "Are you sure you want to delete Submit {{ id }}?"
+        "question": "Are you sure you want to delete this submission and its attached files?"
       },
       "detail": {
-        "title": "Submission"
+        "title": "Submission Details"
+      },
+      "calificar": "Grade Submission",
+      "totalAlumnos": "Total students:",
+      "estadoEnum": {
+        "calificado": "Graded",
+        "entregado": "Submitted",
+        "pendiente": "Not submitted"
+      },
+      "action": {
+        "descargar": "Download",
+        "calificar": "Grade"
+      },
+      "modal": {
+        "calificando": "You are grading the submission from",
+        "notaLabel": "Grade (out of 10)",
+        "notaPlaceholder": "E.g.: 8.5",
+        "feedbackLabel": "Comments / Feedback",
+        "feedbackPlaceholder": "Write your corrections or an encouraging message here...",
+        "btnGuardar": "Save Grade"
       },
       "update": {
         "uploadTitle": "Upload your work here",
-        "uploadDesc": "Select your PDF, ZIP or document file.",
-        "uploading": "Uploading to server...",
+        "uploadDesc": "Select your PDF, ZIP, or document file.",
+        "uploading": "Uploading to the server...",
         "fileReady": "File ready to submit!",
         "changeFile": "Remove and upload another",
         "submit": "Submit Task",
@@ -31,12 +50,12 @@
       },
       "id": "ID",
       "fechaInicio": "Start Date",
-      "fechaEntrega": "Due Date",
-      "rutaArchivo": "File Path",
-      "nota": "Grade",
-      "feedbackProfesor": "Teacher's Feedback",
-      "estado": "Status",
-      "tarea": "Task",
+      "fechaEntrega": "Submission Date",
+      "rutaArchivo": "Attached File",
+      "nota": "Final Grade",
+      "feedbackProfesor": "Teacher's Comments",
+      "estado": "Submission Status",
+      "tarea": "Associated Task",
       "alumno": "Student"
     }
   }
