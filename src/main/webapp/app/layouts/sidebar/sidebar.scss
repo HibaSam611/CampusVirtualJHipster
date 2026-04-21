@@ -58,7 +58,7 @@ html.melit-dark {
   height: 100%;
   display: flex;
   flex-direction: column;
-  direction: rtl;
+  direction: rtl; // 🔥 Barra a la izquierda
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -185,6 +185,7 @@ html.melit-dark {
   flex-shrink: 0;
 }
 
+// MOBILE RESPONSIVE — off-canvas sidebar
 .mobile-hamburger {
   position: fixed;
   top: 16px;
@@ -265,6 +266,7 @@ html.melit-dark {
     transform: translateX(0);
   }
 
+  // In mobile, always show text (never collapsed)
   .nav-text,
   .user-info {
     display: inline !important;
@@ -300,7 +302,20 @@ html.melit-dark {
   }
 }
 
-//MOBILE NOTIFICATIONS PANEL
+// ═══ MARK ALL AS READ BUTTON ═══
+.mark-all-btn {
+  background-color: #e9ecef;
+  color: #6c757d;
+  border: none;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: var(--melit-primary);
+    color: #fff;
+  }
+}
+
+// ═══ MOBILE NOTIFICATIONS PANEL ═══
 .mobile-notifications-panel {
   margin: 4px 8px 8px;
   border-radius: 12px;
