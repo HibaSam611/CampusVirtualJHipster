@@ -249,7 +249,10 @@
       "nuevaTarea": "Nueva Tarea: {{ titulo }}",
       "nuevoMaterial": "Nuevo Material: {{ nombre }}",
       "tareaCalificada": "¡Tarea Calificada!",
-      "entregaRecibida": "Nueva entrega recibida"
+      "entregaRecibida": "Nueva entrega recibida",
+      "nuevoCurso": "Matrícula: {{curso}}",
+      "nuevoTema": "Nuevo tema: {{tema}}",
+      "nuevoForo": "Foro abierto: {{nombre}}"
     },
     "subtitulo": {
       "aviso": "Anuncio de {{ autor }}",
@@ -258,7 +261,10 @@
       "revisaTemario": "Revisa el temario",
       "nuevoArchivo": "Nuevo archivo disponible",
       "notaRecibida": "Has sacado un {{ nota }}",
-      "alumnoEntrego": "{{ alumno }} ha entregado una tarea"
+      "alumnoEntrego": "{{ alumno }} ha entregado una tarea",
+      "matriculado": "Has sido matriculado en este curso.",
+      "temaDisponible": "El profesor ha publicado un nuevo tema.",
+      "foroCreado": "Únete a la nueva conversación."
     },
     "fecha": {
       "reciente": "Reciente"

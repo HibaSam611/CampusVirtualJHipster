@@ -15,6 +15,8 @@ import { TareaService } from 'app/entities/tarea/service/tarea.service';
 import { MaterialService } from 'app/entities/material/service/material.service';
 import { EntregaService } from 'app/entities/entrega/service/entrega.service';
 import { MensajeService } from 'app/entities/mensaje/service/mensaje.service';
+import { TemaService } from 'app/entities/tema/service/tema.service'; // 🔥 AÑADIDO: Para notificar temas
+import { CursoService } from 'app/entities/curso/service/curso.service'; // 🔥 AÑADIDO: Para notificar matrículas
 
 export interface Notificacion {
   id: string;
@@ -43,6 +45,8 @@ export class NotificacionService implements OnDestroy {
   private readonly tareaService = inject(TareaService);
   private readonly materialService = inject(MaterialService);
   private readonly entregaService = inject(EntregaService);
+  private readonly temaService = inject(TemaService); // 🔥 AÑADIDO
+  private readonly cursoService = inject(CursoService); // 🔥 AÑADIDO
   private readonly translateService = inject(TranslateService);
 
   private wsSubscription?: Subscription;
@@ -213,6 +217,17 @@ export class NotificacionService implements OnDestroy {
               leida: false,
               chatId: chat.id,
             });
+          } else if (!isAdmin && !isProfesor) {
+            // 🔥 AÑADIDO: Detección de foros nuevos sin mensajes
+            nuevasNotis.push({
+              id: notiId,
+              tipo: 'FORO',
+              titulo: this.translateService.instant('notificaciones.titulo.nuevoForo', { nombre: chat.nombre }),
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.foroCreado'),
+              enlace: ['/chat', chat.id, 'view'],
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
+              leida: false,
+            });
           }
         });
 
@@ -221,6 +236,48 @@ export class NotificacionService implements OnDestroy {
     });
 
     if (isAlumno) {
+      // 🔥 AÑADIDO: Detección de matrículas (Cursos nuevos)
+      this.cursoService.getMiMochila({ size: 50, sort: ['id,desc'] }).subscribe(res => {
+        const nuevas: Notificacion[] = [];
+        (res.body ?? []).forEach((c: any) => {
+          if (!c.id) return;
+          const id = `matricula-${c.id}`;
+          if (!leidosLocal.includes(id)) {
+            nuevas.push({
+              id,
+              tipo: 'AVISO',
+              titulo: this.translateService.instant('notificaciones.titulo.nuevoCurso', { curso: c.nombre || 'Nuevo Curso' }),
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.matriculado'),
+              enlace: ['/cursos', c.id, 'view'],
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
+              leida: false,
+            });
+          }
+        });
+        this.añadirNotificacionesSeguras(nuevas);
+      });
+
+      // 🔥 AÑADIDO: Detección de nuevos temas
+      this.temaService.query({ size: 50, sort: ['id,desc'] }).subscribe(res => {
+        const nuevas: Notificacion[] = [];
+        (res.body ?? []).forEach((t: any) => {
+          if (!t.id) return;
+          const id = `tema-${t.id}`;
+          if (!leidosLocal.includes(id)) {
+            nuevas.push({
+              id,
+              tipo: 'MATERIAL',
+              titulo: this.translateService.instant('notificaciones.titulo.nuevoTema', { tema: t.titulo || 'Nuevo Tema' }),
+              subtitulo: this.translateService.instant('notificaciones.subtitulo.temaDisponible'),
+              enlace: ['/tema', t.id, 'view'],
+              fecha: this.translateService.instant('notificaciones.fecha.reciente'),
+              leida: false,
+            });
+          }
+        });
+        this.añadirNotificacionesSeguras(nuevas);
+      });
+
       this.tareaService.query({ size: 50, sort: ['id,desc'] }).subscribe(res => {
         const nuevas: Notificacion[] = [];
         (res.body ?? []).forEach((t: any) => {
@@ -339,6 +396,7 @@ export class NotificacionService implements OnDestroy {
     notisDelChat.forEach(noti => this.marcarComoLeida(noti.id));
   }
 
+  // 👇 El método de tu compañera, sano y salvo al final del archivo
   marcarTodasGeneralesComoLeidas(): void {
     const generales = this.notificacionesGenerales();
     generales.forEach(noti => this.marcarComoLeida(noti.id));
