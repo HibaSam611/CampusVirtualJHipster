@@ -40,14 +40,10 @@ import { ChatUpdate } from '../update/chat-update';
     FontAwesomeModule,
     AlertError,
     Alert,
-    SortDirective,
-    SortByDirective,
     TranslateDirective,
     TranslateModule,
     FormatMediumDatetimePipe,
-    Filter,
     NgbPagination,
-    ItemCount,
   ],
 })
 export class Chat implements OnInit {

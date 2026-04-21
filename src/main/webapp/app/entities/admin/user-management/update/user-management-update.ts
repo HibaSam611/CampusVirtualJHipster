@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-type-arguments */
 /* eslint-disable @typescript-eslint/member-ordering */
-/* eslint-disable @typescript-eslint/no-unnecessary-condition */
+
 import { Component, OnInit, computed, inject, signal, Input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
@@ -40,16 +40,7 @@ const newUser: IUserManagement = {
   selector: 'jhi-user-management-update',
   standalone: true,
   templateUrl: './user-management-update.html',
-  imports: [
-    FindLanguageFromKeyPipe,
-    TranslateDirective,
-    TranslateModule,
-    FontAwesomeModule,
-    AlertError,
-    ReactiveFormsModule,
-    NgClass,
-    UpperCasePipe,
-  ],
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, NgClass, UpperCasePipe],
 })
 export class UserManagementUpdate implements OnInit {
   @Input() userManagement?: IUserManagement;

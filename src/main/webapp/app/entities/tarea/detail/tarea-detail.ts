@@ -43,8 +43,6 @@ interface DashboardEntrega {
   imports: [
     CommonModule,
     FontAwesomeModule,
-    Alert,
-    AlertError,
     TranslateDirective,
     TranslateModule,
     RouterLink,
