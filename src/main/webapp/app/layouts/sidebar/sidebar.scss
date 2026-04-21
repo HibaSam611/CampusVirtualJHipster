@@ -58,7 +58,7 @@ html.melit-dark {
   height: 100%;
   display: flex;
   flex-direction: column;
-  direction: rtl; // 🔥 Barra a la izquierda
+  direction: rtl;
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -185,7 +185,6 @@ html.melit-dark {
   flex-shrink: 0;
 }
 
-// MOBILE RESPONSIVE — off-canvas sidebar
 .mobile-hamburger {
   position: fixed;
   top: 16px;
@@ -266,7 +265,6 @@ html.melit-dark {
     transform: translateX(0);
   }
 
-  // In mobile, always show text (never collapsed)
   .nav-text,
   .user-info {
     display: inline !important;
@@ -299,5 +297,48 @@ html.melit-dark {
   .mobile-hamburger,
   .mobile-backdrop {
     display: none !important;
+  }
+}
+
+//MOBILE NOTIFICATIONS PANEL
+.mobile-notifications-panel {
+  margin: 4px 8px 8px;
+  border-radius: 12px;
+  background: var(--sidebar-bg);
+  border: 1px solid var(--sidebar-border);
+  max-height: 280px;
+  overflow-y: auto;
+  animation: slideDown 0.2s ease-out;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(13, 110, 253, 0.3);
+    border-radius: 10px;
+  }
+
+  .list-group-item {
+    background: transparent;
+    border-color: var(--sidebar-border);
+    padding: 10px 12px !important;
+  }
+
+  .bg-light {
+    background: rgba(13, 110, 253, 0.05) !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 10px 12px !important;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 280px;
   }
 }

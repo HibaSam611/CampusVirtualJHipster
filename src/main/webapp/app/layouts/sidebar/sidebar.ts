@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/member-ordering */
 import { Component, inject, OnInit, OnDestroy, computed, HostListener } from '@angular/core';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
   faChevronRight,
@@ -62,6 +62,7 @@ export default class SidebarComponent implements OnInit, OnDestroy {
   isProfileMenuOpen = false;
   isMobile = false;
   isMobileOpen = false;
+  isMobileNotificationsOpen = false;
   languages = LANGUAGES;
   currentLanguage = '';
   private langChangeSubscription?: Subscription;
@@ -122,6 +123,7 @@ export default class SidebarComponent implements OnInit, OnDestroy {
     this.routerSubscription = this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
       if (this.isMobile) {
         this.isMobileOpen = false;
+        this.isMobileNotificationsOpen = false;
       }
     });
   }
@@ -150,10 +152,21 @@ export default class SidebarComponent implements OnInit, OnDestroy {
 
   toggleMobileSidebar(): void {
     this.isMobileOpen = !this.isMobileOpen;
+    if (!this.isMobileOpen) {
+      this.isMobileNotificationsOpen = false;
+    }
+  }
+
+  toggleMobileNotifications(): void {
+    this.isMobileNotificationsOpen = !this.isMobileNotificationsOpen;
+    if (this.isMobileNotificationsOpen) {
+      this.notificacionService.cargarNotificaciones();
+    }
   }
 
   closeMobileSidebar(): void {
     this.isMobileOpen = false;
+    this.isMobileNotificationsOpen = false;
   }
 
   changeLanguage(languageKey: string): void {

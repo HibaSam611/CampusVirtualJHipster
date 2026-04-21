@@ -59,7 +59,9 @@ html:not(.melit-dark) {
     backdrop-filter: blur(8px);
   }
 
-  .card-header {
+  .card-header:not([class*='bg-primary']):not([class*='bg-success']):not([class*='bg-danger']):not([class*='bg-warning']):not(
+      [class*='bg-info']
+    ):not([class*='bg-dark']) {
     background-color: var(--melit-light-bg-elev-2) !important;
     border-bottom: 1px solid var(--melit-light-border) !important;
   }
@@ -609,7 +611,9 @@ html.melit-dark {
     color: var(--melit-text);
     border-color: var(--melit-border) !important;
   }
-  .card-header,
+  .card-header:not([class*='bg-primary']):not([class*='bg-success']):not([class*='bg-danger']):not([class*='bg-warning']):not(
+      [class*='bg-info']
+    ):not([class*='bg-dark']),
   .card-footer {
     background-color: var(--melit-bg-elev-2) !important;
     border-color: var(--melit-border) !important;
