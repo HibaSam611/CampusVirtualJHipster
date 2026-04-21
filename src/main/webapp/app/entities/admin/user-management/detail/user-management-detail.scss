@@ -1,3 +1,4 @@
+@use 'sass:color';
 // Variables Melit
 $melit-primary: #007bff;
 $melit-success: #28a745;
@@ -70,8 +71,8 @@ $shadow-premium: 0 8px 30px rgba(0, 0, 0, 0.08);
     width: 90px;
     height: 90px;
     border-radius: 50%;
-    background-color: lighten($melit-primary, 35%);
-    color: darken($melit-primary, 10%);
+    background-color: color.adjust($melit-primary, $lightness: 35%);
+    color: color.adjust($melit-primary, $lightness: -10%);
     display: flex;
     justify-content: center;
     align-items: center;

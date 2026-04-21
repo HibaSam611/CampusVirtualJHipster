@@ -30,7 +30,6 @@ import { UserManagementUpdate } from '../update/user-management-update';
   styleUrls: ['./user-management.scss'],
   standalone: true,
   imports: [
-    RouterLink,
     FontAwesomeModule,
     AlertError,
     Alert,

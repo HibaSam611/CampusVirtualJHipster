@@ -27,7 +27,6 @@ import { TranslateDirective } from 'app/shared/language';
   standalone: true,
   // 👇 AHORA LOS IMPORTS COINCIDEN CON EL UPDATE QUE SÍ FUNCIONA
   imports: [
-    RouterLink,
     FontAwesomeModule,
     FormatMediumDatetimePipe,
     FormsModule,

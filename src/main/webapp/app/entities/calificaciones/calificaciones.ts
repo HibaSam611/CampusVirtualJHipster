@@ -39,17 +39,7 @@ const CURSO_ACCENTS = ['#0d6efd', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#
   templateUrl: './calificaciones.html',
   styleUrls: ['./calificaciones.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    FormsModule,
-    FontAwesomeModule,
-    AlertError,
-    Alert,
-    TranslateDirective,
-    TranslateModule,
-    FormatMediumDatetimePipe,
-  ],
+  imports: [CommonModule, RouterLink, FormsModule, FontAwesomeModule, AlertError, Alert, TranslateDirective, TranslateModule],
 })
 export class Calificaciones implements OnInit {
   readonly currentView = signal<'CURSOS' | 'ALUMNOS' | 'NOTAS'>('CURSOS');

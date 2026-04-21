@@ -8,7 +8,7 @@ import { TranslateDirective } from 'app/shared/language';
 
 @Component({
   selector: 'jhi-error',
-  imports: [TranslateDirective, TranslateModule],
+  imports: [TranslateModule],
   templateUrl: './error.html',
 })
 export default class Error implements OnInit, OnDestroy {
