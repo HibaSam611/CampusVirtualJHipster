@@ -1,4 +1,4 @@
-<!-- eslint-disable prettier/prettier -->
+<!-- ═══ MOBILE HAMBURGER BUTTON ═══ -->
 @if (isMobile) {
   <button class="mobile-hamburger shadow" (click)="toggleMobileSidebar()" [attr.aria-label]="'Toggle menu'">
     <fa-icon [icon]="isMobileOpen ? 'times' : 'bars'" class="fs-5"></fa-icon>
@@ -8,6 +8,7 @@
   </button>
 }
 
+<!-- ═══ MOBILE BACKDROP ═══ -->
 @if (isMobile && isMobileOpen) {
   <div class="mobile-backdrop" (click)="closeMobileSidebar()"></div>
 }
@@ -167,6 +168,7 @@
         </div>
       }
 
+      <!-- ═══ MOBILE: panel inline dentro del sidebar ═══ -->
       @if (isMobile) {
         <a class="nav-link d-flex align-items-center px-3 py-2 rounded-3 text-secondary pointer" (click)="toggleMobileNotifications()">
           <div class="position-relative">
@@ -195,9 +197,21 @@
           style="z-index: 10"
         >
           <h6 class="m-0 fw-bold text-dark">{{ 'global.menu.notifications.header' | translate }}</h6>
-          <span class="badge bg-primary rounded-pill">
-            {{ notificacionService.unreadCount() }} {{ 'global.menu.notifications.new' | translate }}
-          </span>
+          <div class="d-flex align-items-center gap-2">
+            @if (notificacionService.unreadCount() > 0) {
+              <button
+                class="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center mark-all-btn"
+                style="width: 28px; height: 28px"
+                (click)="notificacionService.marcarTodasGeneralesComoLeidas(); isMobileNotificationsOpen = false; $event.stopPropagation()"
+                [title]="'global.menu.notifications.markAllRead' | translate"
+              >
+                <fa-icon icon="check-double" style="font-size: 0.75rem"></fa-icon>
+              </button>
+            }
+            <span class="badge bg-primary rounded-pill">
+              {{ notificacionService.unreadCount() }} {{ 'global.menu.notifications.new' | translate }}
+            </span>
+          </div>
         </div>
 
         <div class="list-group list-group-flush">

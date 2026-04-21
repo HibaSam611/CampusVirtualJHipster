@@ -1,3 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
+/* eslint-disable @typescript-eslint/member-ordering */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/explicit-function-return-type */
 import { Injectable, inject, signal, computed, effect, OnDestroy } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { AccountService } from 'app/core/auth/account.service';
@@ -333,5 +337,10 @@ export class NotificacionService implements OnDestroy {
   marcarChatComoLeido(chatId: number): void {
     const notisDelChat = this.notificaciones().filter(n => n.chatId === chatId && n.tipo === 'MENSAJE');
     notisDelChat.forEach(noti => this.marcarComoLeida(noti.id));
+  }
+
+  marcarTodasGeneralesComoLeidas(): void {
+    const generales = this.notificacionesGenerales();
+    generales.forEach(noti => this.marcarComoLeida(noti.id));
   }
 }

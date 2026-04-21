@@ -27,6 +27,7 @@ import {
   faSun,
   faBars,
   faTimes,
+  faCheckDouble,
 } from '@fortawesome/free-solid-svg-icons';
 import { LoginService } from 'app/login/login.service';
 import { AccountService } from 'app/core/auth/account.service';
@@ -104,6 +105,7 @@ export default class SidebarComponent implements OnInit, OnDestroy {
       faSun,
       faBars,
       faTimes,
+      faCheckDouble,
     );
   }
 

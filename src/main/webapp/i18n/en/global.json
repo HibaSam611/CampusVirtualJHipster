@@ -53,6 +53,7 @@
         "header": "Your Notifications",
         "new": "new",
         "markAsRead": "Mark as read",
+        "markAllRead": "Mark all as read",
         "emptyTitle": "All caught up",
         "emptyText": "You have no pending notifications."
       },
