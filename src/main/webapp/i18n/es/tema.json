@@ -49,6 +49,13 @@
           "deleteTitle": "Eliminar Tarea",
           "noDate": "Sin fecha límite",
           "noDesc": "Sin descripción detallada."
+        },
+        "alerts": {
+          "uploadSuccess": "¡El material se ha subido y procesado correctamente!",
+          "uploadError": "Hubo un error al subir el material. Por favor, inténtalo de nuevo.",
+          "deleteMaterialConfirm": "¿Estás seguro de que deseas eliminar el material '{{titulo}}'?",
+          "deleteMaterialError": "Error al intentar eliminar el material del servidor.",
+          "deleteTareaConfirm": "¿Estás seguro de que deseas eliminar la tarea '{{titulo}}' y todas sus entregas?"
         }
       }
     }

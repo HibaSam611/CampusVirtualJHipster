@@ -186,10 +186,12 @@
         <div class="entregas-seccion mt-5 bg-white rounded-4 shadow-sm border p-4">
           <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
             <h4 class="fw-bold text-secondary mb-0">
-              <fa-icon icon="users" class="me-2"></fa-icon
-              ><span jhiTranslate="campusVirtualMelitApp.entrega.home.title">Panel de Entregas</span>
+              <fa-icon icon="users" class="me-2"></fa-icon>
+              <span jhiTranslate="campusVirtualMelitApp.entrega.home.title">Panel de Entregas</span>
             </h4>
-            <div class="small text-muted">Total alumnos: {{ dashboardEntregas().length }}</div>
+            <div class="small text-muted">
+              <span jhiTranslate="campusVirtualMelitApp.entrega.totalAlumnos">Total alumnos:</span> {{ dashboardEntregas().length }}
+            </div>
           </div>
 
           @if (dashboardEntregas().length > 0) {
@@ -208,21 +210,29 @@
                 <tbody>
                   @for (item of dashboardEntregas(); track item.alumno.id) {
                     <tr>
-                      <!--Nombre del Alumno -->
                       <td class="fw-bold">{{ item.alumno.login }}</td>
+
                       <td>
                         @let estado = item.entrega?.estado;
 
                         @if (estado === 'CALIFICADO') {
-                          <span class="badge bg-primary"> <fa-icon icon="check-circle" class="me-1"></fa-icon> Calificado </span>
+                          <span class="badge bg-primary">
+                            <fa-icon icon="check-circle" class="me-1"></fa-icon>
+                            <span jhiTranslate="campusVirtualMelitApp.entrega.estadoEnum.calificado">Calificado</span>
+                          </span>
                         } @else if (estado === 'ENTREGADO') {
-                          <span class="badge bg-success"> <fa-icon icon="file-upload" class="me-1"></fa-icon> Entregado </span>
+                          <span class="badge bg-success">
+                            <fa-icon icon="file-upload" class="me-1"></fa-icon>
+                            <span jhiTranslate="campusVirtualMelitApp.entrega.estadoEnum.entregado">Entregado</span>
+                          </span>
                         } @else {
-                          <span class="badge bg-secondary"> <fa-icon icon="clock" class="me-1"></fa-icon> No entregado </span>
+                          <span class="badge bg-secondary">
+                            <fa-icon icon="clock" class="me-1"></fa-icon>
+                            <span jhiTranslate="campusVirtualMelitApp.entrega.estadoEnum.pendiente">No entregado</span>
+                          </span>
                         }
                       </td>
 
-                      <!--Nota -->
                       <td>
                         @if (item.entrega?.nota !== null && item.entrega?.nota !== undefined) {
                           <span class="badge" [ngClass]="item.entrega!.nota! < 5 ? 'bg-danger' : 'bg-success'">
@@ -233,7 +243,6 @@
                         }
                       </td>
 
-                      <!--Fecha -->
                       <td>
                         @if (item.entrega?.fechaEntrega && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
                           <span class="small">{{ item.entrega!.fechaEntrega | formatMediumDatetime }}</span>
@@ -242,14 +251,14 @@
                         }
                       </td>
 
-                      <!--Archivo -->
                       <td>
                         @if (item.entrega?.rutaArchivo && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
                           <button
                             class="btn btn-sm btn-outline-success rounded-pill px-3"
                             (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
                           >
-                            <fa-icon icon="download" class="me-1"></fa-icon> Descargar
+                            <fa-icon icon="download" class="me-1"></fa-icon>
+                            <span jhiTranslate="campusVirtualMelitApp.entrega.action.descargar">Descargar</span>
                           </button>
                         } @else {
                           <span class="text-muted small"> <fa-icon icon="times-circle" class="me-1"></fa-icon> No hay archivo </span>
@@ -258,7 +267,8 @@
 
                       <td class="text-end">
                         <button class="btn btn-sm btn-primary rounded-pill px-3" (click)="abrirModalCalificacion(item, modalCalificacion)">
-                          <fa-icon icon="check-double" class="me-1"></fa-icon> Calificar
+                          <fa-icon icon="check-double" class="me-1"></fa-icon>
+                          <span jhiTranslate="campusVirtualMelitApp.entrega.action.calificar">Calificar</span>
                         </button>
                       </td>
                     </tr>
@@ -290,12 +300,14 @@
   <div class="modal-body p-4">
     <div class="alert alert-info border-0 shadow-sm mb-4">
       <fa-icon icon="info-circle" class="me-2"></fa-icon>
-      Estás calificando la entrega de <strong>{{ entregaACalificar()?.alumno?.login }}</strong>
+      <span jhiTranslate="campusVirtualMelitApp.entrega.modal.calificando">Estás calificando la entrega de</span>
+      <strong>{{ entregaACalificar()?.alumno?.login }}</strong>
     </div>
 
     <div class="mb-4">
       <label for="notaInput" class="form-label fw-bold text-dark">
-        <fa-icon icon="graduation-cap" class="me-2 text-primary"></fa-icon> Nota (sobre 10) <span class="text-danger">*</span>
+        <fa-icon icon="graduation-cap" class="me-2 text-primary"></fa-icon>
+        <span jhiTranslate="campusVirtualMelitApp.entrega.modal.notaLabel">Nota (sobre 10)</span> <span class="text-danger">*</span>
       </label>
       <input
         type="number"
@@ -306,14 +318,14 @@
         min="0"
         max="10"
         step="0.1"
-        placeholder="Ej: 8.5"
+        [placeholder]="'campusVirtualMelitApp.entrega.modal.notaPlaceholder' | translate"
       />
     </div>
 
-    <!-- Campo para el feedback -->
     <div class="mb-3">
       <label for="feedbackInput" class="form-label fw-bold text-dark">
-        <fa-icon icon="comment-dots" class="me-2 text-primary"></fa-icon> Comentarios / Feedback
+        <fa-icon icon="comment-dots" class="me-2 text-primary"></fa-icon>
+        <span jhiTranslate="campusVirtualMelitApp.entrega.modal.feedbackLabel">Comentarios / Feedback</span>
       </label>
       <textarea
         id="feedbackInput"
@@ -321,7 +333,7 @@
         rows="4"
         [ngModel]="feedbackTemporal()"
         (ngModelChange)="feedbackTemporal.set($event)"
-        placeholder="Escribe aquí las correcciones o un mensaje de ánimo..."
+        [placeholder]="'campusVirtualMelitApp.entrega.modal.feedbackPlaceholder' | translate"
       ></textarea>
     </div>
   </div>
@@ -332,7 +344,7 @@
       (click)="modal.dismiss('Cancel click')"
       [disabled]="isSavingCalificacion()"
     >
-      Cancelar
+      <span jhiTranslate="entity.action.cancel">Cancelar</span>
     </button>
     <button
       type="button"
@@ -340,7 +352,8 @@
       (click)="guardarCalificacion(modal)"
       [disabled]="isSavingCalificacion() || notaTemporal() === null"
     >
-      <fa-icon icon="save" class="me-2"></fa-icon> Guardar Calificación
+      <fa-icon icon="save" class="me-2"></fa-icon>
+      <span jhiTranslate="campusVirtualMelitApp.entrega.modal.btnGuardar">Guardar Calificación</span>
     </button>
   </div>
 </ng-template>
