@@ -31,12 +31,20 @@ h4 {
 
 /* ==========================================================================
 🎨 TEXTURA Y PROFUNDIDAD — Modo Claro
-Fondo con patrón de puntos sutiles (corporativo, no decorativo)
+Fondo con gradiente mesh sutil + patrón de puntos (corporativo, premium)
 ========================================================================== */
 body:not(.melit-dark-body) {
   background-color: var(--melit-light-bg);
-  background-image: radial-gradient(circle, #c5cfdf 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image:
+    radial-gradient(ellipse at 15% 5%, rgba(26, 115, 232, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(142, 45, 226, 0.04) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 90%, rgba(13, 202, 240, 0.04) 0%, transparent 50%),
+    radial-gradient(circle, #c5cfdf 0.8px, transparent 0.8px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    20px 20px;
   background-attachment: fixed;
 }
 
@@ -48,9 +56,12 @@ html:not(.melit-dark) {
     box-shadow:
       0 2px 16px rgba(26, 35, 64, 0.07),
       0 1px 4px rgba(26, 35, 64, 0.04) !important;
+    backdrop-filter: blur(8px);
   }
 
-  .card-header {
+  .card-header:not([class*='bg-primary']):not([class*='bg-success']):not([class*='bg-danger']):not([class*='bg-warning']):not(
+      [class*='bg-info']
+    ):not([class*='bg-dark']) {
     background-color: var(--melit-light-bg-elev-2) !important;
     border-bottom: 1px solid var(--melit-light-border) !important;
   }
@@ -73,6 +84,39 @@ html:not(.melit-dark) {
   .home-wrapper {
     background-color: transparent;
   }
+}
+
+/* Clase de fondo para layout principal (light y dark) */
+.melit-app-bg {
+  background-color: var(--melit-light-bg);
+  background-image:
+    radial-gradient(ellipse at 15% 5%, rgba(26, 115, 232, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(142, 45, 226, 0.035) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 90%, rgba(13, 202, 240, 0.035) 0%, transparent 50%),
+    radial-gradient(circle, #c5cfdf 0.8px, transparent 0.8px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    20px 20px;
+  background-attachment: fixed;
+}
+
+html.melit-dark .melit-app-bg {
+  background-color: var(--melit-bg);
+  background-image:
+    radial-gradient(ellipse at 10% 10%, rgba(72, 52, 212, 0.1) 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 85%, rgba(13, 110, 253, 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(77, 208, 225, 0.03) 0%, transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.016) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.016) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    32px 32px,
+    32px 32px;
+  background-attachment: fixed;
 }
 
 /* Increase contrast of links to get 100% on Lighthouse Accessibility Audit. Override this color if you want to change the link color, or use a Bootswatch theme */
@@ -295,6 +339,110 @@ angular-cli removes postcss-rtl processed inline css, processed rules must be ad
   }
 }
 /* jhipster-needle-scss-add-main JHipster will add new css style */
+
+/* ==========================================================================
+📱 RESPONSIVE GLOBAL — mobile-first adaptations
+========================================================================== */
+
+/* Mobile: reduce padding on main content area */
+@media (max-width: 991.98px) {
+  main {
+    padding: 1rem !important;
+    padding-top: 4.5rem !important; /* Space for hamburger button */
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Smaller hero sections on mobile */
+  .hero-compact {
+    height: 20vh !important;
+    min-height: 160px !important;
+  }
+
+  .display-5 {
+    font-size: 1.5rem !important;
+  }
+
+  .display-6 {
+    font-size: 1.25rem !important;
+  }
+
+  /* Force tables to scroll horizontally */
+  .table-responsive-force {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Fix modals on mobile */
+  .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100vw - 1rem);
+  }
+
+  /* Tighter padding on containers */
+  .catalogo-container,
+  .calendario-container,
+  .cali-page {
+    padding: 0.75rem !important;
+  }
+
+  /* Course grid: single column on small screens */
+  .cursos-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+
+  /* Action buttons stack on mobile */
+  .catalogo-header,
+  .header-section {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+
+  .action-group,
+  .catalogo-actions {
+    justify-content: stretch !important;
+    .btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  /* Breadcrumb smaller on mobile */
+  .breadcrumb {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* Extra small: even tighter */
+  main {
+    padding: 0.75rem !important;
+    padding-top: 4rem !important;
+  }
+
+  .card-body {
+    padding: 1rem !important;
+  }
+
+  /* Stats cards in home admin: stack vertically */
+  .admin-dashboard .row .col-md-4 {
+    .bg-white {
+      flex-direction: column !important;
+      text-align: center;
+      gap: 0.75rem !important;
+    }
+  }
+
+  /* Chat cards: stack content */
+  .card-body.d-flex.align-items-center.justify-content-between {
+    flex-direction: column !important;
+    gap: 1rem !important;
+    align-items: flex-start !important;
+  }
+}
+
 /* 1. Aseguramos que el contenido principal no tape los menús */
 .tarea-detail-container,
 .curso-detail-container,
@@ -343,12 +491,20 @@ html.melit-dark {
 
   color: var(--melit-text);
 
-  // Fondo con textura de grid sutil — da sensación premium y corporativa
+  // Fondo con textura de grid sutil + gradiente mesh — sensación premium
   background-color: var(--melit-bg);
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
-  background-size: 32px 32px;
+    radial-gradient(ellipse at 10% 10%, rgba(72, 52, 212, 0.12) 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 85%, rgba(13, 110, 253, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(77, 208, 225, 0.04) 0%, transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    32px 32px,
+    32px 32px;
   background-attachment: fixed;
 
   body {
@@ -455,7 +611,9 @@ html.melit-dark {
     color: var(--melit-text);
     border-color: var(--melit-border) !important;
   }
-  .card-header,
+  .card-header:not([class*='bg-primary']):not([class*='bg-success']):not([class*='bg-danger']):not([class*='bg-warning']):not(
+      [class*='bg-info']
+    ):not([class*='bg-dark']),
   .card-footer {
     background-color: var(--melit-bg-elev-2) !important;
     border-color: var(--melit-border) !important;

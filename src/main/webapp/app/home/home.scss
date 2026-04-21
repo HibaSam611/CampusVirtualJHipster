@@ -90,6 +90,51 @@
   font-size: 0.75rem !important;
 }
 
+// ===== HOME RESPONSIVE =====
+@media (max-width: 767.98px) {
+  .hero-compact {
+    height: 18vh;
+    min-height: 140px;
+  }
+
+  .hero-compact .container {
+    padding: 0 1rem;
+  }
+
+  .hero-compact h1 {
+    font-size: 1.3rem !important;
+  }
+
+  .hero-compact .eyebrow {
+    font-size: 0.65rem !important;
+  }
+
+  .admin-dashboard {
+    .quick-actions {
+      .d-flex.flex-wrap {
+        flex-direction: column;
+        .btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+
+  .curso-card-modern {
+    .curso-cover-wrapper {
+      aspect-ratio: 21 / 9;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .hero-compact {
+    height: 15vh;
+    min-height: 110px;
+  }
+}
+
 // ============================================================================
 // TARJETAS MODERNAS DE CURSO (home alumno + home profe)
 // ============================================================================
