@@ -16,7 +16,6 @@ import { PasswordResetInitService } from './password-reset-init.service';
     TranslateDirective,
     TranslateModule,
     FontAwesomeModule,
-    AlertError,
     ReactiveFormsModule,
     RouterModule, // Añadido aquí
   ],

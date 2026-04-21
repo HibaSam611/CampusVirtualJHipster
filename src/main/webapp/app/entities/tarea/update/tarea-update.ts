@@ -25,7 +25,7 @@ import { QuillEditorComponent } from 'ngx-quill';
   selector: 'jhi-tarea-update',
   templateUrl: './tarea-update.html',
   styleUrl: './tarea-update.scss', // <-- Estilos nuevos
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, RouterLink, QuillEditorComponent],
+  imports: [TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, QuillEditorComponent],
 })
 export class TareaUpdate implements OnInit {
   readonly isSaving = signal(false);

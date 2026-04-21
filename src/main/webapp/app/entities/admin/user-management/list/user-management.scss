@@ -1,3 +1,4 @@
+@use 'sass:color';
 // ===================================================================
 // ESTILOS PREMIUM - GESTIÓN DE USUARIOS (MELIT)
 // ===================================================================
@@ -74,7 +75,7 @@ $shadow-premium: 0 8px 30px rgba(0, 0, 0, 0.08);
     box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
 
     &:hover {
-      background-color: darken($melit-primary, 5%);
+      background-color: color.adjust($melit-primary, $lightness: -5%);
       box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
       transform: translateY(-2px);
     }
@@ -156,8 +157,8 @@ $shadow-premium: 0 8px 30px rgba(0, 0, 0, 0.08);
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: lighten($melit-primary, 35%);
-    color: darken($melit-primary, 10%);
+    background-color: color.adjust($melit-primary, $lightness: 35%);
+    color: color.adjust($melit-primary, $lightness: -10%);
     display: flex;
     justify-content: center;
     align-items: center;

@@ -28,7 +28,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
   selector: 'jhi-chat-update',
   templateUrl: './chat-update.html',
   standalone: true,
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, NgClass],
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, ReactiveFormsModule, NgClass],
 })
 export class ChatUpdate implements OnInit {
   // Inputs para recibir datos cuando se abre desde el modal de curso

@@ -27,16 +27,7 @@ import { NgClass, UpperCasePipe } from '@angular/common';
   selector: 'jhi-curso-update',
   templateUrl: './curso-update.html',
   standalone: true,
-  imports: [
-    TranslateDirective,
-    TranslateModule,
-    FontAwesomeModule,
-    AlertError,
-    ReactiveFormsModule,
-    FormatMediumDatetimePipe,
-    NgClass,
-    UpperCasePipe,
-  ],
+  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, NgClass],
 })
 export class CursoUpdate implements OnInit {
   @Input() curso: ICurso | null = null;

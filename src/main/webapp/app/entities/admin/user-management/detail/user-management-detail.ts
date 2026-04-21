@@ -13,7 +13,7 @@ import { IUserManagement } from '../user-management.model';
   templateUrl: './user-management-detail.html',
   styleUrls: ['./user-management-detail.scss'],
   standalone: true,
-  imports: [FontAwesomeModule, DatePipe, TranslateDirective, TranslateModule, UpperCasePipe, LowerCasePipe, NgClass],
+  imports: [FontAwesomeModule, DatePipe, TranslateModule, UpperCasePipe, LowerCasePipe, NgClass],
 })
 export class UserManagementDetail {
   @Input() userManagement: IUserManagement | null = null;

@@ -1,3 +1,4 @@
+@use 'sass:color';
 // Importamos las variables de color si usas JHipster/Sass
 // @import 'app/variables';
 
@@ -119,8 +120,8 @@
   box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
 
   &:hover {
-    background-color: darken(#4834d4, 10%);
-    border-color: darken(#4834d4, 10%);
+    background-color: color.adjust(#4834d4, $lightness: -10%);
+    border-color: color.adjust(#4834d4, $lightness: -10%);
   }
 }
 

@@ -21,7 +21,7 @@ import { TemaFormGroup, TemaFormService } from './tema-form.service';
   selector: 'jhi-tema-update',
   templateUrl: './tema-update.html',
   styleUrl: './tema-update.scss', // <-- Añadimos los estilos
-  imports: [TranslateDirective, TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, RouterLink],
+  imports: [TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
 })
 export class TemaUpdate implements OnInit {
   readonly isSaving = signal(false);
