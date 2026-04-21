@@ -249,7 +249,10 @@
       "nuevaTarea": "New Task: {{ titulo }}",
       "nuevoMaterial": "New Material: {{ nombre }}",
       "tareaCalificada": "Task Graded!",
-      "entregaRecibida": "New submission received"
+      "entregaRecibida": "New submission received",
+      "nuevoCurso": "Enrollment: {{curso}}",
+      "nuevoTema": "New topic: {{tema}}",
+      "nuevoForo": "New forum: {{nombre}}"
     },
     "subtitulo": {
       "aviso": "Announcement from {{ autor }}",
@@ -258,7 +261,10 @@
       "revisaTemario": "Check the syllabus",
       "nuevoArchivo": "New file available",
       "notaRecibida": "You got a {{ nota }}",
-      "alumnoEntrego": "{{ alumno }} has submitted a task"
+      "alumnoEntrego": "{{ alumno }} has submitted a task",
+      "matriculado": "You have been enrolled in this course.",
+      "temaDisponible": "The teacher has published a new topic.",
+      "foroCreado": "Join the new conversation."
     },
     "fecha": {
       "reciente": "Just now"
