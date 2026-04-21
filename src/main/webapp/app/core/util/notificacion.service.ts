@@ -204,6 +204,16 @@ export class NotificacionService implements OnDestroy {
         misChats.forEach(chat => {
           if (chatsConMensaje.has(chat.id) || chat.admin?.login === loginActual) return;
           const notiId = `chat-new-${chat.id}`;
+
+          // 🔥 SOLUCIÓN: Si ya he entrado a ver el chat nuevo, lo marco como leído automáticamente
+          if (this.router.url.includes(`/chat/${chat.id}/view`)) {
+            if (!leidosLocal.includes(notiId)) {
+              leidosLocal.push(notiId);
+              localStorage.setItem(`leidos_${loginActual}`, JSON.stringify(leidosLocal));
+            }
+            return;
+          }
+
           if (leidosLocal.includes(notiId)) return;
 
           if (chat.usuarioses && chat.usuarioses.length > 0 && mapaChats.has(chat.id)) {
@@ -218,7 +228,7 @@ export class NotificacionService implements OnDestroy {
               chatId: chat.id,
             });
           } else if (!isAdmin && !isProfesor) {
-            // 🔥 AÑADIDO: Detección de foros nuevos sin mensajes
+            // Foro nuevo vacío creado por un profe
             nuevasNotis.push({
               id: notiId,
               tipo: 'FORO',
