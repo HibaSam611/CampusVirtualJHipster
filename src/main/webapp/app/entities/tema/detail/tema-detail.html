@@ -31,7 +31,7 @@
           >TEMA {{ temaRef.orden }}</span
         >
         <div class="hero-actions d-flex gap-2">
-          @if (isProfesorOrAdmin) {
+          @if (isProfesorOrAdmin()) {
             <a [routerLink]="['/tema', temaRef.id, 'edit']" class="btn btn-light btn-sm text-primary fw-bold">
               <fa-icon icon="pencil-alt" /> <span jhiTranslate="campusVirtualMelitApp.tema.detailView.hero.edit">Editar Tema</span>
             </a>
@@ -54,12 +54,12 @@
           <fa-icon icon="book-open" class="text-primary me-2"></fa-icon>
           <span jhiTranslate="campusVirtualMelitApp.tema.detailView.material.title">Material de Apoyo</span>
         </h3>
-        @if (isProfesorOrAdmin) {
+        @if (isProfesorOrAdmin()) {
           <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip" />
-          <button class="btn btn-primary btn-sm shadow-sm" (click)="triggerFileInput()" [disabled]="isUploading">
-            <fa-icon [icon]="isUploading ? 'sync' : 'upload'" [animation]="isUploading ? 'spin' : undefined"></fa-icon>
+          <button class="btn btn-primary btn-sm shadow-sm" (click)="triggerFileInput()" [disabled]="isUploading()">
+            <fa-icon [icon]="isUploading() ? 'sync' : 'upload'" [animation]="isUploading() ? 'spin' : undefined"></fa-icon>
             {{
-              isUploading
+              isUploading()
                 ? ('campusVirtualMelitApp.tema.detailView.material.uploading' | translate)
                 : ('campusVirtualMelitApp.tema.detailView.material.add' | translate)
             }}
@@ -103,7 +103,7 @@
                 </button>
               }
 
-              @if (isProfesorOrAdmin) {
+              @if (isProfesorOrAdmin()) {
                 <button
                   (click)="deleteMaterial(material)"
                   class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm transition-all"
@@ -133,7 +133,7 @@
           <fa-icon [icon]="'clipboard-list'" class="text-primary me-2"></fa-icon>
           <span jhiTranslate="campusVirtualMelitApp.tema.detailView.tarea.title">Tareas Asignadas</span>
         </h3>
-        @if (isProfesorOrAdmin) {
+        @if (isProfesorOrAdmin()) {
           <a [routerLink]="['/tarea/new']" [queryParams]="{ temaId: temaRef.id }" class="btn btn-primary shadow-sm fw-semibold">
             <fa-icon icon="plus" /> <span jhiTranslate="campusVirtualMelitApp.tema.detailView.tarea.add">Añadir Tarea</span>
           </a>
@@ -157,7 +157,7 @@
                 [routerLink]="['/tarea', tarea.id, 'view']"
                 style="cursor: pointer; text-decoration: none; color: inherit"
               >
-                @if (isProfesorOrAdmin) {
+                @if (isProfesorOrAdmin()) {
                   <div class="position-absolute top-0 end-0 m-2" style="z-index: 2">
                     <button
                       (click)="delete(tarea); $event.stopPropagation()"

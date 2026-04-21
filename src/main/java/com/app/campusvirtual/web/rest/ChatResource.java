@@ -7,6 +7,7 @@ import com.app.campusvirtual.service.ChatQueryService;
 import com.app.campusvirtual.service.ChatService;
 import com.app.campusvirtual.service.UserService;
 import com.app.campusvirtual.service.criteria.ChatCriteria;
+import com.app.campusvirtual.service.dto.AdminUserDTO;
 import com.app.campusvirtual.service.dto.ChatDTO;
 import com.app.campusvirtual.service.dto.UserDTO;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
@@ -25,6 +26,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
@@ -326,7 +328,8 @@ public class ChatResource {
      */
     @GetMapping("/available-users")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
-    public ResponseEntity<List<UserDTO>> getAvailableUsersForChat(
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<AdminUserDTO>> getAvailableUsersForChat(
         @RequestParam(value = "query", defaultValue = "") String query,
         @org.springdoc.core.annotations.ParameterObject Pageable pageable
     ) {
@@ -336,7 +339,7 @@ public class ChatResource {
             .map(User::getLogin)
             .orElseThrow(() -> new BadRequestAlertException("User not found", ENTITY_NAME, "usernotfound"));
 
-        Page<UserDTO> page = userRepository.findUsersAvailableForPrivateChat(query, currentUserLogin, pageable).map(UserDTO::new);
+        Page<AdminUserDTO> page = userRepository.findUsersAvailableForPrivateChat(query, currentUserLogin, pageable).map(AdminUserDTO::new);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

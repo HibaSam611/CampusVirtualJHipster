@@ -1,23 +1,29 @@
 @if (chat) {
   <form name="deleteForm" (ngSubmit)="confirmDelete(chat.id!)">
-    <div class="modal-header">
-      <h4 class="modal-title" data-cy="chatDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirmar operación de borrado</h4>
+    <div class="modal-header bg-danger text-white border-0 py-3" style="border-radius: 18px 18px 0 0">
+      <h4 class="modal-title fw-bold m-0 d-flex align-items-center">
+        <fa-icon icon="exclamation-triangle" class="me-2"></fa-icon>
+        <span jhiTranslate="entity.delete.title">Confirmar operación de borrado</span>
+      </h4>
+      <button type="button" class="btn-close btn-close-white" (click)="cancel()"></button>
     </div>
 
-    <div class="modal-body">
-      <jhi-alert-error />
-      <p id="jhi-delete-chat-heading" jhiTranslate="campusVirtualMelitApp.chat.delete.question" [translateValues]="{ id: chat.id }">
-        ¿Seguro que quiere eliminar Chat {{ chat.id }}?
-      </p>
+    <div class="modal-body p-4 text-center bg-white">
+      <div class="mb-3">
+        <fa-icon icon="trash-alt" class="text-danger opacity-25" style="font-size: 4rem"></fa-icon>
+      </div>
+      <h5 class="fw-bold text-dark" jhiTranslate="campusVirtualMelitApp.chat.delete.question" [translateValues]="{ id: chat.id }">
+        ¿Seguro que quiere eliminar este Chat?
+      </h5>
+      <p class="text-muted small">Esta acción eliminará todos los mensajes de la conversación permanentemente.</p>
     </div>
 
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" data-dismiss="modal" (click)="cancel()">
-        <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+    <div class="modal-footer border-0 bg-light d-flex justify-content-center gap-2 p-3" style="border-radius: 0 0 18px 18px">
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" (click)="cancel()">
+        <fa-icon icon="ban" class="me-2"></fa-icon>Cancelar
       </button>
-
-      <button id="jhi-confirm-delete-chat" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
-        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Eliminar</span>
+      <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
+        <fa-icon icon="times" class="me-2"></fa-icon>Eliminar
       </button>
     </div>
   </form>
