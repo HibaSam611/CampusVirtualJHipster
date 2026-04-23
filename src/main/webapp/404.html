@@ -2,9 +2,13 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <title>Página No Encontrada</title>
+    <title>404 — Página no encontrada</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="favicon.ico" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Space+Mono:wght@700&display=swap"
+      rel="stylesheet"
+    />
     <style>
       * {
         margin: 0;
@@ -12,19 +16,237 @@
         box-sizing: border-box;
       }
 
-      html,
       body {
         width: 100vw;
         height: 100vh;
+        height: 100dvh;
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(ellipse at 20% 50%, #1a0a2e 0%, #0d0d1a 50%, #000 100%);
+        font-family: 'Space Grotesk', sans-serif;
+        color: #e2e8f0;
+        position: relative;
+      }
 
-        background-color: #f8f9fa;
-        background-image: url('/content/images/404.webp');
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
+      /* Stars */
+      .stars {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .star {
+        position: absolute;
+        background: #fff;
+        border-radius: 50%;
+        animation: twinkle 3s ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.2;
+          transform: scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+
+      /* Astronaut */
+      .astro {
+        font-size: clamp(4rem, 10vw, 7rem);
+        animation: float 6s ease-in-out infinite;
+        filter: drop-shadow(0 0 30px rgba(139, 92, 246, 0.5));
+        z-index: 2;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-3deg);
+        }
+        33% {
+          transform: translateY(-20px) rotate(2deg);
+        }
+        66% {
+          transform: translateY(-10px) rotate(-1deg);
+        }
+      }
+
+      /* Code */
+      .code {
+        font-family: 'Space Mono', monospace;
+        font-size: clamp(5rem, 15vw, 12rem);
+        font-weight: 700;
+        background: linear-gradient(135deg, #8b5cf6, #06b6d4, #f59e0b);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        line-height: 1;
+        z-index: 2;
+        animation: glitch 4s infinite linear alternate-reverse;
+      }
+      @keyframes glitch {
+        0% {
+          transform: skew(0);
+        }
+        2% {
+          transform: skew(2deg);
+        }
+        4% {
+          transform: skew(0);
+        }
+        98% {
+          transform: skew(0);
+        }
+        100% {
+          transform: skew(-1deg);
+        }
+      }
+
+      .msg {
+        font-size: clamp(1rem, 2.5vw, 1.5rem);
+        margin-top: 0.8rem;
+        z-index: 2;
+        text-align: center;
+        padding: 0 1rem;
+      }
+      .sub {
+        font-size: clamp(0.85rem, 2vw, 1rem);
+        color: #94a3b8;
+        margin-top: 0.5rem;
+        z-index: 2;
+        text-align: center;
+        padding: 0 1rem;
+      }
+
+      .btn {
+        margin-top: 2rem;
+        padding: 0.8rem 2.5rem;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        color: #fff;
+        background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+        border: none;
+        border-radius: 100px;
+        cursor: pointer;
+        text-decoration: none;
+        z-index: 2;
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+        box-shadow: 0 4px 25px rgba(139, 92, 246, 0.4);
+      }
+      .btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 35px rgba(139, 92, 246, 0.6);
+      }
+
+      /* Shooting star */
+      .shoot {
+        position: absolute;
+        width: 80px;
+        height: 2px;
+        background: linear-gradient(to right, transparent, #fff);
+        top: 15%;
+        right: -80px;
+        animation: shoot 4s ease-in infinite 2s;
+        border-radius: 2px;
+        z-index: 1;
+      }
+      .shoot2 {
+        top: 40%;
+        animation-delay: 5s;
+        animation-duration: 3s;
+      }
+      @keyframes shoot {
+        0% {
+          transform: translate(0, 0);
+          opacity: 0;
+        }
+        5% {
+          opacity: 1;
+        }
+        30% {
+          transform: translate(-600px, 200px);
+          opacity: 0;
+        }
+        100% {
+          transform: translate(-600px, 200px);
+          opacity: 0;
+        }
+      }
+
+      /* Orbits */
+      .orbit {
+        position: absolute;
+        border: 1px solid rgba(139, 92, 246, 0.12);
+        border-radius: 50%;
+        animation: spin 20s linear infinite;
+        z-index: 1;
+        width: 300px;
+        height: 300px;
+      }
+      .orbit::after {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        background: #8b5cf6;
+        border-radius: 50%;
+        box-shadow: 0 0 15px #8b5cf6;
+      }
+      .orbit2 {
+        width: 450px;
+        height: 450px;
+        border-color: rgba(6, 182, 212, 0.08);
+        animation-duration: 30s;
+        animation-direction: reverse;
+      }
+      .orbit2::after {
+        background: #06b6d4;
+        box-shadow: 0 0 15px #06b6d4;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
     </style>
   </head>
-  <body></body>
+  <body>
+    <div class="stars" id="stars"></div>
+    <div class="shoot"></div>
+    <div class="shoot shoot2"></div>
+    <div class="orbit"></div>
+    <div class="orbit orbit2"></div>
+
+    <div class="astro">🧑‍🚀</div>
+    <div class="code">404</div>
+    <p class="msg">Houston, tenemos un problema... esta página se ha perdido en el espacio.</p>
+    <p class="sub">La página que buscas no existe o ha sido movida.</p>
+    <a class="btn" href="/">🚀 Volver al inicio</a>
+
+    <script>
+      const c = document.getElementById('stars');
+      for (let i = 0; i < 60; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        const sz = Math.random() * 3 + 1;
+        s.style.width = sz + 'px';
+        s.style.height = sz + 'px';
+        s.style.animationDelay = Math.random() * 5 + 's';
+        s.style.animationDuration = Math.random() * 3 + 2 + 's';
+        c.appendChild(s);
+      }
+    </script>
+  </body>
 </html>
+e

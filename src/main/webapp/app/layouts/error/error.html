@@ -1,32 +1,39 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <title>Página No Encontrada</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="favicon.ico" />
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+<div class="error-universe">
+  <!-- Stars -->
+  <div class="stars">
+    @for (star of stars; track $index) {
+      <div
+        class="star"
+        [style.left]="star.left"
+        [style.top]="star.top"
+        [style.width]="star.size"
+        [style.height]="star.size"
+        [style.animation-delay]="star.delay"
+        [style.animation-duration]="star.duration"
+      ></div>
+    }
+  </div>
 
-      html,
-      body {
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh;
-        overflow: hidden;
+  <!-- Shooting stars -->
+  <div class="shooting-star"></div>
+  <div class="shooting-star shooting-star-2"></div>
 
-        background-color: rgb(225, 234, 243);
-        background-image: url('/content/images/404.webp');
+  <!-- Orbit rings -->
+  <div class="orbit-ring"></div>
+  <div class="orbit-ring orbit-ring-2"></div>
 
-        background-size: contain;
-        background-position: center;
-        background-repeat: no-repeat;
-      }
-    </style>
-  </head>
-  <body></body>
-</html>
+  <!-- Floating astronaut -->
+  <div class="astronaut-container">
+    <span class="astronaut-emoji">🧑‍🚀</span>
+  </div>
+
+  <!-- Error code -->
+  <div class="error-code">{{ errorCode() }}</div>
+
+  <!-- Messages -->
+  <p class="error-title">{{ funMessage() }}</p>
+  <p class="error-subtitle">{{ errorMessage() }}</p>
+
+  <!-- Back home button -->
+  <a routerLink="/" class="btn-home"> 🚀 Volver al inicio </a>
+</div>
