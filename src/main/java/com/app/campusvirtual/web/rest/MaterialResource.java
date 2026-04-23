@@ -1,6 +1,8 @@
 package com.app.campusvirtual.web.rest;
 
+import com.app.campusvirtual.repository.CursoRepository;
 import com.app.campusvirtual.repository.MaterialRepository;
+import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.MaterialQueryService;
 import com.app.campusvirtual.service.MaterialService;
 import com.app.campusvirtual.service.criteria.MaterialCriteria;
@@ -59,14 +61,18 @@ public class MaterialResource {
 
     private final MaterialQueryService materialQueryService;
 
+    private final CursoRepository cursoRepository;
+
     public MaterialResource(
         MaterialService materialService,
         MaterialRepository materialRepository,
-        MaterialQueryService materialQueryService
+        MaterialQueryService materialQueryService,
+        CursoRepository cursoRepository
     ) {
         this.materialService = materialService;
         this.materialRepository = materialRepository;
         this.materialQueryService = materialQueryService;
+        this.cursoRepository = cursoRepository;
     }
 
     /**
@@ -264,7 +270,7 @@ public class MaterialResource {
 
     /**
      * GET /materials/download/:id -> Descarga el archivo físico.
-     * TODO: Verificar que el usuario esté matriculado en el curso del tema al que pertenece el material.
+     * SEGURIDAD: Verifica que el usuario esté matriculado en el curso del material.
      */
     @GetMapping("/download/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
@@ -272,6 +278,20 @@ public class MaterialResource {
         Optional<MaterialDTO> materialOpt = materialService.findOne(id);
         if (materialOpt.isEmpty() || materialOpt.get().getRutaArchivo() == null) {
             return ResponseEntity.notFound().build();
+        }
+
+        // SEGURIDAD: Verificar acceso al curso del material
+        MaterialDTO material = materialOpt.get();
+        if (!SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+                new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+            );
+            if (material.getTema() != null && material.getTema().getCurso() != null) {
+                Long cursoId = material.getTema().getCurso().getId();
+                if (cursoId != null && !cursoRepository.tieneAcceso(cursoId, login)) {
+                    throw new BadRequestAlertException("No tienes acceso a este material", ENTITY_NAME, "accessdenied");
+                }
+            }
         }
 
         try {

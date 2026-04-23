@@ -1,7 +1,10 @@
 package com.app.campusvirtual.web.rest;
 
 import com.app.campusvirtual.domain.User;
+import com.app.campusvirtual.repository.ChatRepository;
+import com.app.campusvirtual.repository.CursoRepository;
 import com.app.campusvirtual.repository.MensajeRepository;
+import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.MensajeQueryService;
 import com.app.campusvirtual.service.MensajeService;
 import com.app.campusvirtual.service.UserService;
@@ -52,16 +55,24 @@ public class MensajeResource {
 
     private final UserService userService;
 
+    private final ChatRepository chatRepository;
+
+    private final CursoRepository cursoRepository;
+
     public MensajeResource(
         MensajeService mensajeService,
         MensajeRepository mensajeRepository,
         MensajeQueryService mensajeQueryService,
-        UserService userService
+        UserService userService,
+        ChatRepository chatRepository,
+        CursoRepository cursoRepository
     ) {
         this.mensajeService = mensajeService;
         this.mensajeRepository = mensajeRepository;
         this.mensajeQueryService = mensajeQueryService;
         this.userService = userService;
+        this.chatRepository = chatRepository;
+        this.cursoRepository = cursoRepository;
     }
 
     /**
@@ -81,6 +92,12 @@ public class MensajeResource {
         User user = userService
             .getUserWithAuthorities()
             .orElseThrow(() -> new BadRequestAlertException("Authenticated user not found", ENTITY_NAME, "usernotfound"));
+
+        // SEGURIDAD: Verificar que el usuario tiene acceso al chat donde quiere escribir
+        if (mensajeDTO.getChat() != null && mensajeDTO.getChat().getId() != null) {
+            verificarAccesoChat(mensajeDTO.getChat().getId(), user.getLogin());
+        }
+
         mensajeDTO.setCreador(new UserDTO(user));
         mensajeDTO = mensajeService.save(mensajeDTO);
         return ResponseEntity.created(new URI("/api/mensajes/" + mensajeDTO.getId()))
@@ -287,5 +304,43 @@ public class MensajeResource {
                     }
                 });
         }
+    }
+
+    /**
+     * Verifica que el usuario tiene acceso al chat.
+     * - Si el chat pertenece a un curso: debe ser profesor o alumno del curso.
+     * - Si es chat privado: debe ser admin del chat o estar en usuarioses.
+     */
+    private void verificarAccesoChat(Long chatId, String login) {
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            return;
+        }
+        chatRepository
+            .findById(chatId)
+            .ifPresentOrElse(
+                chat -> {
+                    if (chat.getCurso() != null && chat.getCurso().getId() != null) {
+                        // Chat de foro: verificar acceso al curso
+                        if (!cursoRepository.tieneAcceso(chat.getCurso().getId(), login)) {
+                            throw new BadRequestAlertException("No tienes acceso a este foro", ENTITY_NAME, "accessdenied");
+                        }
+                    } else {
+                        // Chat privado: verificar que es admin o participante
+                        boolean isAdmin = chat.getAdmin() != null && login.equals(chat.getAdmin().getLogin());
+                        boolean isParticipant =
+                            chat.getUsuarioses() != null &&
+                            chat
+                                .getUsuarioses()
+                                .stream()
+                                .anyMatch(u -> login.equals(u.getLogin()));
+                        if (!isAdmin && !isParticipant) {
+                            throw new BadRequestAlertException("No tienes acceso a este chat", ENTITY_NAME, "accessdenied");
+                        }
+                    }
+                },
+                () -> {
+                    throw new BadRequestAlertException("Chat no encontrado", ENTITY_NAME, "chatnotfound");
+                }
+            );
     }
 }

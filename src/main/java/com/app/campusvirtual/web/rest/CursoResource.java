@@ -197,6 +197,7 @@ public class CursoResource {
         if (!Objects.equals(id, cursoDTO.getId())) throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         if (!cursoRepository.existsById(id)) throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
 
+        verificarProfesorDelCurso(id);
         normalizarCursoPublicoPrivado(cursoDTO);
 
         return cursoRepository
@@ -235,6 +236,7 @@ public class CursoResource {
         if (cursoDTO.getId() == null) throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         if (!Objects.equals(id, cursoDTO.getId())) throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         if (!cursoRepository.existsById(id)) throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        verificarProfesorDelCurso(id);
         normalizarCursoPublicoPrivado(cursoDTO);
         Optional<CursoDTO> result = cursoService.partialUpdate(cursoDTO);
         return ResponseUtil.wrapOrNotFound(
@@ -263,6 +265,7 @@ public class CursoResource {
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> getCurso(@PathVariable("id") Long id) {
+        verificarAccesoCurso(id);
         Optional<CursoDTO> cursoDTO = cursoService.findOne(id);
         return ResponseUtil.wrapOrNotFound(cursoDTO);
     }
@@ -270,6 +273,7 @@ public class CursoResource {
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteCurso(@PathVariable("id") Long id) {
+        verificarProfesorDelCurso(id);
         cursoService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
@@ -298,6 +302,7 @@ public class CursoResource {
     @Transactional
     public ResponseEntity<Void> expulsarAlumno(@PathVariable Long cursoId, @PathVariable Long alumnoId) {
         LOG.debug("REST request para expulsar al alumno {} del curso {}", alumnoId, cursoId);
+        verificarProfesorDelCurso(cursoId);
 
         cursoRepository
             .findById(cursoId)
@@ -365,7 +370,7 @@ public class CursoResource {
      */
     private void verificarAccesoCurso(Long cursoId) {
         if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
-            return; // Los admins ven todo
+            return;
         }
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
             new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
@@ -373,5 +378,25 @@ public class CursoResource {
         if (!cursoRepository.tieneAcceso(cursoId, login)) {
             throw new BadRequestAlertException("No tienes acceso a este curso", ENTITY_NAME, "accessdenied");
         }
+    }
+
+    /**
+     * Verifica que el usuario actual sea el profesor dueño del curso.
+     * Los ADMIN pasan siempre. Los profesores solo si son dueños.
+     */
+    private void verificarProfesorDelCurso(Long cursoId) {
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            return;
+        }
+        String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
+            new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
+        );
+        cursoRepository
+            .findById(cursoId)
+            .ifPresent(curso -> {
+                if (curso.getProfesor() == null || !login.equals(curso.getProfesor().getLogin())) {
+                    throw new BadRequestAlertException("Solo el profesor dueño puede modificar este curso", ENTITY_NAME, "accessdenied");
+                }
+            });
     }
 }
