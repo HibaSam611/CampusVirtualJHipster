@@ -2,6 +2,7 @@ package com.app.campusvirtual.web.rest;
 
 import com.app.campusvirtual.domain.User;
 import com.app.campusvirtual.repository.ChatRepository;
+import com.app.campusvirtual.repository.CursoRepository;
 import com.app.campusvirtual.repository.UserRepository;
 import com.app.campusvirtual.service.ChatQueryService;
 import com.app.campusvirtual.service.ChatService;
@@ -57,18 +58,22 @@ public class ChatResource {
 
     private final UserRepository userRepository;
 
+    private final CursoRepository cursoRepository;
+
     public ChatResource(
         ChatService chatService,
         ChatRepository chatRepository,
         ChatQueryService chatQueryService,
         UserService userService,
-        UserRepository userRepository
+        UserRepository userRepository,
+        CursoRepository cursoRepository
     ) {
         this.chatService = chatService;
         this.chatRepository = chatRepository;
         this.chatQueryService = chatQueryService;
         this.userService = userService;
         this.userRepository = userRepository;
+        this.cursoRepository = cursoRepository;
     }
 
     /**
@@ -267,7 +272,14 @@ public class ChatResource {
                 )
                 .orElse(false);
 
-            if (!isAdmin && !isParticipant && !isSysAdmin) {
+            // NUEVO: Si el chat pertenece a un curso (es un foro),
+            // permitir acceso a cualquier miembro del curso (profesor o alumno matriculado)
+            boolean isMiembroCurso = false;
+            if (chat.getCurso() != null && chat.getCurso().getId() != null) {
+                isMiembroCurso = cursoRepository.tieneAcceso(chat.getCurso().getId(), currentUserLogin);
+            }
+
+            if (!isAdmin && !isParticipant && !isSysAdmin && !isMiembroCurso) {
                 throw new BadRequestAlertException("No tienes acceso a este chat", ENTITY_NAME, "accessdenied");
             }
         }
