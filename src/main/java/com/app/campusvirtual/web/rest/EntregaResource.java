@@ -2,6 +2,7 @@ package com.app.campusvirtual.web.rest;
 
 import com.app.campusvirtual.repository.CursoRepository;
 import com.app.campusvirtual.repository.EntregaRepository;
+import com.app.campusvirtual.repository.UserRepository;
 import com.app.campusvirtual.security.SecurityUtils;
 import com.app.campusvirtual.service.EntregaQueryService;
 import com.app.campusvirtual.service.EntregaService;
@@ -63,16 +64,20 @@ public class EntregaResource {
 
     private final CursoRepository cursoRepository;
 
+    private final UserRepository userRepository;
+
     public EntregaResource(
         EntregaService entregaService,
         EntregaRepository entregaRepository,
         EntregaQueryService entregaQueryService,
-        CursoRepository cursoRepository
+        CursoRepository cursoRepository,
+        UserRepository userRepository
     ) {
         this.entregaService = entregaService;
         this.entregaRepository = entregaRepository;
         this.entregaQueryService = entregaQueryService;
         this.cursoRepository = cursoRepository;
+        this.userRepository = userRepository;
     }
 
     @PostMapping("")
@@ -152,18 +157,19 @@ public class EntregaResource {
     ) {
         LOG.debug("REST request to get Entregas by criteria: {}", criteria);
 
-        // SEGURIDAD: Si es alumno, forzar filtro por su propio login
+        // SEGURIDAD: Si es alumno, forzar filtro por su propio ID de usuario
         if (!SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR") && !SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
             String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
                 new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
             );
-            // Forzar el filtro de alumno al usuario actual
+            // Buscar el ID del alumno y forzarlo en el criteria (sin perder el filtro de tareaId)
+            Long alumnoId = userRepository
+                .findOneByLogin(login)
+                .orElseThrow(() -> new BadRequestAlertException("Usuario no encontrado", ENTITY_NAME, "usernotfound"))
+                .getId();
             tech.jhipster.service.filter.LongFilter alumnoFilter = new tech.jhipster.service.filter.LongFilter();
-            // Alternativa: usar un filtro por login si tu criteria lo soporta
-            // Por ahora, redirigir a mis-entregas
-            Page<EntregaDTO> page = entregaService.findByAlumnoLogin(login, pageable);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
-            return ResponseEntity.ok().headers(headers).body(page.getContent());
+            alumnoFilter.setEquals(alumnoId);
+            criteria.setAlumnoId(alumnoFilter);
         }
 
         Page<EntregaDTO> page = entregaQueryService.findByCriteria(criteria, pageable);
