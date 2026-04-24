@@ -9,6 +9,7 @@ import com.app.campusvirtual.service.EntregaService;
 import com.app.campusvirtual.service.criteria.EntregaCriteria;
 import com.app.campusvirtual.service.dto.EntregaDTO;
 import com.app.campusvirtual.web.rest.errors.BadRequestAlertException;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
@@ -85,22 +86,30 @@ public class EntregaResource {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER')")
     public ResponseEntity<EntregaDTO> updateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody EntregaDTO entregaDTO
     ) throws URISyntaxException {
-        if (entregaDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, entregaDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
-        if (!entregaRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        if (entregaDTO.getId() == null) throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        if (!Objects.equals(id, entregaDTO.getId())) throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+        if (!entregaRepository.existsById(id)) throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
 
         verificarSeguridadEstricta(id);
+
+        // 🔥 PARCHE DE SEGURIDAD: Prevención de Mass Assignment (Autoevaluación)
+        if (!SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN") && !SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR")) {
+            LOG.warn("Sanitizando petición de actualización de entrega para el alumno.");
+            EntregaDTO entregaOriginal = entregaService
+                .findOne(id)
+                .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+
+            // Forzamos a que los campos sensibles mantengan su valor original de la base de datos
+            entregaDTO.setNota(entregaOriginal.getNota());
+            entregaDTO.setEstado(entregaOriginal.getEstado());
+            entregaDTO.setFeedbackProfesor(entregaOriginal.getFeedbackProfesor());
+        }
 
         entregaDTO = entregaService.update(entregaDTO);
         return ResponseEntity.ok()
@@ -109,22 +118,28 @@ public class EntregaResource {
     }
 
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @Transactional
     @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER')")
     public ResponseEntity<EntregaDTO> partialUpdateEntrega(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody EntregaDTO entregaDTO
     ) throws URISyntaxException {
-        if (entregaDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, entregaDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
-        if (!entregaRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        if (entregaDTO.getId() == null) throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        if (!Objects.equals(id, entregaDTO.getId())) throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+        if (!entregaRepository.existsById(id)) throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
 
         verificarSeguridadEstricta(id);
+
+        if (!SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN") && !SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR")) {
+            LOG.warn("Sanitizando petición de actualización parcial (PATCH) para el alumno.");
+            EntregaDTO entregaOriginal = entregaService
+                .findOne(id)
+                .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+
+            entregaDTO.setNota(entregaOriginal.getNota());
+            entregaDTO.setEstado(entregaOriginal.getEstado());
+            entregaDTO.setFeedbackProfesor(entregaOriginal.getFeedbackProfesor());
+        }
 
         Optional<EntregaDTO> result = entregaService.partialUpdate(entregaDTO);
 
