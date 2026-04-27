@@ -59,8 +59,31 @@
               </span>
               <div class="hero-actions d-flex gap-2">
                 @if (isProfesorOrAdmin) {
-                  <button (click)="openEditarCursoModal(cursoRef)" class="btn btn-light btn-sm text-primary fw-bold border-0 shadow-sm">
-                    <fa-icon icon="pencil-alt" /> <span jhiTranslate="curso.detail.action.edit">Editar Curso</span>
+                  <button
+                    (click)="openEditarCursoModal(cursoRef)"
+                    class="btn btn-sm shadow-none"
+                    #btnEdit
+                    (mouseenter)="
+                      btnEdit.style.backgroundColor = 'white'; btnEdit.style.color = '#1a73e8'; btnEdit.style.borderColor = 'white'
+                    "
+                    (mouseleave)="
+                      btnEdit.style.backgroundColor = 'transparent'; btnEdit.style.color = 'white'; btnEdit.style.borderColor = 'white'
+                    "
+                    style="
+                      border-radius: 50px;
+                      font-weight: 700;
+                      border: 2px solid white;
+                      color: white;
+                      background-color: transparent;
+                      transition: all 0.3s ease;
+                      padding: 0.4rem 1rem;
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 0.5rem;
+                    "
+                  >
+                    <fa-icon icon="pencil-alt"></fa-icon>
+                    <span jhiTranslate="curso.detail.action.edit">Editar Curso</span>
                   </button>
                 }
               </div>
@@ -107,7 +130,29 @@
               <fa-icon icon="book" class="text-primary"></fa-icon> <span jhiTranslate="curso.detail.temario.title">Temario del Curso</span>
             </h3>
             @if (isProfesorOrAdmin) {
-              <a [routerLink]="['/tema/new']" [queryParams]="{ cursoId: cursoRef.id }" class="btn btn-primary shadow-sm">
+              <a
+                [routerLink]="['/tema/new']"
+                [queryParams]="{ cursoId: cursoRef.id }"
+                class="btn rounded-pill shadow-sm fw-bold px-4"
+                style="
+                  background-color: transparent;
+                  color: #1e3c72;
+                  border: 2px solid #1e3c72;
+                  transition: all 0.3s ease-in-out;
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 0.5rem;
+                  font-size: 0.9rem;
+                "
+                onmouseover="
+                  this.style.backgroundColor = '#1e3c72';
+                  this.style.color = 'white';
+                "
+                onmouseout="
+                  this.style.backgroundColor = 'transparent';
+                  this.style.color = '#1e3c72';
+                "
+              >
                 <fa-icon icon="plus" /> <span jhiTranslate="curso.detail.temario.add">Añadir Tema</span>
               </a>
             }

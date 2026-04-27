@@ -450,3 +450,20 @@
     gap: 0.75rem;
   }
 }
+btn-fill-primary {
+  background-color: transparent !important;
+  color: #0d6efd !important;
+  border-color: #0d6efd !important;
+
+  &:hover {
+    background-color: #0d6efd !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+
+    fa-icon,
+    span {
+      color: white !important;
+    }
+  }
+}
