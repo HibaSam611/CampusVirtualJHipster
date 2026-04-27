@@ -35,20 +35,15 @@ h4 {
 Fondo con gradiente mesh sutil + patrón de puntos (corporativo, premium)
 ========================================================================== */
 body:not(.melit-dark-body) {
-  background-color: var(--melit-light-bg);
-  background-image:
-    radial-gradient(ellipse at 15% 5%, rgba(26, 115, 232, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 85% 20%, rgba(142, 45, 226, 0.04) 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 90%, rgba(13, 202, 240, 0.04) 0%, transparent 50%),
-    radial-gradient(circle, #c5cfdf 0.8px, transparent 0.8px);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    20px 20px;
-  background-attachment: fixed;
+  background-color: #ffffff !important;
+  background-image: none !important;
 }
 
+/* Y MUY IMPORTANTE: anularlo también aquí para que no te pise el cambio */
+.melit-app-bg {
+  background-image: none !important;
+  background-color: transparent !important;
+}
 /* Cards con más profundidad en modo claro */
 html:not(.melit-dark) {
   .card {
