@@ -240,6 +240,7 @@ public class TareaResource {
      */
     private void verificarAccesoTarea(Long tareaId) {
         if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) return;
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR")) return;
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
             new BadRequestAlertException("Usuario no autenticado", ENTITY_NAME, "nologin")
         );

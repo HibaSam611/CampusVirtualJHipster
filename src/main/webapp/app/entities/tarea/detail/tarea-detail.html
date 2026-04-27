@@ -45,7 +45,7 @@
           </div>
         </div>
 
-        @if (isProfesorOrAdmin) {
+        @if (isProfesorDelCurso) {
           <a
             [routerLink]="['/tarea', tareaRef.id, 'edit']"
             class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm rounded-pill px-3"
@@ -182,7 +182,7 @@
         </div>
       }
 
-      @if (isProfesorOrAdmin) {
+      @if (isProfesorDelCurso) {
         <div class="entregas-seccion mt-5 bg-white rounded-4 shadow-sm border p-4">
           <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
             <h4 class="fw-bold text-secondary mb-0">

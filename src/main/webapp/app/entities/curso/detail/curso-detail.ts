@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/member-ordering */
 import { Component, effect, inject, input, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgClass, UpperCasePipe } from '@angular/common';

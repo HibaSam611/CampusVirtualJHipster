@@ -55,6 +55,7 @@ export class TareaDetail implements OnInit {
   readonly tarea = input<ITarea | null>(null);
 
   isProfesorOrAdmin = false;
+  isProfesorDelCurso = false;
   mostrarFormularioEntrega = signal(false);
 
   miEntrega = signal<IEntrega | null>(null);
@@ -94,11 +95,21 @@ export class TareaDetail implements OnInit {
       if (tareaActual?.id) {
         this.accountService.identity().subscribe(account => {
           if (account) {
-            this.isProfesorOrAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN', 'ROLE_PROFESOR']);
+            const isAdmin = this.accountService.hasAnyAuthority(['ROLE_ADMIN']);
+            const isProfe = this.accountService.hasAnyAuthority(['ROLE_PROFESOR']);
 
-            if (this.isProfesorOrAdmin) {
+            if (isAdmin) {
+              this.isProfesorOrAdmin = true;
+              this.isProfesorDelCurso = true;
               this.cargarDatosProfesor(tareaActual.id);
+            } else if (isProfe) {
+              this.isProfesorOrAdmin = true;
+              // Aún no sabemos si es el dueño, lo sabremos
+              // cuando cargue el curso en ngOnInit
+              // Por ahora NO cargamos entregas
             } else {
+              this.isProfesorOrAdmin = false;
+              this.isProfesorDelCurso = false;
               this.cargarMiEntrega(tareaActual.id, account.login);
             }
           }
@@ -115,12 +126,21 @@ export class TareaDetail implements OnInit {
       this.http.get<any>(urlTema).subscribe({
         next: temaCompleto => {
           if (temaCompleto?.curso) {
-            // Guardamos el curso para las migas de pan (breadcrumb)
             this.cursoDelTema.set(temaCompleto.curso);
             const urlCurso = this.applicationConfigService.getEndpointFor('api/cursos/' + temaCompleto.curso.id);
             this.http.get<any>(urlCurso).subscribe(cursoCompleto => {
               const alumnosMatriculados = cursoCompleto.alumnoses || cursoCompleto.alumnos || [];
               this.todosLosAlumnos.set(alumnosMatriculados);
+
+              this.accountService.identity().subscribe(account => {
+                if (account && cursoCompleto.profesor?.login === account.login) {
+                  this.isProfesorDelCurso = true;
+                  this.cargarDatosProfesor(tareaAct.id);
+                } else if (this.accountService.hasAnyAuthority(['ROLE_ADMIN'])) {
+                  this.isProfesorDelCurso = true;
+                  this.cargarDatosProfesor(tareaAct.id);
+                }
+              });
             });
           }
         },

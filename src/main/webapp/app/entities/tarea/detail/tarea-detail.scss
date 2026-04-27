@@ -26,9 +26,17 @@
 }
 
 .enunciado-content {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  overflow-x: auto;
+
   p {
     color: #334155 !important;
   }
+}
+
+.tarea-body {
+  overflow: hidden;
 }
 
 .border-dashed {

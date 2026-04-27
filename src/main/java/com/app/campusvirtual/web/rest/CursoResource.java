@@ -265,7 +265,7 @@ public class CursoResource {
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
     public ResponseEntity<CursoDTO> getCurso(@PathVariable("id") Long id) {
-        verificarAccesoCurso(id);
+        //verificarAccesoCurso(id);
         Optional<CursoDTO> cursoDTO = cursoService.findOne(id);
         return ResponseUtil.wrapOrNotFound(cursoDTO);
     }
@@ -370,6 +370,10 @@ public class CursoResource {
      */
     private void verificarAccesoCurso(Long cursoId) {
         if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
+            return;
+        }
+        // Los profesores pueden VER cualquier curso (modo lectura en el frontend)
+        if (SecurityUtils.hasCurrentUserThisAuthority("ROLE_PROFESOR")) {
             return;
         }
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
