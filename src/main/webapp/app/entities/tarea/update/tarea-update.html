@@ -108,11 +108,41 @@
         </div>
 
         <div class="d-flex gap-3 justify-content-end pt-3 border-top">
-          <button type="button" class="btn btn-light px-4 py-2 text-secondary fw-semibold border" (click)="previousState()">
+          <button
+            type="button"
+            class="btn shadow-none px-4"
+            (click)="previousState()"
+            #btnCancel
+            (mouseenter)="btnCancel.style.backgroundColor = '#6c757d'; btnCancel.style.color = 'white'"
+            (mouseleave)="btnCancel.style.backgroundColor = 'transparent'; btnCancel.style.color = '#6c757d'"
+            style="
+              border-radius: 50px;
+              font-weight: 600;
+              border: 2px solid #6c757d;
+              color: #6c757d;
+              background-color: transparent;
+              transition: all 0.3s ease;
+            "
+          >
             Cancelar
           </button>
-          <button type="submit" [disabled]="editForm.invalid || isSaving()" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
-            <fa-icon icon="save" class="me-2"></fa-icon> Publicar Tarea
+          <button
+            type="submit"
+            [disabled]="editForm.invalid || isSaving()"
+            class="btn shadow-none px-4"
+            #btnSave
+            (mouseenter)="btnSave.style.backgroundColor = '#4834d4'; btnSave.style.color = 'white'"
+            (mouseleave)="btnSave.style.backgroundColor = 'transparent'; btnSave.style.color = '#4834d4'"
+            style="
+              border-radius: 50px;
+              font-weight: 600;
+              border: 2px solid #4834d4;
+              color: #4834d4;
+              background-color: transparent;
+              transition: all 0.3s ease;
+            "
+          >
+            <fa-icon icon="save" class="me-2"></fa-icon> Guardar Tema
           </button>
         </div>
       </form>
