@@ -129,8 +129,12 @@
                     <fa-icon icon="pencil-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.edit">Modificar entrega</span>
                   </button>
 
-                  <button class="btn btn-delete-circle" (click)="borrarEntrega(miEntrega()!)" [title]="'entity.action.delete' | translate">
-                    <fa-icon icon="trash-alt"></fa-icon>
+                  <button
+                    class="btn btn-fill-danger fw-bold rounded-pill px-4 py-2 mt-2 mt-md-0"
+                    (click)="borrarEntrega(miEntrega()!)"
+                    [title]="'entity.action.delete' | translate"
+                  >
+                    <fa-icon icon="trash-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.delete">Eliminar</span>
                   </button>
                 }
               </div>

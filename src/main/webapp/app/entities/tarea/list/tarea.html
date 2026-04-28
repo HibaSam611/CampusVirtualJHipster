@@ -108,14 +108,9 @@
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
                   </a>
 
-                  <button
-                    type="submit"
-                    (click)="delete(tarea)"
-                    class="btn btn-delete-circle"
-                    data-cy="entityDeleteButton"
-                    [title]="'entity.action.delete' | translate"
-                  >
-                    <fa-icon icon="trash-alt" />
+                  <button type="submit" (click)="delete(tarea)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
                   </button>
                 </div>
               </td>

@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import { Component, inject, input, OnInit, computed, signal, effect } from '@angular/core';
+import { Component, inject, input, OnInit, computed, signal, effect, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms'; // 🌟 NUEVO: Para los inputs de la nota
+import { FormsModule } from '@angular/forms';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal'; // 🌟 NUEVO: Para la ventana emergente
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 
 import { DataUtils } from 'app/core/util/data-util.service';
 import { Alert } from 'app/shared/alert/alert';
@@ -19,7 +19,7 @@ import { EntregaUpdate } from '../../entrega/update/entrega-update';
 
 import { EntregaService } from '../../entrega/service/entrega.service';
 import { IEntrega } from '../../entrega/entrega.model';
-import { EstadoEntrega } from 'app/entities/enumerations/estado-entrega.model'; // 🌟 NUEVO: Para cambiar el estado
+import { EstadoEntrega } from 'app/entities/enumerations/estado-entrega.model';
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { UserService } from 'app/entities/user/service/user.service';
 import { IUser } from 'app/entities/user/user.model';
@@ -85,7 +85,8 @@ export class TareaDetail implements OnInit {
   protected entregaService = inject(EntregaService);
   protected applicationConfigService = inject(ApplicationConfigService);
   protected userService = inject(UserService);
-  protected modalService = inject(NgbModal); // 🌟 NUEVO
+  protected modalService = inject(NgbModal);
+  protected cdr = inject(ChangeDetectorRef); // 🔥 PARCHE: Inyectamos el detector de cambios
   private readonly http = inject(HttpClient);
 
   constructor() {
@@ -104,14 +105,13 @@ export class TareaDetail implements OnInit {
               this.cargarDatosProfesor(tareaActual.id);
             } else if (isProfe) {
               this.isProfesorOrAdmin = true;
-              // Aún no sabemos si es el dueño, lo sabremos
-              // cuando cargue el curso en ngOnInit
-              // Por ahora NO cargamos entregas
+              // Aún no sabemos si es el dueño, lo sabremos cuando cargue el curso en ngOnInit
             } else {
               this.isProfesorOrAdmin = false;
               this.isProfesorDelCurso = false;
               this.cargarMiEntrega(tareaActual.id, account.login);
             }
+            this.cdr.detectChanges(); // 🔥 Forzamos el repintado de las variables booleanas
           }
         });
       }
@@ -140,6 +140,7 @@ export class TareaDetail implements OnInit {
                   this.isProfesorDelCurso = true;
                   this.cargarDatosProfesor(tareaAct.id);
                 }
+                this.cdr.detectChanges(); // 🔥 Forzamos el repintado tras saber si es el profesor del curso
               });
             });
           }
@@ -152,6 +153,7 @@ export class TareaDetail implements OnInit {
     this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe({
       next: res => {
         this.entregas.set(res.body ?? []);
+        this.cdr.detectChanges(); // 🔥 Forzamos el repintado de la lista de alumnos
       },
     });
   }
@@ -165,6 +167,7 @@ export class TareaDetail implements OnInit {
       } else {
         this.miEntrega.set(null);
       }
+      this.cdr.detectChanges(); // 🔥 Forzamos repintado de mi entrega
     });
   }
 
@@ -225,20 +228,17 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  // Cambiamos el parámetro de 'IEntrega' a 'DashboardEntrega'
   abrirModalCalificacion(item: DashboardEntrega, modalContent: any): void {
     const tareaActual = this.tarea();
 
     if (item.entrega) {
-      // Si ya existe la entrega (con su ID)
       this.entregaACalificar.set({ ...item.entrega });
     } else {
-      // Si NO existe, creamos un objeto temporal con el ID del alumno
       const nuevaEntregaVirtual: any = {
         id: null,
         alumno: item.alumno,
         tarea: tareaActual,
-        estado: 'CALIFICADO', // o el que prefieras
+        estado: 'CALIFICADO',
         fechaEntrega: dayjs(),
         fechaInicio: dayjs(),
         rutaArchivo: 'SIN_ARCHIVO_CALIFICACION_DIRECTA',
@@ -258,7 +258,6 @@ export class TareaDetail implements OnInit {
 
     this.isSavingCalificacion.set(true);
 
-    // Determinamos el nuevo estado basado en el JDL
     let nuevoEstado = entrega.estado;
     if (this.notaTemporal() !== null) {
       nuevoEstado = EstadoEntrega.CALIFICADO;
@@ -273,7 +272,6 @@ export class TareaDetail implements OnInit {
       estado: nuevoEstado,
     };
 
-    // Usamos 'update' si tiene ID, 'create' si es nueva (as any para evitar error de tipos)
     const operacion = entregaActualizada.id
       ? this.entregaService.update(entregaActualizada)
       : this.entregaService.create(entregaActualizada as any);
@@ -307,11 +305,9 @@ export class TareaDetail implements OnInit {
   }
 
   borrarEntrega(entregaABorrar: IEntrega): void {
-    // Abrimos la ventanita de confirmación de JHipster
     const modalRef = this.modalService.open(EntregaDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.entrega = entregaABorrar;
 
-    // Si el usuario confirma que quiere borrarla...
     modalRef.closed.pipe(filter(reason => reason === ITEM_DELETED_EVENT)).subscribe(() => {
       this.miEntrega.set(null);
       this.mostrarFormularioEntrega.set(false);
