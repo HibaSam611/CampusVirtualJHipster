@@ -31,6 +31,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -53,6 +54,7 @@ public class CursoResource {
     private final CursoRepository cursoRepository;
     private final CursoQueryService cursoQueryService;
     private final CursoMapper cursoMapper;
+    private final PasswordEncoder passwordEncoder;
 
     private final com.app.campusvirtual.repository.UserRepository userRepository;
 
@@ -61,13 +63,15 @@ public class CursoResource {
         CursoRepository cursoRepository,
         CursoQueryService cursoQueryService,
         CursoMapper cursoMapper,
-        com.app.campusvirtual.repository.UserRepository userRepository
+        com.app.campusvirtual.repository.UserRepository userRepository,
+        PasswordEncoder passwordEncoder
     ) {
         this.cursoService = cursoService;
         this.cursoRepository = cursoRepository;
         this.cursoQueryService = cursoQueryService;
         this.cursoMapper = cursoMapper;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/mi-mochila")
@@ -206,7 +210,17 @@ public class CursoResource {
                 existingCurso.setNombre(cursoDTO.getNombre());
                 existingCurso.setDescripcion(cursoDTO.getDescripcion());
                 existingCurso.setEsPublico(cursoDTO.getEsPublico());
-                existingCurso.setContrasenaAcceso(cursoDTO.getContrasenaAcceso());
+
+                // Contraseña de acceso: si viene nueva, la hasheamos.
+                // Si viene null/vacía y es privado, mantenemos la que ya había.
+                // Si es público, queda null (ya limpiada por normalizarCursoPublicoPrivado).
+                if (cursoDTO.getContrasenaAcceso() != null && !cursoDTO.getContrasenaAcceso().isBlank()) {
+                    existingCurso.setContrasenaAcceso(passwordEncoder.encode(cursoDTO.getContrasenaAcceso()));
+                } else if (Boolean.TRUE.equals(cursoDTO.getEsPublico())) {
+                    existingCurso.setContrasenaAcceso(null);
+                }
+                // Si es privado y no mandan contraseña nueva, se mantiene la existente.
+
                 // 🔥 FIX: persistimos también la ruta de la imagen de portada,
                 // que antes se perdía al hacer PUT desde el modal de edición.
                 existingCurso.setRutaImagen(cursoDTO.getRutaImagen());

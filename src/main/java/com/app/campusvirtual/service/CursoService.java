@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,11 +32,18 @@ public class CursoService {
     private final CursoRepository cursoRepository;
     private final CursoMapper cursoMapper;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public CursoService(CursoRepository cursoRepository, CursoMapper cursoMapper, UserRepository userRepository) {
+    public CursoService(
+        CursoRepository cursoRepository,
+        CursoMapper cursoMapper,
+        UserRepository userRepository,
+        PasswordEncoder passwordEncoder
+    ) {
         this.cursoRepository = cursoRepository;
         this.cursoMapper = cursoMapper;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -45,6 +53,10 @@ public class CursoService {
 
     public CursoDTO save(CursoDTO cursoDTO) {
         LOG.debug("Request to save Curso : {}", cursoDTO);
+        // Hashear la contraseña de acceso si existe
+        if (cursoDTO.getContrasenaAcceso() != null && !cursoDTO.getContrasenaAcceso().isBlank()) {
+            cursoDTO.setContrasenaAcceso(passwordEncoder.encode(cursoDTO.getContrasenaAcceso()));
+        }
         Curso curso = cursoMapper.toEntity(cursoDTO);
         curso = cursoRepository.save(curso);
         return cursoMapper.toDto(curso);
@@ -52,6 +64,10 @@ public class CursoService {
 
     public CursoDTO update(CursoDTO cursoDTO) {
         LOG.debug("Request to update Curso : {}", cursoDTO);
+        // Hashear la contraseña de acceso si existe
+        if (cursoDTO.getContrasenaAcceso() != null && !cursoDTO.getContrasenaAcceso().isBlank()) {
+            cursoDTO.setContrasenaAcceso(passwordEncoder.encode(cursoDTO.getContrasenaAcceso()));
+        }
         Curso curso = cursoMapper.toEntity(cursoDTO);
         curso = cursoRepository.save(curso);
         return cursoMapper.toDto(curso);
@@ -59,6 +75,10 @@ public class CursoService {
 
     public Optional<CursoDTO> partialUpdate(CursoDTO cursoDTO) {
         LOG.debug("Request to partially update Curso : {}", cursoDTO);
+        // Hashear la contraseña si viene en el patch
+        if (cursoDTO.getContrasenaAcceso() != null && !cursoDTO.getContrasenaAcceso().isBlank()) {
+            cursoDTO.setContrasenaAcceso(passwordEncoder.encode(cursoDTO.getContrasenaAcceso()));
+        }
         return cursoRepository
             .findById(cursoDTO.getId())
             .map(existingCurso -> {
@@ -102,7 +122,7 @@ public class CursoService {
             if (contrasena == null || contrasena.isBlank()) {
                 throw new RuntimeException("Este curso es privado y requiere contraseña");
             }
-            if (curso.getContrasenaAcceso() == null || !curso.getContrasenaAcceso().equals(contrasena)) {
+            if (curso.getContrasenaAcceso() == null || !passwordEncoder.matches(contrasena, curso.getContrasenaAcceso())) {
                 throw new RuntimeException("La contraseña del curso es incorrecta");
             }
         }

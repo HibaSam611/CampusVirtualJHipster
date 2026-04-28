@@ -15,6 +15,7 @@ import org.mapstruct.*;
 public interface CursoMapper extends EntityMapper<CursoDTO, Curso> {
     @Mapping(target = "profesor", source = "profesor", qualifiedByName = "userLogin")
     @Mapping(target = "alumnoses", source = "alumnoses", qualifiedByName = "userLoginSet")
+    @Mapping(target = "contrasenaAcceso", ignore = true)
     CursoDTO toDto(Curso s);
 
     @Mapping(target = "removeAlumnos", ignore = true)
