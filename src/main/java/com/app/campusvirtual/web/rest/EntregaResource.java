@@ -246,7 +246,10 @@ public class EntregaResource {
 
     @GetMapping("/download/{nombreArchivo:.+}")
     @PreAuthorize("hasAnyRole('ROLE_PROFESOR', 'ROLE_USER')")
-    public ResponseEntity<Resource> downloadArchivo(@PathVariable String nombreArchivo) {
+    public ResponseEntity<Resource> downloadArchivo(
+        @PathVariable String nombreArchivo,
+        @RequestParam(value = "inline", required = false) Boolean inline
+    ) {
         try {
             if (!SecurityUtils.hasCurrentUserThisAuthority("ROLE_ADMIN")) {
                 String currentUser = SecurityUtils.getCurrentUserLogin().orElseThrow(() ->
@@ -273,9 +276,11 @@ public class EntregaResource {
                 String safeFilename =
                     resource.getFilename() != null ? resource.getFilename().replaceAll("[^a-zA-Z0-9._-]", "_") : "archivo";
 
-                return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(safeFilename).build().toString())
-                    .body(resource);
+                ContentDisposition disposition = Boolean.TRUE.equals(inline)
+                    ? ContentDisposition.inline().filename(safeFilename).build()
+                    : ContentDisposition.attachment().filename(safeFilename).build();
+
+                return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString()).body(resource);
             } else {
                 throw new BadRequestAlertException("El archivo no existe", ENTITY_NAME, "filenotfound");
             }

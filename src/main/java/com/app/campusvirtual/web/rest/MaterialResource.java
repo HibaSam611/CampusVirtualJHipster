@@ -274,7 +274,7 @@ public class MaterialResource {
      */
     @GetMapping("/download/{id}")
     @PreAuthorize("hasRole('ROLE_PROFESOR') or hasRole('ROLE_USER')")
-    public ResponseEntity<Resource> downloadFile(@PathVariable Long id) {
+    public ResponseEntity<Resource> downloadFile(@PathVariable Long id, @RequestParam(value = "inline", required = false) Boolean inline) {
         Optional<MaterialDTO> materialOpt = materialService.findOne(id);
         if (materialOpt.isEmpty() || materialOpt.get().getRutaArchivo() == null) {
             return ResponseEntity.notFound().build();
@@ -309,9 +309,11 @@ public class MaterialResource {
                 String safeFilename =
                     resource.getFilename() != null ? resource.getFilename().replaceAll("[^a-zA-Z0-9._-]", "_") : "archivo";
 
-                return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(safeFilename).build().toString())
-                    .body(resource);
+                ContentDisposition disposition = Boolean.TRUE.equals(inline)
+                    ? ContentDisposition.inline().filename(safeFilename).build()
+                    : ContentDisposition.attachment().filename(safeFilename).build();
+
+                return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString()).body(resource);
             } else {
                 return ResponseEntity.notFound().build();
             }

@@ -19,6 +19,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmDeleteDialog } from 'app/shared/delete-confirm/confirm-delete-dialog';
 import { TemaUpdate } from '../update/tema-update';
 import { TareaUpdate } from 'app/entities/tarea/update/tarea-update';
+import { ApplicationConfigService } from 'app/core/config/application-config.service'; // 🌟 AÑADIDO
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser'; // 🌟 AÑADIDO
 
 @Component({
   selector: 'jhi-tema-detail',
@@ -36,6 +38,11 @@ export class TemaDetail {
   isProfesorOrAdmin = signal<boolean>(false);
   isUploading = signal<boolean>(false);
 
+  // 🌟 AÑADIDO: Variables del Visor
+  previewUrl = signal<SafeResourceUrl | null>(null);
+  previewIsImage = signal<boolean>(false);
+  previewTitle = signal<string>('');
+
   @ViewChild('fileInput') fileInput!: ElementRef;
 
   protected tareaService = inject(TareaService);
@@ -44,6 +51,8 @@ export class TemaDetail {
   protected materialService = inject(MaterialService);
   protected translateService = inject(TranslateService);
   protected modalService = inject(NgbModal);
+  protected applicationConfigService = inject(ApplicationConfigService); // 🌟 AÑADIDO
+  protected sanitizer = inject(DomSanitizer); // 🌟 AÑADIDO
 
   constructor() {
     effect(() => {
@@ -127,6 +136,19 @@ export class TemaDetail {
       window.URL.revokeObjectURL(url);
       a.remove();
     });
+  }
+
+  // 🌟 AÑADIDO: Abrir Visor de Material
+  abrirPreviewMaterial(material: IMaterial, modalContent: any): void {
+    if (!material.id) return;
+    const urlRaw = this.applicationConfigService.getEndpointFor(`api/materials/download/${material.id}`) + '?inline=true';
+    this.previewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(urlRaw));
+
+    const tituloStr = material.titulo || '';
+    this.previewTitle.set(tituloStr);
+    this.previewIsImage.set(tituloStr.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/) != null);
+
+    this.modalService.open(modalContent, { centered: true, size: 'xl' });
   }
 
   deleteMaterial(material: IMaterial): void {

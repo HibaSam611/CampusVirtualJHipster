@@ -113,12 +113,20 @@
 
               <div class="d-flex flex-column gap-2 text-md-end">
                 @if (miEntrega()!.rutaArchivo) {
-                  <button
-                    class="btn btn-success fw-bold rounded-pill shadow-sm px-4 py-2"
-                    (click)="descargarArchivo(miEntrega()!.rutaArchivo!)"
-                  >
-                    <fa-icon icon="file-download" class="me-2"></fa-icon> <span jhiTranslate="entity.action.view">Ver mi entrega</span>
-                  </button>
+                  <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
+                    <button
+                      class="btn btn-info text-white fw-bold rounded-pill shadow-sm px-4 py-2"
+                      (click)="abrirPreview(miEntrega()!.rutaArchivo!, previewModal)"
+                    >
+                      <fa-icon icon="eye" class="me-2"></fa-icon> <span>Visualizar</span>
+                    </button>
+                    <button
+                      class="btn btn-success fw-bold rounded-pill shadow-sm px-4 py-2"
+                      (click)="descargarArchivo(miEntrega()!.rutaArchivo!)"
+                    >
+                      <fa-icon icon="file-download" class="me-2"></fa-icon> <span jhiTranslate="entity.action.view">Descargar</span>
+                    </button>
+                  </div>
                 }
 
                 @if (miEntrega()!.nota === null || miEntrega()!.nota === undefined) {
@@ -270,13 +278,22 @@
 
                       <td>
                         @if (item.entrega?.rutaArchivo && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
-                          <button
-                            class="btn btn-fill-success btn-sm rounded-pill px-3"
-                            (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
-                          >
-                            <fa-icon icon="download" class="me-1"></fa-icon>
-                            <span jhiTranslate="campusVirtualMelitApp.entrega.action.descargar">Descargar</span>
-                          </button>
+                          <div class="btn-group">
+                            <button
+                              class="btn btn-sm btn-outline-info rounded-start-pill px-3"
+                              title="Previsualizar"
+                              (click)="abrirPreview(item.entrega!.rutaArchivo!, previewModal)"
+                            >
+                              <fa-icon icon="eye"></fa-icon>
+                            </button>
+                            <button
+                              class="btn btn-sm btn-outline-success rounded-end-pill px-3"
+                              title="Descargar"
+                              (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
+                            >
+                              <fa-icon icon="download"></fa-icon>
+                            </button>
+                          </div>
                         } @else {
                           <span class="text-muted small"> <fa-icon icon="times-circle" class="me-1"></fa-icon> No hay archivo </span>
                         }
@@ -398,5 +415,22 @@
         </button>
       </div>
     </div>
+  </div>
+</ng-template>
+
+<ng-template #previewModal let-modal>
+  <div class="modal-header bg-dark text-white border-0">
+    <h5 class="modal-title m-0">
+      <fa-icon [icon]="previewIsImage() ? 'image' : 'file-pdf'" class="me-2"></fa-icon>
+      {{ previewTitle() }}
+    </h5>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-0 bg-light text-center" style="min-height: 70vh; display: flex; justify-content: center; align-items: center">
+    @if (previewIsImage()) {
+      <img [src]="previewUrl()" class="img-fluid" style="max-height: 80vh" alt="Preview" />
+    } @else {
+      <iframe [src]="previewUrl()" style="width: 100%; height: 80vh; border: none"></iframe>
+    }
   </div>
 </ng-template>

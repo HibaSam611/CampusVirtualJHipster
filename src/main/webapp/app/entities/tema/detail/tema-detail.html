@@ -130,6 +130,13 @@
                 </a>
               } @else {
                 <button
+                  (click)="abrirPreviewMaterial(material, previewModal)"
+                  class="btn btn-outline-info btn-sm rounded-circle shadow-sm"
+                  title="Previsualizar"
+                >
+                  <fa-icon icon="eye"></fa-icon>
+                </button>
+                <button
                   (click)="downloadMaterial(material)"
                   class="btn btn-outline-primary btn-sm rounded-circle shadow-sm"
                   [title]="'campusVirtualMelitApp.tema.detailView.material.download' | translate"
@@ -233,3 +240,20 @@
     </div>
   }
 </div>
+
+<ng-template #previewModal let-modal>
+  <div class="modal-header bg-dark text-white border-0">
+    <h5 class="modal-title m-0">
+      <fa-icon [icon]="previewIsImage() ? 'image' : 'file-pdf'" class="me-2"></fa-icon>
+      {{ previewTitle() }}
+    </h5>
+    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-0 bg-light text-center" style="min-height: 70vh; display: flex; justify-content: center; align-items: center">
+    @if (previewIsImage()) {
+      <img [src]="previewUrl()" class="img-fluid" style="max-height: 80vh" alt="Preview" />
+    } @else {
+      <iframe [src]="previewUrl()" style="width: 100%; height: 80vh; border: none"></iframe>
+    }
+  </div>
+</ng-template>

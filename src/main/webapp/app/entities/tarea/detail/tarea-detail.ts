@@ -3,6 +3,7 @@ import { Component, inject, input, OnInit, computed, signal, effect, ChangeDetec
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser'; // 🌟 AÑADIDO
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -69,6 +70,11 @@ export class TareaDetail implements OnInit {
   feedbackTemporal = signal<string | null>(null);
   isSavingCalificacion = signal(false);
 
+  // 🌟 AÑADIDO: Variables del Visor
+  previewUrl = signal<SafeResourceUrl | null>(null);
+  previewIsImage = signal<boolean>(false);
+  previewTitle = signal<string>('');
+
   dashboardEntregas = computed<DashboardEntrega[]>(() => {
     const entregasActuales = this.entregas();
     return this.todosLosAlumnos().map(alumno => {
@@ -88,6 +94,7 @@ export class TareaDetail implements OnInit {
   protected userService = inject(UserService);
   protected modalService = inject(NgbModal);
   protected cdr = inject(ChangeDetectorRef);
+  protected sanitizer = inject(DomSanitizer); // 🌟 AÑADIDO
   private readonly http = inject(HttpClient);
 
   constructor() {
@@ -258,6 +265,18 @@ export class TareaDetail implements OnInit {
       },
       error: () => alert('Error al descargar el archivo. Puede que haya sido eliminado del servidor.'),
     });
+  }
+
+  // 🌟 AÑADIDO: Función para abrir el modal del visor
+  abrirPreview(nombreArchivo: string, modalContent: any): void {
+    const urlRaw = this.applicationConfigService.getEndpointFor('api/entregas/download/' + nombreArchivo) + '?inline=true';
+    this.previewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(urlRaw));
+    this.previewTitle.set(nombreArchivo);
+
+    const esImagen = nombreArchivo.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/) != null;
+    this.previewIsImage.set(esImagen);
+
+    this.modalService.open(modalContent, { centered: true, size: 'xl' });
   }
 
   abrirModalCalificacion(item: DashboardEntrega, modalContent: any): void {
