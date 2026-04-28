@@ -267,18 +267,41 @@ export class TareaDetail implements OnInit {
     });
   }
 
-  // 🌟 AÑADIDO: Función para abrir el modal del visor
   abrirPreview(nombreArchivo: string, modalContent: any): void {
-    const urlRaw = this.applicationConfigService.getEndpointFor('api/entregas/download/' + nombreArchivo) + '?inline=true';
-    this.previewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(urlRaw));
-    this.previewTitle.set(nombreArchivo);
+    const url = this.applicationConfigService.getEndpointFor('api/entregas/download/' + nombreArchivo);
 
-    const esImagen = nombreArchivo.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/) != null;
-    this.previewIsImage.set(esImagen);
+    this.http
+      .get(url, {
+        responseType: 'blob',
+        params: { inline: 'true' },
+      })
+      .subscribe({
+        next: blob => {
+          // 🔥 LA MAGIA: Le decimos explícitamente al navegador qué tipo de archivo es
+          let mimeType = 'application/pdf'; // Por defecto asumimos PDF
+          const extension = nombreArchivo.split('.').pop()?.toLowerCase();
 
-    this.modalService.open(modalContent, { centered: true, size: 'xl' });
+          if (extension === 'jpg' || extension === 'jpeg') mimeType = 'image/jpeg';
+          else if (extension === 'png') mimeType = 'image/png';
+          else if (extension === 'gif') mimeType = 'image/gif';
+          else if (extension === 'webp') mimeType = 'image/webp';
+
+          // Re-empaquetamos el blob con su tipo correcto para que el iframe no lo lea como texto
+          const fileBlob = new Blob([blob], { type: mimeType });
+          const objectUrl = window.URL.createObjectURL(fileBlob);
+
+          this.previewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl));
+          this.previewTitle.set(nombreArchivo);
+
+          this.previewIsImage.set(mimeType.startsWith('image/'));
+
+          this.modalService.open(modalContent, { centered: true, size: 'xl' }).result.finally(() => {
+            window.URL.revokeObjectURL(objectUrl);
+          });
+        },
+        error: () => alert('Error al cargar la previsualización. Puede que el archivo ya no exista.'),
+      });
   }
-
   abrirModalCalificacion(item: DashboardEntrega, modalContent: any): void {
     const tareaActual = this.tarea();
 

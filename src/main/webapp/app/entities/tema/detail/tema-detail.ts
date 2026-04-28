@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { Component, effect, inject, input, signal, ElementRef, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HttpResponse } from '@angular/common/http';
+import { HttpResponse, HttpClient } from '@angular/common/http';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Alert } from 'app/shared/alert/alert';
@@ -53,6 +53,8 @@ export class TemaDetail {
   protected modalService = inject(NgbModal);
   protected applicationConfigService = inject(ApplicationConfigService); // 🌟 AÑADIDO
   protected sanitizer = inject(DomSanitizer); // 🌟 AÑADIDO
+
+  private readonly http = inject(HttpClient);
 
   constructor() {
     effect(() => {
@@ -138,19 +140,42 @@ export class TemaDetail {
     });
   }
 
-  // 🌟 AÑADIDO: Abrir Visor de Material
   abrirPreviewMaterial(material: IMaterial, modalContent: any): void {
     if (!material.id) return;
-    const urlRaw = this.applicationConfigService.getEndpointFor(`api/materials/download/${material.id}`) + '?inline=true';
-    this.previewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(urlRaw));
 
-    const tituloStr = material.titulo || '';
-    this.previewTitle.set(tituloStr);
-    this.previewIsImage.set(tituloStr.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/) != null);
+    const url = this.applicationConfigService.getEndpointFor(`api/materials/download/${material.id}`);
+    const tituloStr = material.titulo || 'documento';
 
-    this.modalService.open(modalContent, { centered: true, size: 'xl' });
+    this.http
+      .get(url, {
+        responseType: 'blob',
+        params: { inline: 'true' },
+      })
+      .subscribe({
+        // 🔥 LA SOLUCIÓN AL ERROR: Le decimos a TypeScript explícitamente que es de tipo "Blob"
+        next: (blob: Blob) => {
+          let mimeType = 'application/pdf';
+          const extension = tituloStr.split('.').pop()?.toLowerCase();
+
+          if (extension === 'jpg' || extension === 'jpeg') mimeType = 'image/jpeg';
+          else if (extension === 'png') mimeType = 'image/png';
+          else if (extension === 'gif') mimeType = 'image/gif';
+          else if (extension === 'webp') mimeType = 'image/webp';
+
+          const fileBlob = new Blob([blob], { type: mimeType });
+          const objectUrl = window.URL.createObjectURL(fileBlob);
+
+          this.previewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl));
+          this.previewTitle.set(tituloStr);
+          this.previewIsImage.set(mimeType.startsWith('image/'));
+
+          this.modalService.open(modalContent, { centered: true, size: 'xl' }).result.finally(() => {
+            window.URL.revokeObjectURL(objectUrl);
+          });
+        },
+        error: () => alert('Error al cargar la previsualización del material.'),
+      });
   }
-
   deleteMaterial(material: IMaterial): void {
     if (!material.id) return;
     const modalRef = this.modalService.open(ConfirmDeleteDialog, { centered: true, backdrop: 'static' });
