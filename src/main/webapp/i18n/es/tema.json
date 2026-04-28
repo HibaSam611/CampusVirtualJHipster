@@ -55,7 +55,9 @@
           "uploadError": "Hubo un error al subir el material. Por favor, inténtalo de nuevo.",
           "deleteMaterialConfirm": "¿Estás seguro de que deseas eliminar el material '{{titulo}}'?",
           "deleteMaterialError": "Error al intentar eliminar el material del servidor.",
-          "deleteTareaConfirm": "¿Estás seguro de que deseas eliminar la tarea '{{titulo}}' y todas sus entregas?"
+          "deleteMaterialWarning": "Esta acción no se puede deshacer.",
+          "deleteTareaConfirm": "¿Estás seguro de que deseas eliminar la tarea '{{titulo}}' y todas sus entregas?",
+          "deleteTareaWarning": "Esta acción no se puede deshacer."
         }
       }
     }

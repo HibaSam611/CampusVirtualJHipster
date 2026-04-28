@@ -123,10 +123,12 @@
               </label>
               <input
                 type="datetime-local"
-                class="form-control border-0 bg-transparent p-0 fw-semibold shadow-none"
+                class="form-control"
+                id="field_fechaLimite"
+                name="fechaLimite"
                 formControlName="fechaLimite"
+                [min]="fechaMinima"
               />
-              <small class="form-text text-muted mt-1 d-block">Opcional.</small>
             </div>
           </div>
         </div>

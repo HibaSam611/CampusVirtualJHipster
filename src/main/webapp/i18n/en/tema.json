@@ -54,6 +54,8 @@
           "uploadSuccess": "The material has been successfully uploaded and processed!",
           "uploadError": "There was an error uploading the material. Please try again.",
           "deleteMaterialConfirm": "Are you sure you want to delete the material '{{titulo}}'?",
+          "deleteMaterialWarning": "This action cannot be undone.",
+          "deleteTareaWarning": "This action cannot be undone.",
           "deleteMaterialError": "Error trying to delete the material from the server.",
           "deleteTareaConfirm": "Are you sure you want to delete the task '{{titulo}}' and all its submissions?"
         }

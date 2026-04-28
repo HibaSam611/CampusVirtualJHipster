@@ -24,6 +24,8 @@ import { ITarea } from '../tarea.model';
 import { TareaFormGroup, TareaFormService } from './tarea-form.service';
 import { QuillEditorComponent } from 'ngx-quill';
 
+import dayjs from 'dayjs/esm';
+
 @Component({
   selector: 'jhi-tarea-update',
   templateUrl: './tarea-update.html',
@@ -46,6 +48,8 @@ export class TareaUpdate implements OnInit {
   protected activeModal = inject(NgbActiveModal);
 
   editForm: TareaFormGroup = this.tareaFormService.createTareaFormGroup();
+
+  fechaMinima = dayjs().format('YYYY-MM-DDTHH:mm');
 
   compareTema = (o1: ITema | null, o2: ITema | null): boolean => this.temaService.compareTema(o1, o2);
 
