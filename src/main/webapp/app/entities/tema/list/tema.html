@@ -4,15 +4,15 @@
     <span jhiTranslate="campusVirtualMelitApp.tema.home.title">Temas</span>
 
     <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4" (click)="load()" [disabled]="isLoading()">
+        <fa-icon class="me-2" icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
         <span jhiTranslate="campusVirtualMelitApp.tema.home.refreshListLabel">Refrescar lista</span>
       </button>
 
       <button
         id="jh-create-entity"
         data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-tema"
+        class="btn btn-fill-primary rounded-pill fw-bold px-4"
         [routerLink]="['/tema/new']"
       >
         <fa-icon icon="plus" />
@@ -97,19 +97,24 @@
 
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                  <a [routerLink]="['/tema', tema.id, 'view']" class="btn btn-fill-info btn-sm rounded-pill" data-cy="entityDetailsButton">
                     <fa-icon icon="eye" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
                   </a>
 
-                  <a [routerLink]="['/tema', tema.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                  <a [routerLink]="['/tema', tema.id, 'edit']" class="btn btn-fill-primary btn-sm rounded-pill" data-cy="entityEditButton">
                     <fa-icon icon="pencil-alt" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
                   </a>
 
-                  <button type="submit" (click)="delete(tema)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  <button
+                    type="submit"
+                    (click)="delete(tema)"
+                    class="btn btn-delete-circle"
+                    data-cy="entityDeleteButton"
+                    [title]="'entity.action.delete' | translate"
+                  >
+                    <fa-icon icon="trash-alt" />
                   </button>
                 </div>
               </td>

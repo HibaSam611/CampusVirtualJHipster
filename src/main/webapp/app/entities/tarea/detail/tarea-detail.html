@@ -2,7 +2,7 @@
   <div class="tarea-detail-container">
     @if (tarea(); as tareaRef) {
       <nav aria-label="breadcrumb" class="mb-4 mt-2">
-        <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
+        <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light mb-0">
           <li class="breadcrumb-item">
             <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
               <fa-icon icon="home"></fa-icon> <span jhiTranslate="campusVirtualMelitApp.tema.detailView.breadcrumb.inicio">Inicio</span>
@@ -46,10 +46,7 @@
         </div>
 
         @if (isProfesorDelCurso) {
-          <a
-            [routerLink]="['/tarea', tareaRef.id, 'edit']"
-            class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm rounded-pill px-3"
-          >
+          <a [routerLink]="['/tarea', tareaRef.id, 'edit']" class="btn btn-fill-secondary btn-sm fw-semibold rounded-pill px-3">
             <fa-icon icon="pencil-alt" class="me-1"></fa-icon> <span jhiTranslate="entity.action.edit">Editar Tarea</span>
           </a>
         }
@@ -132,11 +129,8 @@
                     <fa-icon icon="pencil-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.edit">Modificar entrega</span>
                   </button>
 
-                  <button
-                    class="btn btn-outline-danger fw-bold rounded-pill shadow-sm px-4 py-2 mt-2 mt-md-0"
-                    (click)="borrarEntrega(miEntrega()!)"
-                  >
-                    <fa-icon icon="trash-alt" class="me-2"></fa-icon> <span jhiTranslate="entity.action.delete">Borrar entrega</span>
+                  <button class="btn btn-delete-circle" (click)="borrarEntrega(miEntrega()!)" [title]="'entity.action.delete' | translate">
+                    <fa-icon icon="trash-alt"></fa-icon>
                   </button>
                 }
               </div>
@@ -150,7 +144,7 @@
                 <h4 class="text-dark fw-bold mb-3" jhiTranslate="campusVirtualMelitApp.entrega.home.notFound">
                   Aún no has entregado esta tarea
                 </h4>
-                <button class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm fw-bold mt-2" (click)="toggleFormularioEntrega()">
+                <button class="btn btn-fill-primary btn-lg px-5 rounded-pill fw-bold mt-2" (click)="toggleFormularioEntrega()">
                   <fa-icon icon="plus" class="me-2"></fa-icon>
                   <span jhiTranslate="campusVirtualMelitApp.entrega.home.createLabel">Comenzar Entrega</span>
                 </button>
@@ -340,7 +334,7 @@
   <div class="modal-footer bg-light">
     <button
       type="button"
-      class="btn btn-outline-secondary fw-bold rounded-pill px-4"
+      class="btn btn-fill-light fw-bold rounded-pill px-4"
       (click)="modal.dismiss('Cancel click')"
       [disabled]="isSavingCalificacion()"
     >
@@ -348,7 +342,7 @@
     </button>
     <button
       type="button"
-      class="btn btn-primary fw-bold rounded-pill px-4"
+      class="btn btn-fill-primary fw-bold rounded-pill px-4"
       (click)="guardarCalificacion(modal)"
       [disabled]="isSavingCalificacion() || notaTemporal() === null"
     >

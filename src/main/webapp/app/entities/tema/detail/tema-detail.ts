@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
 import { Component, effect, inject, input, signal, ElementRef, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpResponse } from '@angular/common/http';
@@ -14,6 +15,8 @@ import { AccountService } from 'app/core/auth/account.service';
 import { CursoService } from 'app/entities/curso/service/curso.service';
 import { IMaterial } from 'app/entities/material/material.model';
 import { MaterialService } from 'app/entities/material/service/material.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmDeleteDialog } from 'app/shared/delete-confirm/confirm-delete-dialog';
 
 @Component({
   selector: 'jhi-tema-detail',
@@ -38,6 +41,7 @@ export class TemaDetail {
   protected cursoService = inject(CursoService);
   protected materialService = inject(MaterialService);
   protected translateService = inject(TranslateService);
+  protected modalService = inject(NgbModal);
 
   constructor() {
     effect(() => {
@@ -125,11 +129,18 @@ export class TemaDetail {
 
   deleteMaterial(material: IMaterial): void {
     if (!material.id) return;
-    const confirmMsg = this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteMaterialConfirm', {
-      titulo: material.titulo,
-    });
-
-    if (confirm(confirmMsg)) {
+    const modalRef = this.modalService.open(ConfirmDeleteDialog, { centered: true, backdrop: 'static' });
+    modalRef.componentInstance.title = this.translateService.instant('entity.delete.title');
+    modalRef.componentInstance.message = this.translateService.instant(
+      'campusVirtualMelitApp.tema.detailView.alerts.deleteMaterialConfirm',
+      {
+        titulo: material.titulo,
+      },
+    );
+    modalRef.componentInstance.warning = this.translateService.instant(
+      'campusVirtualMelitApp.tema.detailView.alerts.deleteMaterialWarning',
+    );
+    modalRef.closed.subscribe(() => {
       this.materialService.delete(material.id).subscribe({
         next: () => {
           const temaActual = this.tema();
@@ -141,15 +152,17 @@ export class TemaDetail {
           alert(this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteMaterialError'));
         },
       });
-    }
+    });
   }
 
   delete(tarea: ITarea): void {
-    const confirmMsg = this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteTareaConfirm', {
+    const modalRef = this.modalService.open(ConfirmDeleteDialog, { centered: true, backdrop: 'static' });
+    modalRef.componentInstance.title = this.translateService.instant('entity.delete.title');
+    modalRef.componentInstance.message = this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteTareaConfirm', {
       titulo: tarea.titulo,
     });
-
-    if (confirm(confirmMsg)) {
+    modalRef.componentInstance.warning = this.translateService.instant('campusVirtualMelitApp.tema.detailView.alerts.deleteTareaWarning');
+    modalRef.closed.subscribe(() => {
       this.tareaService.delete(tarea.id).subscribe({
         next: () => {
           const temaActual = this.tema();
@@ -158,7 +171,7 @@ export class TemaDetail {
           }
         },
       });
-    }
+    });
   }
 
   previousState(): void {

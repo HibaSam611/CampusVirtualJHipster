@@ -3,18 +3,18 @@
     <span jhiTranslate="campusVirtualMelitApp.tarea.home.title">Tareas</span>
 
     <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2" />
         <span jhiTranslate="campusVirtualMelitApp.tarea.home.refreshListLabel">Refrescar lista</span>
       </button>
 
       <button
         id="jh-create-entity"
         data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-tarea"
+        class="btn btn-fill-primary rounded-pill fw-bold px-4"
         [routerLink]="['/tarea/new']"
       >
-        <fa-icon icon="plus" />
+        <fa-icon icon="plus" class="me-2" />
         <span jhiTranslate="campusVirtualMelitApp.tarea.home.createLabel">Crear nuevo Tarea</span>
       </button>
     </div>
@@ -90,19 +90,32 @@
               </td>
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/tarea', tarea.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye" />
+                  <a
+                    [routerLink]="['/tarea', tarea.id, 'view']"
+                    class="btn btn-fill-info btn-sm rounded-pill"
+                    data-cy="entityDetailsButton"
+                  >
+                    <fa-icon icon="eye" class="me-1" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
                   </a>
 
-                  <a [routerLink]="['/tarea', tarea.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
+                  <a
+                    [routerLink]="['/tarea', tarea.id, 'edit']"
+                    class="btn btn-fill-primary btn-sm rounded-pill"
+                    data-cy="entityEditButton"
+                  >
+                    <fa-icon icon="pencil-alt" class="me-1" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
                   </a>
 
-                  <button type="submit" (click)="delete(tarea)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  <button
+                    type="submit"
+                    (click)="delete(tarea)"
+                    class="btn btn-delete-circle"
+                    data-cy="entityDeleteButton"
+                    [title]="'entity.action.delete' | translate"
+                  >
+                    <fa-icon icon="trash-alt" />
                   </button>
                 </div>
               </td>

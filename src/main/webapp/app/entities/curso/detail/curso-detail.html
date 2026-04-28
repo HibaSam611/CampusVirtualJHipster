@@ -2,7 +2,7 @@
   <div class="curso-detail-container">
     @if (curso(); as cursoRef) {
       <nav aria-label="breadcrumb" class="mb-4 mt-2">
-        <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
+        <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light mb-0">
           <li class="breadcrumb-item">
             <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
               <fa-icon icon="home"></fa-icon> <span jhiTranslate="curso.misCursos.breadcrumbInicio">Inicio</span>
@@ -188,7 +188,7 @@
                   <div class="d-flex align-items-center gap-3">
                     @if (isProfesorOrAdmin && tema.id !== undefined) {
                       <button
-                        class="btn btn-sm btn-outline-danger border-0 rounded-circle shadow-none"
+                        class="btn btn-delete-circle"
                         (click)="$event.stopPropagation(); borrarTema(tema.id)"
                         [title]="'entity.action.delete' | translate"
                       >
@@ -286,7 +286,7 @@
                         <div class="d-flex align-items-center gap-3">
                           @if (isProfesorOrAdmin && hilo.id !== undefined) {
                             <button
-                              class="btn btn-sm btn-outline-danger border-0 rounded-circle shadow-none"
+                              class="btn btn-delete-circle"
                               (click)="$event.stopPropagation(); borrarForo(hilo.id)"
                               [title]="'curso.detail.foro.deleteTitle' | translate"
                             >
@@ -361,7 +361,7 @@
 
                           @if (isProfesorOrAdmin && anuncio.id !== undefined) {
                             <button
-                              class="btn btn-sm btn-outline-danger border-0 rounded-circle"
+                              class="btn btn-delete-circle"
                               (click)="borrarAnuncio(anuncio.id)"
                               [title]="'curso.detail.anuncios.delete' | translate"
                             >
@@ -393,7 +393,7 @@
           <p class="text-muted fs-5 mb-4" jhiTranslate="curso.modal.privateaccess.subtitle">
             Aún no estás matriculado en este curso. Para ver el temario y participar en el foro, debes realizar la matriculación primero.
           </p>
-          <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" (click)="irAMatriculacion()">
+          <button class="btn btn-fill-primary rounded-pill px-4 fw-bold" (click)="irAMatriculacion()">
             <fa-icon icon="search" class="me-2"></fa-icon><span jhiTranslate="curso.modal.privateaccess.button">Ver Otros Cursos</span>
           </button>
         </div>

@@ -41,11 +41,11 @@
           </dd>
         </dl>
 
-        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <button type="submit" (click)="previousState()" class="btn btn-fill-secondary rounded-pill" data-cy="entityDetailsBackButton">
           <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
         </button>
 
-        <button type="button" [routerLink]="['/mensaje', mensajeRef.id, 'edit']" class="btn btn-primary">
+        <button type="button" [routerLink]="['/mensaje', mensajeRef.id, 'edit']" class="btn btn-fill-primary rounded-pill">
           <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
         </button>
       </div>

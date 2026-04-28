@@ -3,7 +3,7 @@
     <span jhiTranslate="campusVirtualMelitApp.adminAuthority.home.title">Authorities</span>
 
     <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
         <span jhiTranslate="campusVirtualMelitApp.adminAuthority.home.refreshListLabel">Refrescar lista</span>
       </button>
@@ -11,7 +11,7 @@
       <button
         id="jh-create-entity"
         data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-authority"
+        class="btn btn-fill-primary rounded-pill fw-bold px-4"
         [routerLink]="['/authority/new']"
       >
         <fa-icon icon="plus" />
@@ -51,14 +51,23 @@
               </td>
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/authority', authority.name, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                  <a
+                    [routerLink]="['/authority', authority.name, 'view']"
+                    class="btn btn-fill-info btn-sm rounded-pill"
+                    data-cy="entityDetailsButton"
+                  >
                     <fa-icon icon="eye" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
                   </a>
 
-                  <button type="submit" (click)="delete(authority)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  <button
+                    type="submit"
+                    (click)="delete(authority)"
+                    class="btn btn-delete-circle"
+                    data-cy="entityDeleteButton"
+                    [title]="'entity.action.delete' | translate"
+                  >
+                    <fa-icon icon="trash-alt" />
                   </button>
                 </div>
               </td>

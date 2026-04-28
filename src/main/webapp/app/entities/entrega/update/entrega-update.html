@@ -38,7 +38,7 @@
   <div class="d-flex justify-content-end gap-3 mt-4">
     <button
       type="button"
-      class="btn btn-outline-secondary btn-lg px-4 rounded-pill"
+      class="btn btn-fill-light btn-lg px-4 rounded-pill"
       (click)="cancelarUpload()"
       [disabled]="isSaving() || isUploading()"
     >
@@ -48,7 +48,7 @@
     <button
       type="submit"
       [disabled]="!editForm.get('rutaArchivo')?.value || isSaving() || isUploading()"
-      class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm"
+      class="btn btn-fill-primary btn-lg px-5 rounded-pill"
     >
       <fa-icon icon="check"></fa-icon>&nbsp;<span jhiTranslate="campusVirtualMelitApp.entrega.update.submit">Entregar Tarea</span>
     </button>

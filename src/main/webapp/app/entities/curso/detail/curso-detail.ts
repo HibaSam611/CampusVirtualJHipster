@@ -38,6 +38,7 @@ import { ChatService } from 'app/entities/chat/service/chat.service';
 import { IChat } from 'app/entities/chat/chat.model';
 
 import { CursoUpdate } from '../update/curso-update';
+import { ConfirmDeleteDialog } from 'app/shared/delete-confirm/confirm-delete-dialog';
 
 @Component({
   selector: 'jhi-curso-detail',
@@ -152,12 +153,15 @@ export class CursoDetail {
     localStorage.setItem(key, JSON.stringify(recents));
   }
   borrarTema(id: number): void {
-    if (confirm('¿Estás seguro de que deseas eliminar este tema?')) {
+    const modalRef = this.modalService.open(ConfirmDeleteDialog, { centered: true, backdrop: 'static' });
+    modalRef.componentInstance.title = this.translateService.instant('entity.delete.title');
+    modalRef.componentInstance.message = '¿Estás seguro de que deseas eliminar este tema?';
+    modalRef.componentInstance.warning = this.translateService.instant('curso.detail.deleteWarning.tema');
+    modalRef.closed.subscribe(() => {
       this.temaService.delete(id).subscribe(() => {
-        // Actualizamos el signal de temas para que desaparezca de la lista sin recargar
         this.temas.update(temasActuales => temasActuales.filter(t => t.id !== id));
       });
-    }
+    });
   }
 
   openNuevoChatModal(isAviso = false): void {
@@ -196,8 +200,11 @@ export class CursoDetail {
   }
 
   borrarForo(id: number): void {
-    const confirmMessage = this.translateService.instant('curso.detail.foro.deleteConfirm');
-    if (confirm(confirmMessage)) {
+    const modalRef = this.modalService.open(ConfirmDeleteDialog, { centered: true, backdrop: 'static' });
+    modalRef.componentInstance.title = this.translateService.instant('curso.detail.foro.deleteTitle');
+    modalRef.componentInstance.message = this.translateService.instant('curso.detail.foro.deleteConfirm');
+    modalRef.componentInstance.warning = this.translateService.instant('curso.detail.foro.deleteWarning');
+    modalRef.closed.subscribe(() => {
       this.chatService.delete(id).subscribe({
         next: () => {
           const currentCurso = this.curso();
@@ -210,12 +217,15 @@ export class CursoDetail {
           alert(errorMessage);
         },
       });
-    }
+    });
   }
 
   borrarAnuncio(id: number): void {
-    const confirmMessage = this.translateService.instant('curso.detail.anuncios.deleteConfirm');
-    if (confirm(confirmMessage)) {
+    const modalRef = this.modalService.open(ConfirmDeleteDialog, { centered: true, backdrop: 'static' });
+    modalRef.componentInstance.title = this.translateService.instant('curso.detail.anuncios.delete');
+    modalRef.componentInstance.message = this.translateService.instant('curso.detail.anuncios.deleteConfirm');
+    modalRef.componentInstance.warning = this.translateService.instant('curso.detail.anuncios.deleteWarning');
+    modalRef.closed.subscribe(() => {
       this.chatService.delete(id).subscribe({
         next: () => {
           const currentCurso = this.curso();
@@ -228,7 +238,7 @@ export class CursoDetail {
           alert(errorMessage);
         },
       });
-    }
+    });
   }
 
   irAMatriculacion(): void {
@@ -255,9 +265,13 @@ export class CursoDetail {
     const currentCurso = this.curso();
     if (!currentCurso?.id || !alumnoToRemove.id) return;
 
-    const confirmMessage = this.translateService.instant('curso.detail.alumnosModal.expulsarConfirm', { username: alumnoToRemove.login });
-
-    if (confirm(confirmMessage)) {
+    const modalRef = this.modalService.open(ConfirmDeleteDialog, { centered: true, backdrop: 'static' });
+    modalRef.componentInstance.title = this.translateService.instant('curso.detail.alumnosModal.expulsarTitle');
+    modalRef.componentInstance.message = this.translateService.instant('curso.detail.alumnosModal.expulsarConfirm', {
+      username: alumnoToRemove.login,
+    });
+    modalRef.componentInstance.warning = this.translateService.instant('curso.detail.alumnosModal.expulsarWarning');
+    modalRef.closed.subscribe(() => {
       this.cursoService.expulsarAlumno(currentCurso.id, alumnoToRemove.id).subscribe({
         next() {
           globalThis.location.reload();
@@ -267,6 +281,6 @@ export class CursoDetail {
           alert(errorMessage);
         },
       });
-    }
+    });
   }
 }

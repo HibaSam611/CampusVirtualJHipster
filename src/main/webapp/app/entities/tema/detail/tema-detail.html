@@ -1,7 +1,7 @@
 <div class="tema-detail-container">
   @if (tema(); as temaRef) {
     <nav aria-label="breadcrumb" class="mb-4 mt-2">
-      <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light">
+      <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light mb-0">
         <li class="breadcrumb-item">
           <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
             <fa-icon icon="home"></fa-icon> <span jhiTranslate="campusVirtualMelitApp.tema.detailView.breadcrumb.inicio">Inicio</span>
@@ -148,7 +148,7 @@
               @if (isProfesorOrAdmin()) {
                 <button
                   (click)="deleteMaterial(material)"
-                  class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm transition-all"
+                  class="btn btn-delete-circle"
                   [title]="'campusVirtualMelitApp.tema.detailView.material.deleteTitle' | translate"
                 >
                   <fa-icon icon="trash-alt"></fa-icon>
@@ -225,7 +225,7 @@
                   <div class="position-absolute top-0 end-0 m-2" style="z-index: 2">
                     <button
                       (click)="delete(tarea); $event.stopPropagation()"
-                      class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm transition-all"
+                      class="btn btn-delete-circle"
                       [title]="'campusVirtualMelitApp.tema.detailView.tarea.deleteTitle' | translate"
                       style="width: 32px; height: 32px"
                     >

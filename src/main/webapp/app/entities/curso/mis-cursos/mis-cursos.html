@@ -1,13 +1,13 @@
 <div class="catalogo-container">
-  <nav aria-label="breadcrumb" class="mb-2 mt-3">
-    <ol class="breadcrumb mb-0 bg-transparent px-0">
+  <nav aria-label="breadcrumb" class="mb-4 mt-2">
+    <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light mb-0">
       <li class="breadcrumb-item">
-        <a routerLink="/" class="text-decoration-none text-muted opacity-75">
+        <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
           <fa-icon icon="home" class="me-1"></fa-icon>
           <span jhiTranslate="curso.misCursos.breadcrumbInicio">Inicio</span>
         </a>
       </li>
-      <li class="breadcrumb-item active fw-medium text-primary" aria-current="page">
+      <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">
         <span jhiTranslate="curso.misCursos.breadcrumbMisCursos">Mis Cursos</span>
       </li>
     </ol>
@@ -23,7 +23,7 @@
     </div>
 
     <div class="action-group d-flex gap-2">
-      <button class="btn btn-outline-secondary rounded-pill fw-bold px-4 transition-all" (click)="load()">
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4 transition-all" (click)="load()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon>
         <span jhiTranslate="curso.home.refreshListLabel">Refrescar</span>
       </button>
@@ -102,9 +102,8 @@
 
             @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
               <div class="curso-card-footer d-flex justify-content-end border-top-0 pt-0 pb-3 px-3">
-                <button (click)="delete(curso)" class="btn btn-fill-danger rounded-pill px-3 py-1" style="font-size: 0.85rem">
-                  <fa-icon icon="times" class="me-1"></fa-icon>
-                  <span jhiTranslate="entity.action.delete">Eliminar</span>
+                <button (click)="delete(curso)" class="btn btn-delete-circle" [title]="'entity.action.delete' | translate">
+                  <fa-icon icon="trash-alt"></fa-icon>
                 </button>
               </div>
             }

@@ -334,6 +334,221 @@ angular-cli removes postcss-rtl processed inline css, processed rules must be ad
     }
   }
 }
+/* ==========================================================================
+🔘 SISTEMA GLOBAL DE BOTONES btn-fill — outline vacío → relleno al hover
+========================================================================== */
+.btn {
+  transition: all 0.3s ease-in-out !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid !important;
+  border-width: 1px !important;
+}
+
+.btn-fill-primary {
+  background-color: transparent !important;
+  color: #0d6efd !important;
+  border-color: #0d6efd !important;
+  &:hover:not(:disabled) {
+    background-color: #0d6efd !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+.btn-fill-success {
+  background-color: transparent !important;
+  color: #198754 !important;
+  border-color: #198754 !important;
+  &:hover:not(:disabled) {
+    background-color: #198754 !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.2);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+.btn-fill-danger {
+  background-color: transparent !important;
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  &:hover:not(:disabled) {
+    background-color: #dc3545 !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.2);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+.btn-fill-light {
+  background-color: transparent !important;
+  color: #6c757d !important;
+  border-color: #6c757d !important;
+  &:hover:not(:disabled) {
+    background-color: #6c757d !important;
+    color: white !important;
+    transform: translateY(-2px);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+.btn-fill-info {
+  background-color: transparent !important;
+  color: #0dcaf0 !important;
+  border-color: #0dcaf0 !important;
+  &:hover:not(:disabled) {
+    background-color: #0dcaf0 !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(13, 202, 240, 0.2);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+.btn-fill-warning {
+  background-color: transparent !important;
+  color: #ffc107 !important;
+  border-color: #ffc107 !important;
+  &:hover:not(:disabled) {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(255, 193, 7, 0.2);
+    * {
+      color: #212529 !important;
+    }
+  }
+}
+
+.btn-fill-secondary {
+  background-color: transparent !important;
+  color: #6c757d !important;
+  border-color: #adb5bd !important;
+  &:hover:not(:disabled) {
+    background-color: #6c757d !important;
+    color: white !important;
+    transform: translateY(-2px);
+    * {
+      color: white !important;
+    }
+  }
+}
+
+/* ==========================================================================
+🗑️ BOTÓN CIRCULAR DE BORRAR — unificado en toda la app
+========================================================================== */
+.btn-delete-circle {
+  width: 38px;
+  height: 38px;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  background-color: transparent !important;
+  color: #dc3545 !important;
+  border: 1px solid #dc3545 !important;
+  transition: all 0.3s ease-in-out !important;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    background-color: #dc3545 !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
+    * {
+      color: white !important;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+/* ==========================================================================
+🔍 BUSCADOR UNIFICADO — cápsula con icono
+========================================================================== */
+.search-capsule-container {
+  border-radius: 50px;
+  height: 48px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  &:focus-within {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+    border-color: #0d6efd !important;
+  }
+
+  .form-control,
+  input {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    height: 100% !important;
+    font-size: 0.95rem;
+
+    &::placeholder {
+      color: #6c757d;
+      opacity: 0.8;
+    }
+  }
+}
+
+/* Limpieza del componente jhi-topbar cuando se embebe como buscador */
+.buscador-integrado {
+  .topbar-container,
+  .search-wrapper {
+    height: 100%;
+  }
+
+  .input-group {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    margin-bottom: 0 !important;
+    height: 100% !important;
+  }
+
+  .form-control,
+  input {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    margin-bottom: 0 !important;
+    height: 100% !important;
+    padding-left: 10px !important;
+    font-size: 0.95rem;
+
+    &::placeholder {
+      color: #6c757d;
+      opacity: 0.8;
+    }
+  }
+
+  /* Ocultar el icono y elementos extra del topbar para que no se dupliquen */
+  .input-group-text,
+  .search-wrapper > .input-group > span.input-group-text {
+    display: none !important;
+  }
+}
+
 /* jhipster-needle-scss-add-main JHipster will add new css style */
 
 /* ==========================================================================
@@ -1200,6 +1415,38 @@ html.melit-dark {
     opacity: 0.6;
   }
 
+  // ── BOTÓN CIRCULAR DE BORRAR ─────────────────────────────────────
+  .btn-delete-circle {
+    color: #ff8a95 !important;
+    border-color: rgba(220, 53, 69, 0.5) !important;
+    background-color: transparent !important;
+    &:hover:not(:disabled) {
+      background-color: rgba(220, 53, 69, 0.85) !important;
+      color: white !important;
+      border-color: #dc3545 !important;
+    }
+  }
+
+  // ── BUSCADOR CÁPSULA UNIFICADO ───────────────────────────────────
+  .search-capsule-container {
+    background-color: var(--melit-bg-elev-2) !important;
+    border-color: var(--melit-border) !important;
+    box-shadow: none !important;
+
+    &:focus-within {
+      border-color: #4c8dff !important;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25) !important;
+    }
+
+    .form-control,
+    input {
+      color: var(--melit-text) !important;
+      &::placeholder {
+        color: var(--melit-text-muted) !important;
+      }
+    }
+  }
+
   // ── tooltips / popovers ─────────────────────────────────────────────
   .tooltip-inner {
     background-color: var(--melit-bg-elev-3) !important;
@@ -1329,6 +1576,50 @@ html.melit-dark {
           -webkit-text-fill-color: #1a2655 !important;
         }
       }
+    }
+  }
+}
+.pagination {
+  gap: 0.35rem; // Separación entre los botones
+  margin-bottom: 0;
+
+  .page-item {
+    .page-link {
+      border: none;
+      border-radius: 8px; // Esquinas redondeadas (estilo rounded-3)
+      color: #6c757d; // Color gris texto secundario
+      font-weight: 500;
+      padding: 0.5rem 0.85rem;
+      background-color: transparent;
+      transition: all 0.2s ease-in-out;
+
+      // Efecto al pasar el ratón
+      &:hover {
+        background-color: #f8f9fa;
+        color: #212529;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); // Sombra suave (shadow-sm)
+      }
+
+      // Quitar el reborde azul por defecto al hacer clic
+      &:focus {
+        box-shadow: none;
+        outline: none;
+      }
+    }
+
+    // Estilo del botón de la página actual
+    &.active .page-link {
+      background-color: var(--bs-primary, #0d6efd); // Usa el color principal de tu app
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 0.25rem 0.5rem rgba(13, 110, 253, 0.25); // Sombra que resalta la página actual
+    }
+
+    // Estilo para los botones deshabilitados (ej: "Anterior" en la página 1)
+    &.disabled .page-link {
+      color: #adb5bd;
+      background-color: transparent;
+      opacity: 0.6;
     }
   }
 }

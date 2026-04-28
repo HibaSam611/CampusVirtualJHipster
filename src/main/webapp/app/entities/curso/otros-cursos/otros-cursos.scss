@@ -1,68 +1,31 @@
-// ===== SISTEMA GLOBAL DE BOTONES btn-fill =====
-.btn {
-  transition: all 0.3s ease-in-out !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-style: solid !important;
-  border-width: 1px !important;
-}
+// ===== Botones y buscador: estilos globales en global.scss =====
 
-.btn-fill-primary {
-  background-color: transparent !important;
-  color: #0d6efd !important;
-  border-color: #0d6efd !important;
-  &:hover {
-    background-color: #0d6efd !important;
-    color: white !important;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
-    * {
-      color: white !important;
+/* Limpieza del componente jhi-topbar embebido (requiere ::ng-deep por encapsulación Angular) */
+.buscador-integrado {
+  ::ng-deep {
+    .input-group,
+    .form-control,
+    input {
+      border: none !important;
+      box-shadow: none !important;
+      background-color: transparent !important;
+      margin-bottom: 0 !important;
+      height: 100% !important;
     }
-  }
-}
 
-.btn-fill-success {
-  background-color: transparent !important;
-  color: #198754 !important;
-  border-color: #198754 !important;
-  &:hover {
-    background-color: #198754 !important;
-    color: white !important;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.2);
-    * {
-      color: white !important;
+    fa-icon:not(.text-primary),
+    .btn,
+    .input-group-text {
+      display: none !important;
     }
-  }
-}
 
-.btn-fill-danger {
-  background-color: transparent !important;
-  color: #dc3545 !important;
-  border-color: #dc3545 !important;
-  &:hover {
-    background-color: #dc3545 !important;
-    color: white !important;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.2);
-    * {
-      color: white !important;
-    }
-  }
-}
-
-.btn-fill-light {
-  background-color: transparent !important;
-  color: #6c757d !important;
-  border-color: #6c757d !important;
-  &:hover {
-    background-color: #6c757d !important;
-    color: white !important;
-    transform: translateY(-2px);
-    * {
-      color: white !important;
+    input {
+      padding-left: 10px !important;
+      font-size: 0.95rem;
+      &::placeholder {
+        color: #6c757d;
+        opacity: 0.8;
+      }
     }
   }
 }
@@ -547,44 +510,6 @@
 .curso-badge-privado {
   background: rgba(33, 37, 41, 0.85);
   color: white;
-}
-/* Cápsula de búsqueda */
-.search-capsule-container {
-  border-radius: 50px;
-  height: 48px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-
-  &:focus-within {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: #dee2e6;
-  }
-}
-
-/* Limpieza del Topbar interno */
-.buscador-integrado {
-  ::ng-deep {
-    .input-group,
-    .form-control,
-    input {
-      border: none !important;
-      box-shadow: none !important;
-      background-color: transparent !important;
-      margin-bottom: 0 !important;
-      height: 100% !important;
-    }
-
-    /* Ocultar elementos extra del Topbar para que no se dupliquen */
-    .input-group-text,
-    fa-icon:not(.text-primary) {
-      display: none !important;
-    }
-
-    input {
-      padding-left: 10px !important;
-      font-size: 0.95rem;
-    }
-  }
 }
 
 // ===== RESPONSIVE =====

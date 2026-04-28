@@ -1,13 +1,13 @@
 <div class="catalogo-container container py-4">
-  <nav aria-label="breadcrumb" class="mb-2 mt-3">
-    <ol class="breadcrumb mb-0 bg-transparent px-0">
+  <nav aria-label="breadcrumb" class="mb-4 mt-2">
+    <ol class="breadcrumb bg-white p-3 rounded-3 shadow-sm border border-light mb-0">
       <li class="breadcrumb-item">
-        <a routerLink="/" class="text-decoration-none text-muted opacity-75">
+        <a routerLink="/" class="text-decoration-none text-primary fw-semibold">
           <fa-icon icon="home" class="me-1"></fa-icon>
           <span jhiTranslate="curso.misCursos.breadcrumbInicio">Inicio</span>
         </a>
       </li>
-      <li class="breadcrumb-item active fw-medium text-primary" aria-current="page">
+      <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">
         <span jhiTranslate="campusVirtualMelitApp.chat.home.title">Mensajería Privada</span>
       </li>
     </ol>
@@ -25,7 +25,7 @@
     </div>
 
     <div class="action-group d-flex gap-2">
-      <button class="btn btn-outline-secondary rounded-pill fw-bold px-4 transition-all" (click)="load()" [disabled]="isLoading()">
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4 transition-all" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2"></fa-icon>
         <span jhiTranslate="campusVirtualMelitApp.chat.home.refreshListLabel">Refrescar</span>
       </button>
@@ -137,8 +137,7 @@
 
               <button
                 (click)="$event.stopPropagation(); delete(chat)"
-                class="btn btn-light text-danger rounded-circle p-2 border-0 shadow-sm transition-all"
-                style="width: 40px; height: 40px"
+                class="btn btn-delete-circle"
                 [title]="'entity.action.delete' | translate"
               >
                 <fa-icon icon="trash-alt"></fa-icon>

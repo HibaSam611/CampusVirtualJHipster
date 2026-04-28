@@ -8,26 +8,28 @@
     </div>
 
     <div class="header-actions">
-      <button class="btn btn-outline-secondary btn-glass me-3" (click)="loadAll()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span class="d-none d-sm-inline ms-2" jhiTranslate="userManagement.home.refreshListLabel">Actualizar</span>
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4 me-3" (click)="loadAll()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2" />
+        <span class="d-none d-sm-inline" jhiTranslate="userManagement.home.refreshListLabel">Actualizar</span>
       </button>
-      <button (click)="openUpdateModal()" class="btn btn-primary rounded-pill fw-bold px-4 py-2 border-0">
+      <button (click)="openUpdateModal()" class="btn btn-fill-primary rounded-pill fw-bold px-4 py-2">
         <fa-icon icon="user-plus" class="me-2"></fa-icon><span jhiTranslate="home.dashboard.admin.newUser">Nuevo Usuario</span>
       </button>
     </div>
   </div>
 
-  <div class="table-search-bar">
-    <div class="search-wrapper">
-      <fa-icon icon="search" class="search-icon" />
-      <input
-        type="text"
-        class="form-control search-input"
-        [placeholder]="'userManagement.home.search' | translate"
-        [(ngModel)]="searchTerm"
-        (input)="filterUsers()"
-      />
+  <div class="row mb-4 mt-3">
+    <div class="col-md-6 col-lg-5">
+      <div class="search-capsule-container shadow-sm border border-light bg-white d-flex align-items-center">
+        <fa-icon icon="search" class="text-primary ps-4"></fa-icon>
+        <input
+          type="text"
+          class="form-control border-0 bg-transparent shadow-none py-2 ps-2"
+          [placeholder]="'userManagement.home.search' | translate"
+          [(ngModel)]="searchTerm"
+          (input)="filterUsers()"
+        />
+      </div>
     </div>
   </div>
 
@@ -143,7 +145,7 @@
                     <button
                       type="button"
                       (click)="deleteUser(userManagement)"
-                      class="btn-action delete"
+                      class="btn btn-delete-circle"
                       [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
                       ngbTooltip="'entity.action.delete' | translate"
                     >

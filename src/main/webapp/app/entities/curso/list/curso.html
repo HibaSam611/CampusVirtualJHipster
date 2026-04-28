@@ -9,13 +9,13 @@
       <p class="catalogo-subtitle">Explora todos los cursos disponibles</p>
     </div>
     <div class="catalogo-actions">
-      <button class="btn-refrescar" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" class="me-2" />
         Refrescar
       </button>
       @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-        <button class="btn-crear" [routerLink]="['/cursos/new']">
-          <fa-icon icon="plus" />
+        <button class="btn btn-fill-primary rounded-pill fw-bold px-4" [routerLink]="['/cursos/new']">
+          <fa-icon icon="plus" class="me-2" />
           Crear Curso
         </button>
       }
@@ -63,10 +63,14 @@
 
             <!-- BOTONES -->
             <div class="curso-card-footer">
-              <a [routerLink]="['/cursos', curso.id, 'view']" class="btn-ver"> <fa-icon icon="eye" /> Ver </a>
+              <a [routerLink]="['/cursos', curso.id, 'view']" class="btn btn-fill-info btn-sm rounded-pill">
+                <fa-icon icon="eye" class="me-1" /> Ver
+              </a>
               @if (hasAnyAuthority(['ROLE_PROFESOR', 'ROLE_ADMIN'])) {
-                <a [routerLink]="['/cursos', curso.id, 'edit']" class="btn-editar"> <fa-icon icon="pencil-alt" /> Editar </a>
-                <button (click)="delete(curso)" class="btn-eliminar"><fa-icon icon="times" /> Eliminar</button>
+                <a [routerLink]="['/cursos', curso.id, 'edit']" class="btn btn-fill-primary btn-sm rounded-pill">
+                  <fa-icon icon="pencil-alt" class="me-1" /> Editar
+                </a>
+                <button (click)="delete(curso)" class="btn btn-delete-circle" title="Eliminar"><fa-icon icon="trash-alt" /></button>
               }
             </div>
           </div>
@@ -122,42 +126,6 @@
   .catalogo-actions {
     display: flex;
     gap: 0.75rem;
-  }
-
-  .btn-refrescar {
-    padding: 0.5rem 1rem;
-    border: 2px solid #6c757d;
-    border-radius: 8px;
-    background: white;
-    color: #6c757d;
-    cursor: pointer;
-    font-weight: 500;
-    transition: all 0.2s;
-  }
-
-  .btn-refrescar:hover {
-    background: #6c757d;
-    color: white;
-  }
-
-  .btn-crear {
-    padding: 0.5rem 1.25rem;
-    border: none;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #1a73e8, #0d47a1);
-    color: white;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.2s;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .btn-crear:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.4);
   }
 
   .sin-cursos {
@@ -294,51 +262,6 @@
     display: flex;
     gap: 0.5rem;
     justify-content: flex-end;
-  }
-
-  .btn-ver,
-  .btn-editar,
-  .btn-eliminar {
-    padding: 0.4rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-
-  .btn-ver {
-    background: #17a2b8;
-    color: white;
-  }
-
-  .btn-ver:hover {
-    background: #138496;
-    color: white;
-  }
-
-  .btn-editar {
-    background: #1a73e8;
-    color: white;
-  }
-
-  .btn-editar:hover {
-    background: #0d47a1;
-    color: white;
-  }
-
-  .btn-eliminar {
-    background: #dc3545;
-    color: white;
-  }
-
-  .btn-eliminar:hover {
-    background: #c82333;
   }
 
   .paginacion {

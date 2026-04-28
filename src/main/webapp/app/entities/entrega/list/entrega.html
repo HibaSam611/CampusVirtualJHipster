@@ -3,15 +3,15 @@
     <span jhiTranslate="campusVirtualMelitApp.entrega.home.title">Entregas</span>
 
     <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+      <button class="btn btn-fill-secondary rounded-pill fw-bold px-4" (click)="load()" [disabled]="isLoading()">
+        <fa-icon class="me-2" icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
         <span jhiTranslate="campusVirtualMelitApp.entrega.home.refreshListLabel">Refrescar lista</span>
       </button>
 
       <button
         id="jh-create-entity"
         data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-entrega"
+        class="btn btn-fill-primary rounded-pill fw-bold px-4"
         [routerLink]="['/entrega/new']"
       >
         <fa-icon icon="plus" />
@@ -108,10 +108,7 @@
 
               <td>
                 @if (entrega.rutaArchivo) {
-                  <button
-                    (click)="descargarArchivo(entrega.rutaArchivo)"
-                    class="btn btn-sm btn-outline-primary fw-bold rounded-pill shadow-sm"
-                  >
+                  <button (click)="descargarArchivo(entrega.rutaArchivo)" class="btn btn-fill-primary btn-sm rounded-pill fw-bold">
                     <fa-icon icon="file-download" class="me-1"></fa-icon>
                     <span jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Descargar</span>
                   </button>
@@ -161,7 +158,7 @@
                 <div class="btn-group">
                   <a
                     [routerLink]="['/entrega', entrega.id, 'edit']"
-                    class="btn btn-outline-primary btn-sm"
+                    class="btn btn-fill-primary btn-sm rounded-pill"
                     [title]="'entity.action.edit' | translate"
                   >
                     <fa-icon icon="check-double" />
@@ -171,7 +168,7 @@
                   <button
                     type="submit"
                     (click)="delete(entrega)"
-                    class="btn btn-outline-danger btn-sm"
+                    class="btn btn-delete-circle"
                     [title]="'entity.action.delete' | translate"
                   >
                     <fa-icon icon="trash-alt" />

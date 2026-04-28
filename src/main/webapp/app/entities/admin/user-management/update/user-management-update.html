@@ -1,3 +1,4 @@
+<!-- eslint-disable @angular-eslint/template/label-has-associated-control -->
 <div class="modal-body p-0">
   <div class="admin-container m-0 w-100" style="min-height: auto; border-radius: 20px; background: white">
     <div class="p-4">
@@ -201,7 +202,7 @@
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3">
           <button
             type="button"
-            class="btn btn-outline-secondary shadow-none px-4"
+            class="btn btn-fill-secondary rounded-pill px-4"
             (click)="cancel()"
             style="border-radius: 12px; font-weight: 600"
           >
@@ -210,7 +211,7 @@
           <button
             type="submit"
             [disabled]="editForm.invalid || isSaving()"
-            class="btn btn-primary shadow-none px-4"
+            class="btn btn-fill-primary rounded-pill px-4"
             style="border-radius: 12px; font-weight: 600"
           >
             <fa-icon icon="save" class="me-2"></fa-icon>
