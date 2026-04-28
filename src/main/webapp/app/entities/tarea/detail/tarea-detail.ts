@@ -28,6 +28,7 @@ import dayjs from 'dayjs/esm';
 import { filter } from 'rxjs/operators';
 import { ITEM_DELETED_EVENT } from 'app/config/navigation.constants';
 import { EntregaDeleteDialog } from '../../entrega/delete/entrega-delete-dialog';
+import { TareaUpdate } from '../update/tarea-update';
 
 interface DashboardEntrega {
   alumno: IUser;
@@ -86,7 +87,7 @@ export class TareaDetail implements OnInit {
   protected applicationConfigService = inject(ApplicationConfigService);
   protected userService = inject(UserService);
   protected modalService = inject(NgbModal);
-  protected cdr = inject(ChangeDetectorRef); // 🔥 PARCHE: Inyectamos el detector de cambios
+  protected cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
 
   constructor() {
@@ -105,13 +106,12 @@ export class TareaDetail implements OnInit {
               this.cargarDatosProfesor(tareaActual.id);
             } else if (isProfe) {
               this.isProfesorOrAdmin = true;
-              // Aún no sabemos si es el dueño, lo sabremos cuando cargue el curso en ngOnInit
             } else {
               this.isProfesorOrAdmin = false;
               this.isProfesorDelCurso = false;
               this.cargarMiEntrega(tareaActual.id, account.login);
             }
-            this.cdr.detectChanges(); // 🔥 Forzamos el repintado de las variables booleanas
+            this.cdr.detectChanges();
           }
         });
       }
@@ -140,7 +140,7 @@ export class TareaDetail implements OnInit {
                   this.isProfesorDelCurso = true;
                   this.cargarDatosProfesor(tareaAct.id);
                 }
-                this.cdr.detectChanges(); // 🔥 Forzamos el repintado tras saber si es el profesor del curso
+                this.cdr.detectChanges();
               });
             });
           }
@@ -153,7 +153,7 @@ export class TareaDetail implements OnInit {
     this.entregaService.query({ 'tareaId.equals': tareaId, eagerload: true }).subscribe({
       next: res => {
         this.entregas.set(res.body ?? []);
-        this.cdr.detectChanges(); // 🔥 Forzamos el repintado de la lista de alumnos
+        this.cdr.detectChanges();
       },
     });
   }
@@ -167,7 +167,7 @@ export class TareaDetail implements OnInit {
       } else {
         this.miEntrega.set(null);
       }
-      this.cdr.detectChanges(); // 🔥 Forzamos repintado de mi entrega
+      this.cdr.detectChanges();
     });
   }
 
@@ -193,6 +193,38 @@ export class TareaDetail implements OnInit {
       const texto = dias > 0 ? `${dias} días y ${horas}h` : `${horas}h`;
       return { mensaje: `Entregado a tiempo (${texto} antes)`, color: 'text-success', icono: 'check-circle', retraso: false };
     }
+  }
+
+  getEstadoTiempoEntrega(entrega: IEntrega): { mensaje: string; color: string; icono: string; retraso: boolean } | null {
+    const tarea = this.tarea();
+    if (!entrega?.fechaEntrega || !tarea?.fechaLimite) return null;
+
+    const fEntrega = dayjs(entrega.fechaEntrega);
+    const fLimite = dayjs(tarea.fechaLimite);
+    const diffMinutos = fEntrega.diff(fLimite, 'minute');
+
+    if (diffMinutos > 0) {
+      const dias = Math.floor(diffMinutos / 1440);
+      const horas = Math.floor((diffMinutos % 1440) / 60);
+      const texto = dias > 0 ? `${dias}d ${horas}h` : `${horas}h ${diffMinutos % 60}m`;
+      return { mensaje: `Retraso: ${texto}`, color: 'text-danger', icono: 'exclamation-circle', retraso: true };
+    } else {
+      const antelacion = Math.abs(diffMinutos);
+      const dias = Math.floor(antelacion / 1440);
+      const horas = Math.floor((antelacion % 1440) / 60);
+      const texto = dias > 0 ? `${dias}d ${horas}h antes` : `${horas}h antes`;
+      return { mensaje: `A tiempo: ${texto}`, color: 'text-success', icono: 'check-circle', retraso: false };
+    }
+  }
+
+  openEditTareaModal(): void {
+    const tareaActual = this.tarea();
+    if (!tareaActual) return;
+    const modalRef = this.modalService.open(TareaUpdate, { size: 'lg', backdrop: 'static', centered: true });
+    modalRef.componentInstance.tarea = tareaActual;
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') globalThis.location.reload();
+    });
   }
 
   toggleFormularioEntrega(): void {

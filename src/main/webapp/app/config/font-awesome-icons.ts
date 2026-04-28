@@ -109,6 +109,8 @@ import {
   faCamera,
   faCloudUpload,
   faImage,
+  faSortNumericDown,
+  faSortNumericUp,
 } from '@fortawesome/free-solid-svg-icons';
 
 export const fontAwesomeIcons = [
@@ -223,4 +225,6 @@ export const fontAwesomeIcons = [
   faCamera,
   faCloudUpload,
   faImage,
+  faSortNumericDown,
+  faSortNumericUp,
 ];

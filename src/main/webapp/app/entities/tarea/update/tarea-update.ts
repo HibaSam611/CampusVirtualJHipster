@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
+/* eslint-disable @typescript-eslint/no-empty-function */
+/* eslint-disable @typescript-eslint/member-ordering */
 import { HttpResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
@@ -24,13 +27,14 @@ import { QuillEditorComponent } from 'ngx-quill';
 @Component({
   selector: 'jhi-tarea-update',
   templateUrl: './tarea-update.html',
-  styleUrl: './tarea-update.scss', // <-- Estilos nuevos
   imports: [TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule, QuillEditorComponent],
 })
 export class TareaUpdate implements OnInit {
+  @Input() tarea: ITarea | null = null;
+  @Input() temaId: number | null = null;
+
   readonly isSaving = signal(false);
-  readonly temaFijo = signal(false); // <-- Señal para ocultar el selector
-  tarea: ITarea | null = null;
+  readonly temaFijo = signal(false);
 
   temasSharedCollection = signal<ITema[]>([]);
 
@@ -39,43 +43,22 @@ export class TareaUpdate implements OnInit {
   protected tareaService = inject(TareaService);
   protected tareaFormService = inject(TareaFormService);
   protected temaService = inject(TemaService);
-  protected activatedRoute = inject(ActivatedRoute);
+  protected activeModal = inject(NgbActiveModal);
 
   editForm: TareaFormGroup = this.tareaFormService.createTareaFormGroup();
 
   compareTema = (o1: ITema | null, o2: ITema | null): boolean => this.temaService.compareTema(o1, o2);
 
   ngOnInit(): void {
-    this.activatedRoute.data.subscribe(({ tarea }) => {
-      this.tarea = tarea;
-      if (tarea) {
-        this.updateForm(tarea);
-      }
-
-      this.loadRelationshipsOptions();
-      this.preseleccionarTemaDesdeQueryParam(); // <-- Llamamos a la nueva función
-    });
+    if (this.tarea) {
+      this.updateForm(this.tarea);
+    }
+    this.loadRelationshipsOptions();
+    this.preseleccionarTema();
   }
 
-  byteSize(base64String: string): string {
-    return this.dataUtils.byteSize(base64String);
-  }
-
-  openFile(base64String: string, contentType: string | null | undefined): void {
-    this.dataUtils.openFile(base64String, contentType);
-  }
-
-  setFileData(event: Event, field: string, isImage: boolean): void {
-    this.dataUtils.loadFileToForm(event, this.editForm, field, isImage).subscribe({
-      error: (err: FileLoadError) =>
-        this.eventManager.broadcast(
-          new EventWithContent<AlertErrorModel>('campusVirtualMelitApp.error', { ...err, key: `error.file.${err.key}` }),
-        ),
-    });
-  }
-
-  previousState(): void {
-    globalThis.history.back();
+  cancel(): void {
+    this.activeModal.dismiss();
   }
 
   save(): void {
@@ -96,7 +79,7 @@ export class TareaUpdate implements OnInit {
   }
 
   protected onSaveSuccess(): void {
-    this.previousState();
+    this.activeModal.close('saved');
   }
 
   protected onSaveError(): void {}
@@ -119,23 +102,11 @@ export class TareaUpdate implements OnInit {
       .subscribe((temas: ITema[]) => this.temasSharedCollection.set(temas));
   }
 
-  // --- NUEVA FUNCIÓN PARA ATRAPAR EL TEMA DE LA URL ---
-  protected preseleccionarTemaDesdeQueryParam(): void {
-    if (this.tarea?.id !== null && this.tarea?.id !== undefined) {
-      return;
-    }
+  protected preseleccionarTema(): void {
+    if (this.tarea?.id) return;
+    if (!this.temaId) return;
 
-    const temaIdParam = this.activatedRoute.snapshot.queryParamMap.get('temaId');
-    if (!temaIdParam) {
-      return;
-    }
-
-    const temaId = Number(temaIdParam);
-    if (Number.isNaN(temaId)) {
-      return;
-    }
-
-    this.temaService.find(temaId).subscribe({
+    this.temaService.find(this.temaId).subscribe({
       next: tema => {
         if (tema) {
           this.editForm.patchValue({ tema });

@@ -46,9 +46,9 @@
         </div>
 
         @if (isProfesorDelCurso) {
-          <a [routerLink]="['/tarea', tareaRef.id, 'edit']" class="btn btn-fill-secondary btn-sm fw-semibold rounded-pill px-3">
+          <button (click)="openEditTareaModal()" class="btn btn-fill-secondary btn-sm fw-semibold rounded-pill px-3">
             <fa-icon icon="pencil-alt" class="me-1"></fa-icon> <span jhiTranslate="entity.action.edit">Editar Tarea</span>
-          </a>
+          </button>
         }
       </div>
 
@@ -201,6 +201,7 @@
                     <th jhiTranslate="campusVirtualMelitApp.entrega.estado">Estado</th>
                     <th jhiTranslate="campusVirtualMelitApp.entrega.nota">Nota</th>
                     <th jhiTranslate="campusVirtualMelitApp.entrega.fechaEntrega">Fecha de Entrega</th>
+                    <th>Puntualidad</th>
                     <th jhiTranslate="campusVirtualMelitApp.entrega.rutaArchivo">Archivo</th>
                     <th class="text-end" jhiTranslate="global.menu.entities.main">Acciones</th>
                   </tr>
@@ -250,9 +251,27 @@
                       </td>
 
                       <td>
+                        @if (
+                          item.entrega?.fechaEntrega &&
+                          item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA' &&
+                          tareaRef.fechaLimite
+                        ) {
+                          @let puntualidad = getEstadoTiempoEntrega(item.entrega!);
+                          @if (puntualidad) {
+                            <span class="badge rounded-pill {{ puntualidad.retraso ? 'bg-danger' : 'bg-success' }}">
+                              <fa-icon [icon]="puntualidad.icono" class="me-1"></fa-icon>
+                              {{ puntualidad.mensaje }}
+                            </span>
+                          }
+                        } @else if (!item.entrega?.fechaEntrega) {
+                          <span class="text-muted small">-</span>
+                        }
+                      </td>
+
+                      <td>
                         @if (item.entrega?.rutaArchivo && item.entrega?.rutaArchivo !== 'SIN_ARCHIVO_CALIFICACION_DIRECTA') {
                           <button
-                            class="btn btn-sm btn-outline-success rounded-pill px-3"
+                            class="btn btn-fill-success btn-sm rounded-pill px-3"
                             (click)="descargarArchivo(item.entrega!.rutaArchivo!)"
                           >
                             <fa-icon icon="download" class="me-1"></fa-icon>
@@ -264,7 +283,10 @@
                       </td>
 
                       <td class="text-end">
-                        <button class="btn btn-sm btn-primary rounded-pill px-3" (click)="abrirModalCalificacion(item, modalCalificacion)">
+                        <button
+                          class="btn btn-fill-primary btn-sm rounded-pill px-3"
+                          (click)="abrirModalCalificacion(item, modalCalificacion)"
+                        >
                           <fa-icon icon="check-double" class="me-1"></fa-icon>
                           <span jhiTranslate="campusVirtualMelitApp.entrega.action.calificar">Calificar</span>
                         </button>
@@ -287,71 +309,94 @@
 </div>
 
 <ng-template #modalCalificacion let-modal>
-  <div class="modal-header bg-primary text-white">
-    <h4 class="modal-title" id="modal-calificacion">
-      <fa-icon icon="check-double" class="me-2"></fa-icon>
-      <span jhiTranslate="campusVirtualMelitApp.entrega.calificar">Calificar Entrega</span>
-    </h4>
-    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
-  </div>
+  <div class="modal-body p-0">
+    <div class="p-4 text-center" style="border-radius: 20px">
+      <div class="d-flex justify-content-center mb-4 mt-2">
+        <div
+          style="
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #e7f1ff;
+            color: #0d6efd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+          "
+        >
+          <fa-icon icon="check-double"></fa-icon>
+        </div>
+      </div>
 
-  <div class="modal-body p-4">
-    <div class="alert alert-info border-0 shadow-sm mb-4">
-      <fa-icon icon="info-circle" class="me-2"></fa-icon>
-      <span jhiTranslate="campusVirtualMelitApp.entrega.modal.calificando">Estás calificando la entrega de</span>
-      <strong>{{ entregaACalificar()?.alumno?.login }}</strong>
-    </div>
+      <h3 class="mb-2 fw-bold" style="color: #2d3436" jhiTranslate="campusVirtualMelitApp.entrega.calificar">Calificar Entrega</h3>
 
-    <div class="mb-4">
-      <label for="notaInput" class="form-label fw-bold text-dark">
-        <fa-icon icon="graduation-cap" class="me-2 text-primary"></fa-icon>
-        <span jhiTranslate="campusVirtualMelitApp.entrega.modal.notaLabel">Nota (sobre 10)</span> <span class="text-danger">*</span>
-      </label>
-      <input
-        type="number"
-        id="notaInput"
-        class="form-control form-control-lg border-primary shadow-sm"
-        [ngModel]="notaTemporal()"
-        (ngModelChange)="notaTemporal.set($event)"
-        min="0"
-        max="10"
-        step="0.1"
-        [placeholder]="'campusVirtualMelitApp.entrega.modal.notaPlaceholder' | translate"
-      />
-    </div>
+      <div class="alert alert-info bg-info bg-opacity-10 border-info border-opacity-25 rounded-3 text-start mx-2 mb-4">
+        <div class="d-flex align-items-center">
+          <fa-icon icon="info-circle" class="text-info me-3 fs-4"></fa-icon>
+          <span class="text-info small fw-medium">
+            <span jhiTranslate="campusVirtualMelitApp.entrega.modal.calificando">Estás calificando la entrega de</span>
+            <strong>{{ entregaACalificar()?.alumno?.login }}</strong>
+          </span>
+        </div>
+      </div>
 
-    <div class="mb-3">
-      <label for="feedbackInput" class="form-label fw-bold text-dark">
-        <fa-icon icon="comment-dots" class="me-2 text-primary"></fa-icon>
-        <span jhiTranslate="campusVirtualMelitApp.entrega.modal.feedbackLabel">Comentarios / Feedback</span>
-      </label>
-      <textarea
-        id="feedbackInput"
-        class="form-control shadow-sm"
-        rows="4"
-        [ngModel]="feedbackTemporal()"
-        (ngModelChange)="feedbackTemporal.set($event)"
-        [placeholder]="'campusVirtualMelitApp.entrega.modal.feedbackPlaceholder' | translate"
-      ></textarea>
+      <div class="text-start mx-2 mb-3">
+        <label for="notaInput" class="form-label fw-bold text-dark">
+          <fa-icon icon="graduation-cap" class="me-2 text-primary"></fa-icon>
+          <span jhiTranslate="campusVirtualMelitApp.entrega.modal.notaLabel">Nota (sobre 10)</span> <span class="text-danger">*</span>
+        </label>
+        <input
+          type="number"
+          id="notaInput"
+          class="form-control form-control-lg border rounded-3 shadow-sm"
+          [ngModel]="notaTemporal()"
+          (ngModelChange)="notaTemporal.set($event)"
+          min="0"
+          max="10"
+          step="0.1"
+          [placeholder]="'campusVirtualMelitApp.entrega.modal.notaPlaceholder' | translate"
+        />
+      </div>
+
+      <div class="text-start mx-2 mb-3">
+        <label for="feedbackInput" class="form-label fw-bold text-dark">
+          <fa-icon icon="comment-dots" class="me-2 text-primary"></fa-icon>
+          <span jhiTranslate="campusVirtualMelitApp.entrega.modal.feedbackLabel">Comentarios / Feedback</span>
+        </label>
+        <textarea
+          id="feedbackInput"
+          class="form-control shadow-sm rounded-3"
+          rows="4"
+          [ngModel]="feedbackTemporal()"
+          (ngModelChange)="feedbackTemporal.set($event)"
+          [placeholder]="'campusVirtualMelitApp.entrega.modal.feedbackPlaceholder' | translate"
+        ></textarea>
+      </div>
+
+      <div class="d-flex justify-content-center gap-3 mt-4 mb-2">
+        <button
+          type="button"
+          class="btn btn-light shadow-none px-4 py-2"
+          (click)="modal.dismiss('Cancel click')"
+          [disabled]="isSavingCalificacion()"
+          style="border-radius: 12px; font-weight: 600"
+        >
+          <span jhiTranslate="entity.action.cancel">Cancelar</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-fill-primary px-4 py-2"
+          (click)="guardarCalificacion(modal)"
+          [disabled]="isSavingCalificacion() || notaTemporal() === null"
+          style="border-radius: 12px; font-weight: 600"
+        >
+          <fa-icon icon="save" class="me-2"></fa-icon>
+          <span jhiTranslate="campusVirtualMelitApp.entrega.modal.btnGuardar">Guardar Calificación</span>
+        </button>
+      </div>
     </div>
-  </div>
-  <div class="modal-footer bg-light">
-    <button
-      type="button"
-      class="btn btn-fill-light fw-bold rounded-pill px-4"
-      (click)="modal.dismiss('Cancel click')"
-      [disabled]="isSavingCalificacion()"
-    >
-      <span jhiTranslate="entity.action.cancel">Cancelar</span>
-    </button>
-    <button
-      type="button"
-      class="btn btn-fill-primary fw-bold rounded-pill px-4"
-      (click)="guardarCalificacion(modal)"
-      [disabled]="isSavingCalificacion() || notaTemporal() === null"
-    >
-      <fa-icon icon="save" class="me-2"></fa-icon>
-      <span jhiTranslate="campusVirtualMelitApp.entrega.modal.btnGuardar">Guardar Calificación</span>
-    </button>
   </div>
 </ng-template>

@@ -164,37 +164,66 @@
   @if (modalAbierto()) {
     <div class="modal-overlay" (click)="cerrarModal()">
       <div class="modal-box" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <h5 class="modal-titulo">
-            <fa-icon icon="lock" class="me-1"></fa-icon> <span jhiTranslate="curso.modalprivado.titulo">Curso Privado</span>
-          </h5>
-          <button class="modal-cerrar" (click)="cerrarModal()"><fa-icon icon="times" /></button>
-        </div>
-        <div class="modal-body">
-          <p class="modal-descripcion">
+        <div class="p-4 text-center" style="border-radius: 20px">
+          <div class="d-flex justify-content-center mb-4 mt-2">
+            <div
+              style="
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                background-color: #fff3cd;
+                color: #ffc107;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 2.5rem;
+                border: 4px solid white;
+                box-shadow: 0 4px 12px rgba(255, 193, 7, 0.15);
+              "
+            >
+              <fa-icon icon="lock"></fa-icon>
+            </div>
+          </div>
+
+          <h3 class="mb-2 fw-bold" style="color: #2d3436" jhiTranslate="curso.modalprivado.titulo">Curso Privado</h3>
+          <p class="text-muted mb-4 px-3">
             <span jhiTranslate="curso.modalprivado.descripcion">Introduce la contraseña para acceder a</span>
-            <strong>{{ cursoSeleccionado()?.nombre }}</strong>
+            <strong class="text-dark">{{ cursoSeleccionado()?.nombre }}</strong>
           </p>
-          <input
-            type="password"
-            class="modal-input"
-            [placeholder]="'curso.modalprivado.placeholder' | translate"
-            [value]="contrasenaInput()"
-            (input)="contrasenaInput.set($any($event.target).value)"
-            (keyup.enter)="confirmarMatriculaPrivada()"
-          />
-          @if (errorContrasena()) {
-            <p class="modal-error">{{ errorContrasena() }}</p>
-          }
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-fill-light rounded-pill px-4" (click)="cerrarModal()">
-            <span jhiTranslate="entity.action.cancel">Cancelar</span>
-          </button>
-          <button class="btn btn-fill-success rounded-pill px-4" (click)="confirmarMatriculaPrivada()">
-            <fa-icon icon="check" class="me-1"></fa-icon>
-            <span jhiTranslate="curso.modalprivado.confirmar">Confirmar</span>
-          </button>
+
+          <div class="text-start mx-2 mb-3">
+            <input
+              type="password"
+              class="form-control form-control-lg border rounded-3 shadow-sm text-center"
+              [placeholder]="'curso.modalprivado.placeholder' | translate"
+              [value]="contrasenaInput()"
+              (input)="contrasenaInput.set($any($event.target).value)"
+              (keyup.enter)="confirmarMatriculaPrivada()"
+            />
+            @if (errorContrasena()) {
+              <div class="text-danger mt-2 small fw-medium text-center">{{ errorContrasena() }}</div>
+            }
+          </div>
+
+          <div class="d-flex justify-content-center gap-3 mt-4 mb-2">
+            <button
+              type="button"
+              class="btn btn-light shadow-none px-4 py-2"
+              (click)="cerrarModal()"
+              style="border-radius: 12px; font-weight: 600"
+            >
+              <span jhiTranslate="entity.action.cancel">Cancelar</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-fill-success px-4 py-2"
+              (click)="confirmarMatriculaPrivada()"
+              style="border-radius: 12px; font-weight: 600"
+            >
+              <fa-icon icon="check" class="me-2"></fa-icon>
+              <span jhiTranslate="curso.modalprivado.confirmar">Confirmar</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

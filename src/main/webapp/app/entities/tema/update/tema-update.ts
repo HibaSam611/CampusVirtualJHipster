@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
+/* eslint-disable @typescript-eslint/no-unnecessary-condition */
+/* eslint-disable @typescript-eslint/member-ordering */
 import { HttpResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
@@ -20,39 +23,36 @@ import { TemaFormGroup, TemaFormService } from './tema-form.service';
 @Component({
   selector: 'jhi-tema-update',
   templateUrl: './tema-update.html',
-  styleUrl: './tema-update.scss', // <-- Añadimos los estilos
   imports: [TranslateModule, FontAwesomeModule, AlertError, ReactiveFormsModule],
 })
 export class TemaUpdate implements OnInit {
+  @Input() tema: ITema | null = null;
+  @Input() cursoId: number | null = null;
+
   readonly isSaving = signal(false);
-  readonly cursoFijo = signal(false); // <-- NUEVA SEÑAL: ¿Viene el curso por URL?
-  tema: ITema | null = null;
+  readonly cursoFijo = signal(false);
 
   cursosSharedCollection = signal<ICurso[]>([]);
 
   protected temaService = inject(TemaService);
   protected temaFormService = inject(TemaFormService);
   protected cursoService = inject(CursoService);
-  protected activatedRoute = inject(ActivatedRoute);
+  protected activeModal = inject(NgbActiveModal);
 
   editForm: TemaFormGroup = this.temaFormService.createTemaFormGroup();
 
   compareCurso = (o1: ICurso | null, o2: ICurso | null): boolean => this.cursoService.compareCurso(o1, o2);
 
   ngOnInit(): void {
-    this.activatedRoute.data.subscribe(({ tema }) => {
-      this.tema = tema;
-      if (tema) {
-        this.updateForm(tema);
-      }
-
-      this.loadRelationshipsOptions();
-      this.preseleccionarCursoDesdeQueryParam();
-    });
+    if (this.tema) {
+      this.updateForm(this.tema);
+    }
+    this.loadRelationshipsOptions();
+    this.preseleccionarCurso();
   }
 
-  previousState(): void {
-    globalThis.history.back();
+  cancel(): void {
+    this.activeModal.dismiss();
   }
 
   save(): void {
@@ -73,7 +73,7 @@ export class TemaUpdate implements OnInit {
   }
 
   protected onSaveSuccess(): void {
-    this.previousState();
+    this.activeModal.close('saved');
   }
 
   protected onSaveError(): void {}
@@ -96,30 +96,15 @@ export class TemaUpdate implements OnInit {
       .subscribe((cursos: ICurso[]) => this.cursosSharedCollection.set(cursos));
   }
 
-  protected preseleccionarCursoDesdeQueryParam(): void {
-    // Si estamos editando un tema que ya existe, no hacemos nada
-    if (this.tema?.id !== null && this.tema?.id !== undefined) {
-      return;
-    }
+  protected preseleccionarCurso(): void {
+    if (this.tema?.id) return;
+    if (!this.cursoId) return;
 
-    const cursoIdParam = this.activatedRoute.snapshot.queryParamMap.get('cursoId');
-    if (!cursoIdParam) {
-      return;
-    }
-
-    const cursoId = Number(cursoIdParam);
-    if (Number.isNaN(cursoId)) {
-      return;
-    }
-
-    // Aquí estaba el fallo, sacamos el res.body en lugar de inyectar toda la respuesta
-    // Como la respuesta ya es el Curso directo, no usamos .body
-    this.cursoService.find(cursoId).subscribe({
+    this.cursoService.find(this.cursoId).subscribe({
       next: curso => {
         if (curso) {
           this.editForm.patchValue({ curso });
           this.cursosSharedCollection.update(cursos => this.cursoService.addCursoToCollectionIfMissing<ICurso>(cursos, curso));
-          // Activamos la bandera para ocultar el selector en el HTML
           this.cursoFijo.set(true);
         }
       },

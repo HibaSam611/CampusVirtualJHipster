@@ -39,6 +39,7 @@ import { IChat } from 'app/entities/chat/chat.model';
 
 import { CursoUpdate } from '../update/curso-update';
 import { ConfirmDeleteDialog } from 'app/shared/delete-confirm/confirm-delete-dialog';
+import { TemaUpdate } from 'app/entities/tema/update/tema-update';
 
 @Component({
   selector: 'jhi-curso-detail',
@@ -161,6 +162,14 @@ export class CursoDetail {
       this.temaService.delete(id).subscribe(() => {
         this.temas.update(temasActuales => temasActuales.filter(t => t.id !== id));
       });
+    });
+  }
+
+  openNuevoTemaModal(): void {
+    const modalRef = this.modalService.open(TemaUpdate, { size: 'lg', backdrop: 'static', centered: true });
+    modalRef.componentInstance.cursoId = this.curso()?.id;
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') globalThis.location.reload();
     });
   }
 

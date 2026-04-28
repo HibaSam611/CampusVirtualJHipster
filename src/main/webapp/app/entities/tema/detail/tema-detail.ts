@@ -17,6 +17,8 @@ import { IMaterial } from 'app/entities/material/material.model';
 import { MaterialService } from 'app/entities/material/service/material.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmDeleteDialog } from 'app/shared/delete-confirm/confirm-delete-dialog';
+import { TemaUpdate } from '../update/tema-update';
+import { TareaUpdate } from 'app/entities/tarea/update/tarea-update';
 
 @Component({
   selector: 'jhi-tema-detail',
@@ -176,5 +178,24 @@ export class TemaDetail {
 
   previousState(): void {
     globalThis.history.back();
+  }
+
+  openEditTemaModal(): void {
+    const modalRef = this.modalService.open(TemaUpdate, { size: 'lg', backdrop: 'static', centered: true });
+    modalRef.componentInstance.tema = this.tema();
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved') globalThis.location.reload();
+    });
+  }
+
+  openNuevaTareaModal(): void {
+    const temaActual = this.tema();
+    const modalRef = this.modalService.open(TareaUpdate, { size: 'lg', backdrop: 'static', centered: true });
+    modalRef.componentInstance.temaId = temaActual?.id;
+    modalRef.closed.subscribe(reason => {
+      if (reason === 'saved' && temaActual?.id) {
+        this.loadTareas(temaActual.id);
+      }
+    });
   }
 }
