@@ -73,6 +73,9 @@
       "errorContrasena": "Contraseña incorrecta. Inténtalo de nuevo."
     },
     "detail": {
+      "deleteWarning": {
+        "tema": "Este tema se eliminará permanentemente junto con todos sus materiales y tareas asignadas. ¿Estás seguro de que deseas continuar?"
+      },
       "breadcrumbCursos": "Cursos",
       "action": {
         "edit": "Editar Curso"
@@ -101,7 +104,8 @@
         "empty": "Aún no hay debates abiertos. ¡Sé el primero en preguntar!",
         "deleteTitle": "Borrar debate",
         "deleteConfirm": "¿Estás seguro de que quieres eliminar este debate permanentemente? Se perderán todos sus mensajes.",
-        "deleteError": "Hubo un error al eliminar el debate."
+        "deleteError": "Hubo un error al eliminar el debate.",
+        "deleteWarning": "Esta acción no se puede deshacer."
       },
       "anuncios": {
         "title": "Anuncios Oficiales",
@@ -110,7 +114,8 @@
         "delete": "Borrar anuncio",
         "empty": "No hay anuncios oficiales publicados todavía.",
         "deleteConfirm": "¿Estás seguro de que quieres eliminar este anuncio permanentemente?",
-        "deleteError": "Hubo un error al eliminar el anuncio."
+        "deleteError": "Hubo un error al eliminar el anuncio.",
+        "deleteWarning": "Esta acción no se puede deshacer."
       },
       "alumnosModal": {
         "title": "Alumnos Matriculados",

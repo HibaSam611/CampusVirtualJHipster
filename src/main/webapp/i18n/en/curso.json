@@ -73,6 +73,9 @@
       "errorContrasena": "Incorrect password. Please try again."
     },
     "detail": {
+      "deleteWarning": {
+        "tema": "This topic will be permanently deleted along with all its materials and assigned tasks. Are you sure you want to proceed?"
+      },
       "breadcrumbCursos": "Courses",
       "action": {
         "edit": "Edit Course"
@@ -101,7 +104,8 @@
         "empty": "No debates opened yet. Be the first to ask!",
         "deleteTitle": "Delete debate",
         "deleteConfirm": "Are you sure you want to permanently delete this debate? All its messages will be lost.",
-        "deleteError": "There was an error deleting the debate."
+        "deleteError": "There was an error deleting the debate.",
+        "deleteWarning": "This action cannot be undone."
       },
       "anuncios": {
         "title": "Official Announcements",
@@ -110,7 +114,8 @@
         "delete": "Delete announcement",
         "empty": "No official announcements published yet.",
         "deleteConfirm": "Are you sure you want to permanently delete this announcement?",
-        "deleteError": "There was an error deleting the announcement."
+        "deleteError": "There was an error deleting the announcement.",
+        "deleteWarning": "This action cannot be undone."
       },
       "alumnosModal": {
         "title": "Enrolled Students",
