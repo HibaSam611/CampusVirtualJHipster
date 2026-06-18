@@ -125,8 +125,4 @@ campus-virtual.jdl                     Modelo de dominio (JDL de JHipster)
 
 ## Equipo
 
-Proyecto desarrollado por el equipo de Melit: Hiba Samraoui, Guillermo Beltrán y Javier Municio, entre otros colaboradores. Actualiza esta lista si falta o sobra alguien.
-
-## Licencia
-
-Proyecto académico / interno de Melit. Pendiente de definir licencia pública si se decide distribuir el código abiertamente.
+Proyecto desarrollado por el equipo de Melit: Hiba Samraoui, Guillermo Beltrán y Javier Municio, entre otros colaboradores.
