@@ -152,3 +152,9 @@ Desktop.ini
 ######################
 coverage/
 .nyc_output/
+
+######################
+# Contenido subido por usuarios
+######################
+/uploads/
+/fotosPerfil/
